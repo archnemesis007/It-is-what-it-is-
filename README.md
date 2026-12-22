@@ -10,14 +10,14 @@ An Android app idea: run offline games and work apps in a separate sandbox, swit
 
 | File | What it is |
 |---|---|
-| [docs/decisions.md](docs/decisions.md) | **Start here.** Every idea with a suggested Keep / Modify / Later / Drop |
-| [docs/outline.md](docs/outline.md) | Draft app design, screens and build order |
+| [docs/workflow.md](docs/workflow.md) | **Start here.** How the app works and the stages to build it |
+| [docs/decisions.md](docs/decisions.md) | Every idea, with your Keep / Modify / Later / Drop answers |
 | [docs/fact-check.md](docs/fact-check.md) | What the original notes got wrong or missed, with sources |
 | [docs/notes/gemine.txt](docs/notes/gemine.txt) | The original notes, unchanged |
 
 ## Next step
 
-Choose Keep / Modify / Later / Drop for each idea (just reply in chat), then run the no-code phone test (Phase 0 in the outline).
+Stage 0 in the workflow: a no-code test on your phone.
 
 ## Rule
 
