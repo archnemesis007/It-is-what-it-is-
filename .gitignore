@@ -1,0 +1,19 @@
+# Android / Gradle build output
+build/
+.gradle/
+.cxx/
+.externalNativeBuild/
+captures/
+local.properties
+*.apk
+*.aab
+
+# Editor files
+.idea/
+*.iml
+.DS_Store
+
+# Signing keys and secrets: this repo is public, never commit these
+*.jks
+*.keystore
+keystore.properties
