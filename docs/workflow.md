@@ -2,7 +2,7 @@
 
 How the app will work, and how we'll build it step by step. **No code has been written yet.**
 
-Choices come from the [decision board](decisions.md). Where you haven't answered, this follows my suggestion.
+Mark your picks in the [ideas list](ideas.md) and I'll update these stages to match.
 
 ## 1. How the app works
 
@@ -100,29 +100,29 @@ It gets merged into main
 
 **Done when:** you've told me your phone model, Android version and what worked.
 
-### Stage 1 · Area51 = Shelter under our name (B1, B2, B4, E1, N8)
+### Stage 1 · Area51 = Shelter under our name
 
 - **I build:** Shelter's code renamed to Area51, a GitHub build and a signing key.
 - **You check:** it installs, creates the sandbox, adds an app and freezes it.
 
 **Done when:** it works like Shelter. This is also the Play Protect test.
 
-### Stage 2 · Internet switch (B3, B5, N3, N4)
+### Stage 2 · Internet switch
 
 - **I build:** a simple firewall, an on/off switch per app on the home screen, fail-safe blocking and the 10-minute pass.
 - **You check:** a blocked game is offline on Wi-Fi and mobile data, also after a reboot. Other apps still work.
 
-### Stage 3 · Privacy rules (C1, C3–C6, N1, N2)
+### Stage 3 · Privacy rules
 
 - **I build:** presets, permission blocking, clipboard wall, camera switch, freeze on screen lock, empty-room screen and compatibility check.
 - **You check:** games have no permissions, copied text can't be pasted inside, and locking the screen freezes games.
 
-### Stage 4 · Work images (D1–D4)
+### Stage 4 · Work images
 
 - **I build:** "Send to Area51", "Add photos", location removal and wipe.
 - **You check:** a sent photo arrives without location data, and wipe removes it.
 
-### Stage 5 · RethinkDNS-style proxy (B6, C2, N5)
+### Stage 5 · RethinkDNS-style proxy
 
 The biggest stage, done in four steps with a test after each:
 
@@ -131,13 +131,13 @@ The biggest stage, done in four steps with a test after each:
 3. Add encrypted DNS and ad/tracker blocklists.
 4. Add WireGuard and SOCKS5 proxies.
 
-### Stage 6 · Polish and release (N6, N7, N9)
+### Stage 6 · Polish and release
 
 App lock, Area 51 theme, Google registration and a backup of the signing key.
 
 ### Later (when you say)
 
-Shizuku and ADB features, and the privacy tips page (C7).
+Shizuku and ADB features, and the privacy tips page.
 
 ### Backup plan if Stage 1 is blocked
 
@@ -151,9 +151,6 @@ Keep Shelter for the sandbox and install Area51 inside it, for internet rules an
 - Text copied on the main side cannot be pasted in the sandbox (from Stage 3).
 - Sent images carry no location data (from Stage 4).
 
-## 6. Questions before Stage 1
+## 6. Before Stage 1
 
-1. Which phone (brand and model) and Android version?
-2. Which proxy features matter most: ad blocking, WireGuard or SOCKS5?
-3. Shelter's "File Shuttle" lets apps browse files across both sides. Remove it? (I suggest yes. "Send to Area51" is safer.)
-4. Is the app just for you, or will you share it?
+Mark your picks and answer the questions in the [ideas list](ideas.md).
