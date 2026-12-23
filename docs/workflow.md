@@ -4,6 +4,8 @@ How the app will work and how we'll build it. **No code has been written yet.**
 
 This follows your picks in the [ideas list](ideas.md). Ideas you left blank are not included yet.
 
+**Your phone:** Motorola Edge 60 Fusion, Android 16. Motorola lists it as [Android Enterprise Recommended](https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12206), so it should handle a sandbox well.
+
 ## 1. How the app works
 
 Everything below applies to apps **inside the sandbox**, not your main apps.
@@ -47,7 +49,24 @@ Tap an app to open it. The icons switch its internet or freeze it.
 ▌   ❄ Close and freeze
 ```
 
-You allow these once in Android settings: "Display over other apps", "Usage access" and "Do Not Disturb access".
+- You can move its handle to either side, so it doesn't clash with Moto Gametime's sidebar.
+- You allow these once in Android settings: "Display over other apps", "Usage access" and "Do Not Disturb access".
+
+### Internet: each extra has its own on/off switch
+
+```
+A sandbox app wants internet
+ ├─ Its internet is off → dropped
+ ├─ Looks up a site name
+ │    → ads and trackers blocked      [switch]
+ │    → sent as encrypted DNS         [switch]
+ └─ Connects
+      → apps you pick: SOCKS5         [switch]
+      → other apps:    WireGuard      [switch]
+      → both off:      direct
+
+Connection log: which apps tried       [switch]
+```
 
 ### Permissions
 
@@ -81,6 +100,14 @@ Deleted by "Exit & wipe", a timer or screen lock
 
 An "Empty room" screen shows what sandbox apps can see, with a clear button.
 
+### Updates
+
+- Each new version installs over the old one. Your sandbox, apps and settings stay.
+- Settings has "Check for updates", plus an automatic check you can switch off. It gets new versions from this repo's GitHub Releases, and Android asks you to confirm.
+- Blocked apps stay frozen while an update installs, so nothing slips online.
+- Every version is signed with the same key, and you keep a backup of it. Without that key, a new version can't install over the old one, and you'd have to remove the sandbox.
+- When your phone gets a newer Android, we update TouchGrass for it.
+
 ## 2. Where the code comes from
 
 | Part | Source | Licence |
@@ -103,7 +130,7 @@ I write the code on the branch
       ↓
 GitHub builds the APK
       ↓
-You install it and run the checks
+You install or update it and run the checks
       ↓
 You send what broke (screenshot or error)
       ↓
@@ -116,17 +143,18 @@ You marked GitHub builds "not now", so nothing is set up until Stage 1. I can't 
 
 ### Stage 0 · Test your phone (you, no code)
 
-1. Install Shelter from F-Droid and create the sandbox.
-2. Inside it, get one game and RethinkDNS from the Play Store (clone the Play Store in Shelter first if it is missing).
+1. Install Shelter from F-Droid and create the sandbox. If you use Moto's Secure folder and setup fails, tell me **before** deleting the folder: [deleting it erases everything inside](https://help.motorola.com/hc/7160/16/global/en-gb/CG1542955260.html).
+2. Inside the sandbox, get one game and RethinkDNS from the Play Store (clone the Play Store in Shelter first if it is missing).
 3. In RethinkDNS, block the game and check that it goes offline.
-4. Afterwards, remove Shelter's sandbox. A phone allows only one.
+4. Check whether Moto Gametime's sidebar appears over the sandbox game.
+5. Afterwards, remove Shelter's sandbox. A phone allows only one.
 
-**Done when:** you've told me your phone model, Android version and what worked.
+**Done when:** you've told me what worked.
 
 ### Stage 1 · TouchGrass = Shelter under your name
 
-- **I build:** Shelter renamed to TouchGrass (app ID `io.github.archnemesis007.touchgrass`), with the GitHub APK build and a signing key.
-- **You check:** it installs, makes the sandbox, adds an app and freezes it. This is also the Play Protect test.
+- **I build:** Shelter renamed to TouchGrass (app ID `io.github.archnemesis007.touchgrass`), the GitHub APK build, the signing key and "Check for updates".
+- **You check:** it installs, makes the sandbox, adds an app and freezes it. Then you update to a second test build, and the sandbox stays. This is also the Play Protect test.
 
 ### Stage 2 · Home screen and internet switch
 
@@ -147,16 +175,19 @@ You marked GitHub builds "not now", so nothing is set up until Stage 1. I can't 
 
 ### Stage 5 · Game panel (your WaffleBoost idea)
 
-- **I build:** the slide-out panel above. These buttons don't need ADB.
+- **I build:** the slide-out panel above, with a movable handle. These buttons don't need ADB.
 - **You check:** it shows over sandbox games, and each button works.
 
 ### Stage 6 · Connection proxy (RethinkDNS engine)
 
-1. Add the engine. Internet works as before.
-2. Move on/off blocking into it.
-3. Add WireGuard. You paste a config from a VPN provider or your own server.
+One step at a time, with a test after each:
 
-Anything you tick from ideas 12 and 14–16 is added here.
+1. Add the engine and move on/off blocking into it. With every switch off, internet works as before.
+2. Encrypted DNS: Cloudflare, Quad9, AdGuard or your own.
+3. Ad and tracker blocking. It can't remove every ad, such as YouTube's.
+4. WireGuard: import a config file from a VPN provider or your own server.
+5. SOCKS5: enter a server and pick which apps use it.
+6. Connection log: stays on your phone, with a clear button.
 
 ### Stage 7 · Name, logo and sharing
 
@@ -172,25 +203,25 @@ They work **alongside** the sandbox, not instead of it.
 
 ## 5. Not in this version
 
-- **Left blank (tick any time):** ad and tracker blocking, SOCKS5, encrypted DNS, connection log, camera off, phone check, presets, crash-proof blocking, PIN lock, meme theme, tips page.
+- **Left blank (tick any time):** camera off, phone check, presets, crash-proof blocking, PIN lock, meme theme, tips page.
 - **No:** freezing 30 seconds after leaving, and registering with Google.
 
-**About sharing with friends:** Google's new developer check starts in January 2027 and will cover APKs installed from files over several months ([Google's announcement](https://developer.android.com/blog/posts/android-developer-verification-2027)). Without registering, you and each friend will need a one-time "advanced flow" with a 24-hour wait. Free registration (up to 50 devices) would avoid that.
+**About sharing with friends:** Google's new developer check starts in January 2027 and will cover APKs installed from files over several months ([Google's announcement](https://developer.android.com/blog/posts/android-developer-verification-2027)). Without registering, you and each friend will need a one-time "advanced flow" with a 24-hour wait. Choose "allow indefinitely", because [updates fail if it is turned off](https://blog.ostorlab.co/android-requires-developer-verification-starting-from-2026.html). Free registration (up to 50 devices) would avoid all this.
 
 **Last resort if Android blocks our sandbox:** Shelter for the sandbox plus TouchGrass inside it. You want one app, so I'd ask you first.
 
 ## 6. Checks for every version
 
+- A new version installs over the old one, and the sandbox stays.
 - A blocked app has no internet, including after a reboot.
 - An allowed app still has internet.
 - Sandbox apps cannot see main-side photos or contacts.
 - Copied text doesn't reach sandbox apps unless you turn sharing on (from Stage 3).
 - Sent photos carry no location data (from Stage 4).
+- Each internet switch works on its own, and off means "as before" (Stage 6).
 
-## 7. Open questions
+## 7. Open question
 
-1. **Phone brand, model and Android version?** Needed before Stage 1.
-2. **WireGuard:** you wrote "no" and also "I want this coded in my app". I've assumed you want it built in.
-3. **Proxy extras:** do you want ad blocking (12), SOCKS5 (14), encrypted DNS (15) or a connection log (16)?
+**Do you use Moto's Secure folder?** It might clash with the sandbox. I couldn't confirm either way.
 
 I'll leave out Shelter's "File Shuttle" (sandbox and main side browsing each other's files), because "Send to sandbox" replaces it. Tell me if you want it.

@@ -29,11 +29,11 @@ Write any note at the end of a line. The boxes already filled are what you told 
 
 - [x] **10.** Turn internet off for each app (Wi-Fi and mobile data), no root
 - [x] **11.** Connection proxy like RethinkDNS, using its engine *(tick the parts you want below)*
-- [ ] **12.** Block ads and trackers (lists like StevenBlack, GoodbyeAds), even when a game is online
-- [ no ] **13.** Use your own WireGuard VPN inside the app (no i want this thing coded in my app) 
-- [ ] **14.** Use a SOCKS5 proxy
-- [ ] **15.** Encrypted DNS (your network can't see which site names apps look up)
-- [ ] **16.** Log of which apps tried to connect
+- [x] **12.** Block ads and trackers (lists like StevenBlack, GoodbyeAds), even when a game is online *(with on/off switch)*
+- [x] **13.** Use your own WireGuard VPN inside the app (no i want this thing coded in my app) *(yes, you confirmed in chat)*
+- [x] **14.** Use a SOCKS5 proxy *(with on/off switch)*
+- [x] **15.** Encrypted DNS (your network can't see which site names apps look up) *(with on/off switch)*
+- [x] **16.** Log of which apps tried to connect *(with on/off switch)*
 
 ## 4. Permissions and privacy
 
@@ -88,6 +88,7 @@ WaffleBoost
 • Safety: Automatically reverts every setting back to normal as soon as you exit your game. Available on WaffleBoost GitHub 
 '''
   Use this as another inspiration as i want game mode there and from the gamemode slider there will a settings for the original app settings and other toggle slider turn on of type control for mostly used ones like data,  media picker the one that picks a single one for the then used app or game or what ever 
+- The app must be able to update to later versions *(you asked in chat)*
 - …
 
 ## Don't do these (write anything you don't want)
@@ -96,7 +97,7 @@ WaffleBoost
 
 ## Questions (answer after the arrow)
 
-- Phone brand, model and Android version? →
+- Phone brand, model and Android version? → Motorola Edge 60 Fusion, Android 16
 - Do you use any VPN app now? →
 - Is the app just for you, or will you share it? →will share to friends 
 - Shelter's "File Shuttle" lets apps browse files on both sides. Keep or remove? →
