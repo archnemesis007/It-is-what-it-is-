@@ -1,0 +1,305 @@
+import { CaretsToAxisDashedHorizontal, CaretsToAxisDashedVertical, RotateCw } from 'lucide-react'
+import { useState } from 'react'
+import { fitTextHeight } from '@/canvas/text'
+import {
+  flipPhoto,
+  moveLayers,
+  quarterTurn,
+  type ElementPatch,
+  type LayerMove,
+} from '@/core/elements'
+import { isLight } from '@/core/palette'
+import type { Element, PhotoElement, ShapeElement, TextBackground, TextElement } from '@/core/types'
+import { FONTS, loadFonts } from '@/data/fonts'
+import { useEditor } from '@/state/editor'
+import { Button } from '@/ui/Button'
+import { Choice } from '@/ui/Choice'
+import { ColorPicker } from '@/ui/ColorPicker'
+import { Slider } from '@/ui/Slider'
+import { usePhotoColors } from './usePhotoColors'
+
+/** Edits for one element: `set` is a single undo step, `preview` is part of a gesture. */
+function useElementEdits(id: string) {
+  const { patch, previewPatch, settle } = useEditor.getState()
+  return {
+    set: (change: ElementPatch) => patch(id, change),
+    preview: (change: ElementPatch) => previewPatch(id, change),
+    settle,
+  }
+}
+
+export function FramePanel({ element }: { element: PhotoElement }) {
+  const { set, preview, settle } = useElementEdits(element.id)
+  const photoColors = usePhotoColors()
+  const { border } = element
+  return (
+    <div className="grid gap-4">
+      <Choice
+        label="Frame shape"
+        value={element.mask}
+        onChange={(mask) => set({ mask })}
+        options={[
+          { value: 'rect', label: 'Rectangle' },
+          { value: 'ellipse', label: 'Oval' },
+          { value: 'arch', label: 'Arch' },
+        ]}
+      />
+      {element.mask !== 'ellipse' && (
+        <Slider
+          label="Corners"
+          value={element.cornerRadius}
+          min={0}
+          max={Math.round(Math.min(element.width, element.height) / 2)}
+          onChange={(cornerRadius) => preview({ cornerRadius })}
+          onSettle={settle}
+        />
+      )}
+      <Slider
+        label="Border"
+        value={border.width}
+        min={0}
+        max={40}
+        onChange={(width) => preview({ border: { ...border, width } })}
+        onSettle={settle}
+      />
+      {border.width > 0 && (
+        <ColorPicker
+          value={border.color}
+          photoColors={photoColors}
+          onPick={(color) => set({ border: { ...border, color } })}
+          onPreview={(color) => preview({ border: { ...border, color } })}
+          onSettle={settle}
+        />
+      )}
+    </div>
+  )
+}
+
+export function TextPanel({ element }: { element: TextElement }) {
+  const { set, preview, settle } = useElementEdits(element.id)
+  const photoColors = usePhotoColors()
+  // Any of these can re-wrap the text, so the height is measured again with every change.
+  const refit = (change: Partial<TextElement>) => fitTextHeight({ ...element, ...change })
+  const [fresh] = useState(element.text === 'Your text')
+  return (
+    <div className="grid gap-4">
+      <textarea
+        aria-label="Text"
+        autoFocus
+        rows={2}
+        value={element.text}
+        onFocus={(event) => fresh && event.target.select()}
+        onChange={(event) => preview({ ...refit({ text: event.target.value }) })}
+        onBlur={settle}
+        // 16px stops iOS from zooming the page when the field is focused.
+        className="w-full resize-none rounded-lg border border-line px-3 py-2 text-base"
+      />
+      <Choice
+        label="Font"
+        value={element.fontFamily}
+        onChange={(fontFamily) =>
+          void loadFonts([fontFamily], element.text || undefined).then(() =>
+            set({ ...refit({ fontFamily }) }),
+          )
+        }
+        options={FONTS.map(({ family, label }) => ({ value: family, label }))}
+      />
+      <Choice
+        label="Alignment"
+        value={element.align}
+        onChange={(align) => set({ align })}
+        options={[
+          { value: 'left', label: 'Left' },
+          { value: 'center', label: 'Centre' },
+          { value: 'right', label: 'Right' },
+        ]}
+      />
+      <Slider
+        label="Size"
+        value={element.fontSize}
+        min={8}
+        max={200}
+        onChange={(fontSize) => preview({ ...refit({ fontSize }) })}
+        onSettle={settle}
+      />
+      <Slider
+        label="Letter spacing"
+        value={element.letterSpacing}
+        min={-4}
+        max={30}
+        step={0.5}
+        format={(value) => value.toFixed(1)}
+        onChange={(letterSpacing) => preview({ ...refit({ letterSpacing }) })}
+        onSettle={settle}
+      />
+      <Slider
+        label="Line height"
+        value={element.lineHeight}
+        min={0.7}
+        max={2.5}
+        step={0.05}
+        format={(value) => value.toFixed(2)}
+        onChange={(lineHeight) => preview({ ...refit({ lineHeight }) })}
+        onSettle={settle}
+      />
+      <ColorPicker
+        value={element.color}
+        photoColors={photoColors}
+        onPick={(color) => set({ color })}
+        onPreview={(color) => preview({ color })}
+        onSettle={settle}
+      />
+      <TextBackgroundControls element={element} refit={refit} />
+    </div>
+  )
+}
+
+function TextBackgroundControls({
+  element,
+  refit,
+}: {
+  element: TextElement
+  refit: (change: Partial<TextElement>) => TextElement
+}) {
+  const { set, preview, settle } = useElementEdits(element.id)
+  const photoColors = usePhotoColors()
+  const { background } = element
+  // Padding takes room from the text, so the height is measured again.
+  const change = (next: Partial<TextBackground>) =>
+    background ? { ...refit({ background: { ...background, ...next } }) } : {}
+  const setStyle = (style: TextBackground['style'] | 'none') => {
+    if (style === 'none') set({ ...refit({ background: null }) })
+    else if (background) set(change({ style }))
+    else {
+      // Something that can be seen, and that the text can be read on.
+      const color = isLight(element.color) ? '#15181a' : '#f7e27a'
+      set({ ...refit({ background: { style, color, opacity: 1, padding: 0.25 } }) })
+    }
+  }
+  return (
+    <section aria-label="Text background" className="grid gap-4 border-t border-line pt-3">
+      <h3 className="text-sm font-semibold">Behind the text</h3>
+      <Choice
+        label="Background style"
+        value={background?.style ?? 'none'}
+        onChange={setStyle}
+        options={[
+          { value: 'none', label: 'None' },
+          { value: 'box', label: 'Box' },
+          { value: 'pill', label: 'Pill' },
+          { value: 'lines', label: 'Each line' },
+        ]}
+      />
+      {background && (
+        <>
+          <Slider
+            label="Padding"
+            value={background.padding * 100}
+            min={0}
+            max={100}
+            onChange={(value) => preview(change({ padding: value / 100 }))}
+            onSettle={settle}
+          />
+          <Slider
+            label="Opacity"
+            value={background.opacity * 100}
+            min={0}
+            max={100}
+            format={(value) => `${Math.round(value)}%`}
+            onChange={(value) => preview(change({ opacity: value / 100 }))}
+            onSettle={settle}
+          />
+          <ColorPicker
+            value={background.color}
+            photoColors={photoColors}
+            onPick={(color) => set(change({ color }))}
+            onPreview={(color) => preview(change({ color }))}
+            onSettle={settle}
+          />
+        </>
+      )}
+    </section>
+  )
+}
+
+export function ShapePanel({ element }: { element: ShapeElement }) {
+  const { set, preview, settle } = useElementEdits(element.id)
+  const photoColors = usePhotoColors()
+  return (
+    <div className="grid gap-4">
+      <Choice
+        label="Shape"
+        value={element.shape}
+        onChange={(shape) => set({ shape })}
+        options={[
+          { value: 'rect', label: 'Rectangle' },
+          { value: 'ellipse', label: 'Oval' },
+        ]}
+      />
+      {element.shape === 'rect' && (
+        <Slider
+          label="Corners"
+          value={element.cornerRadius}
+          min={0}
+          max={Math.round(Math.min(element.width, element.height) / 2)}
+          onChange={(cornerRadius) => preview({ cornerRadius })}
+          onSettle={settle}
+        />
+      )}
+      <ColorPicker
+        value={element.fill}
+        photoColors={photoColors}
+        onPick={(fill) => set({ fill })}
+        onPreview={(fill) => preview({ fill })}
+        onSettle={settle}
+      />
+    </div>
+  )
+}
+
+const MOVES: { move: LayerMove; label: string }[] = [
+  { move: 'front', label: 'To front' },
+  { move: 'forward', label: 'Forward' },
+  { move: 'backward', label: 'Backward' },
+  { move: 'back', label: 'To back' },
+]
+
+export function ArrangePanel({ element }: { element: Element }) {
+  const { set, preview, settle } = useElementEdits(element.id)
+  const { apply } = useEditor.getState()
+  return (
+    <div className="grid gap-4">
+      <div className="flex flex-wrap gap-2">
+        {MOVES.map(({ move, label }) => (
+          <Button key={move} onClick={() => apply((doc) => moveLayers(doc, [element.id], move))}>
+            {label}
+          </Button>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {element.type === 'photo' && element.assetId && (
+          <>
+            <Button onClick={() => set(flipPhoto(element, true))}>
+              <CaretsToAxisDashedVertical size={18} aria-hidden /> Flip across
+            </Button>
+            <Button onClick={() => set(flipPhoto(element, false))}>
+              <CaretsToAxisDashedHorizontal size={18} aria-hidden /> Flip down
+            </Button>
+          </>
+        )}
+        <Button onClick={() => set({ rotation: quarterTurn(element) })}>
+          <RotateCw size={18} aria-hidden /> Turn 90°
+        </Button>
+      </div>
+      <Slider
+        label="Opacity"
+        value={element.opacity * 100}
+        min={0}
+        max={100}
+        format={(value) => `${Math.round(value)}%`}
+        onChange={(value) => preview({ opacity: value / 100 })}
+        onSettle={settle}
+      />
+    </div>
+  )
+}

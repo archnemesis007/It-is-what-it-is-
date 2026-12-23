@@ -1,0 +1,127 @@
+import JSZip from 'jszip'
+import type { Photo } from '@/canvas/photo'
+import { loadDocFonts } from '@/canvas/text'
+import { EXPORT_FILE_PREFIX } from '@/config/app'
+import { photoPlacement } from '@/core/crop'
+import { artboardSize } from '@/core/geometry'
+import { elementsIn, slicesOf } from '@/core/slicing'
+import { EXPORT_SCALE, type Doc } from '@/core/types'
+import { canvasToBlob, drawScaled, getAsset } from '@/storage/assets'
+import { renderSlice } from './renderSlice'
+
+export type ExportFormat = 'jpg' | 'png'
+
+const MIME: Record<ExportFormat, string> = { jpg: 'image/jpeg', png: 'image/png' }
+const MAX_PHOTO_EDGE = 4096
+
+/** Longest edge, in export px, that this photo is ever drawn at. More detail would be wasted. */
+function neededEdge(doc: Doc, assetId: string, photo: { width: number; height: number }): number {
+  const edges = doc.elements
+    .filter((element) => element.type === 'photo' && element.assetId === assetId)
+    .map((element) => {
+      if (element.type !== 'photo') return 0
+      const { width, height } = photoPlacement(element.crop, photo, element)
+      return Math.max(width, height) * EXPORT_SCALE
+    })
+  return Math.min(Math.ceil(Math.max(...edges)), MAX_PHOTO_EDGE)
+}
+
+async function loadOriginal(doc: Doc, assetId: string): Promise<Photo> {
+  const asset = await getAsset(assetId)
+  if (!asset) throw new Error('A photo in this project is missing from this device.')
+  const bitmap = await createImageBitmap(asset.original)
+  const image = drawScaled(bitmap, neededEdge(doc, assetId, asset))
+  bitmap.close()
+  return { image, width: asset.width, height: asset.height }
+}
+
+/** iOS keeps canvas memory until the canvas is resized, not until it is garbage collected. */
+function release(canvas: Photo['image']) {
+  if (canvas instanceof HTMLCanvasElement) canvas.width = canvas.height = 0
+}
+
+/**
+ * Renders every slide from the original photos, in posting order. One slide is in memory at a time,
+ * plus only the photos that slide uses.
+ */
+export async function exportSlides(
+  doc: Doc,
+  format: ExportFormat,
+  onProgress: (done: number, total: number) => void,
+  signal: AbortSignal,
+): Promise<File[]> {
+  await loadDocFonts(doc)
+  const slices = slicesOf(doc)
+  const photos = new Map<string, Photo>()
+  const files: File[] = []
+
+  for (const slice of slices) {
+    onProgress(files.length, slices.length)
+    const needed = new Set(
+      elementsIn(doc, slice).flatMap((element) =>
+        element.type === 'photo' && element.assetId ? [element.assetId] : [],
+      ),
+    )
+    for (const [id, photo] of photos) {
+      if (needed.has(id)) continue
+      release(photo.image)
+      photos.delete(id)
+    }
+    for (const id of needed) {
+      if (!photos.has(id)) photos.set(id, await loadOriginal(doc, id))
+      signal.throwIfAborted()
+    }
+
+    const canvas = renderSlice(doc, slice, EXPORT_SCALE, photos)
+    const blob = await canvasToBlob(canvas, MIME[format], 0.94)
+    release(canvas)
+    signal.throwIfAborted()
+    // Zero-padded so slide-10 sorts after slide-09 in every file manager and photo picker.
+    const number = String(slice.order).padStart(2, '0')
+    files.push(new File([blob], `${EXPORT_FILE_PREFIX}-${number}.${format}`, { type: blob.type }))
+  }
+  for (const photo of photos.values()) release(photo.image)
+  onProgress(slices.length, slices.length)
+  return files
+}
+
+export async function zipFiles(files: File[]): Promise<Blob> {
+  const zip = new JSZip()
+  for (const file of files) zip.file(file.name, file)
+  // Images are already compressed; compressing again only costs time.
+  return zip.generateAsync({ type: 'blob', compression: 'STORE' })
+}
+
+export function download(blob: Blob, fileName: string) {
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = fileName
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+}
+
+/** A small picture of the whole panorama, for draft and template lists. */
+export async function renderThumbnail(
+  doc: Doc,
+  photos: ReadonlyMap<string, Photo> = new Map(),
+): Promise<Blob> {
+  await loadDocFonts(doc)
+  const size = artboardSize(doc)
+  const scale = Math.min(1, 540 / size.height)
+  const canvas = renderSlice(doc, { x: 0, y: 0, ...size }, scale, photos, 'tone')
+  return canvasToBlob(canvas, 'image/jpeg', 0.85)
+}
+
+/** Quick slices for the preview, drawn from the photos already in memory. */
+export async function* slidesFromProxies(
+  doc: Doc,
+  photos: ReadonlyMap<string, Photo>,
+): AsyncGenerator<Blob> {
+  for (const slice of slicesOf(doc)) {
+    const canvas = renderSlice(doc, slice, 2, photos)
+    const blob = await canvasToBlob(canvas, 'image/jpeg', 0.9)
+    release(canvas)
+    yield blob
+  }
+}

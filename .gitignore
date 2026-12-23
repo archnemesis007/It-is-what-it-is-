@@ -1,0 +1,31 @@
+node_modules
+dist
+*.local
+*.tsbuildinfo
+.DS_Store
+coverage
+playwright-report
+test-results
+.env
+.env.*
+!.env.example
+
+# Private things that must never reach a public repository
+*.key
+*.pem
+*.p8
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+/private/
+
+# Photos and exports used while testing. The app's own images belong in public/ or src/.
+/*.jpg
+/*.jpeg
+/*.png
+/*.heic
+/*.mp4
+/*.zip

@@ -1,0 +1,93 @@
+{
+  "id": "issue-one",
+  "name": "Issue one",
+  "category": "Editorial",
+  "ratio": "4:5",
+  "slideCount": 4,
+  "background": {
+    "type": "solid",
+    "color": "#dfe5ea"
+  },
+  "layers": [
+    {
+      "type": "text",
+      "x": 720,
+      "y": 80,
+      "width": 1420,
+      "height": 165,
+      "text": "THE SATURDAY EDITION",
+      "fontFamily": "Anton",
+      "fontSize": 150,
+      "color": "#c8321f",
+      "letterSpacing": 4
+    },
+    {
+      "type": "photo",
+      "x": 130,
+      "y": 304,
+      "width": 240,
+      "height": 272,
+      "placeholder": "#3f5566"
+    },
+    {
+      "type": "photo",
+      "x": 385,
+      "y": 304,
+      "width": 250,
+      "height": 272,
+      "placeholder": "#a9b7c1"
+    },
+    {
+      "type": "photo",
+      "x": 615,
+      "y": 235,
+      "width": 190,
+      "height": 134,
+      "placeholder": "#c98f74"
+    },
+    {
+      "type": "photo",
+      "x": 615,
+      "y": 379,
+      "width": 190,
+      "height": 122,
+      "placeholder": "#6f8391"
+    },
+    {
+      "type": "photo",
+      "x": 890,
+      "y": 304,
+      "width": 340,
+      "height": 272,
+      "placeholder": "#2f3d49"
+    },
+    {
+      "type": "photo",
+      "x": 1170,
+      "y": 235,
+      "width": 200,
+      "height": 134,
+      "placeholder": "#93a6b3"
+    },
+    {
+      "type": "photo",
+      "x": 1170,
+      "y": 379,
+      "width": 200,
+      "height": 122,
+      "placeholder": "#d7b9a4"
+    },
+    {
+      "type": "text",
+      "x": 1355,
+      "y": 330,
+      "width": 136,
+      "height": 104,
+      "text": "Four slides, one sheet. Swipe slowly.",
+      "fontFamily": "Instrument Serif",
+      "fontSize": 23,
+      "color": "#20303b",
+      "align": "left"
+    }
+  ]
+}

@@ -1,1 +1,60 @@
-# It-is-what-it-is-
+# Carousel Studio
+
+A seamless Instagram carousel maker in the style of SCRL. You design on **one continuous canvas**;
+the app cuts it into 1080 px slides when you export. "Carousel Studio" is a placeholder name, set in
+`src/config/app.ts`.
+
+## Run it
+
+Needs Node 22 or newer.
+
+```bash
+npm install
+npm run dev      # opens on http://localhost:5173, and on your network IP for phone testing
+```
+
+| Command         | What it does                                                    |
+| --------------- | --------------------------------------------------------------- |
+| `npm run check` | Formatting, lint, types and unit tests. Run before every commit |
+| `npm run e2e`   | Browser tests. First time: `npx playwright install chromium`    |
+| `npm run build` | Production build in `dist/`, ready for any static host          |
+
+## What works today
+
+Pick a template or a blank canvas, fill it with photos, move, resize, rotate and crop them across
+cut lines, add text and shapes, reorder, lock and hide layers, select, group and align several things, flip photos, put colour behind text, set backgrounds, manage slides, undo and redo, preview the swipe, and
+export numbered JPG or PNG slides. Drafts save on the device. Profile grids (3×1 to 3×3) work too.
+
+It installs on a phone from a link, works offline, and updates itself after each merge. One switch in
+GitHub turns that on: see [docs/RELEASES.md](docs/RELEASES.md).
+
+Photos never leave the device. There is no account, tracking or upload, and exported slides carry no
+camera or location data.
+
+Filters, stickers, video and the App Store and Play Store versions are planned, not built.
+
+## Where things are
+
+| Read this                                    | To find                                                  |
+| -------------------------------------------- | -------------------------------------------------------- |
+| [docs/SPEC.md](docs/SPEC.md)                 | Every feature the app should have, and what is built     |
+| [docs/WORKFLOWS.md](docs/WORKFLOWS.md)       | Every user flow, step by step, with its edge cases       |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How it works, and the traps to avoid                     |
+| [docs/ROADMAP.md](docs/ROADMAP.md)           | **Start here to keep building:** 29 steps, one at a time |
+| [docs/RELEASES.md](docs/RELEASES.md)         | How to put it on your phone and send out updates         |
+| [docs/REFERENCES.md](docs/REFERENCES.md)     | Open-source projects to learn from, and their licences   |
+| [AGENTS.md](AGENTS.md)                       | Rules for AI coding tools working in this repo           |
+
+```
+src/
+  core/       Document model and all the maths. Plain TypeScript, no UI. Unit tested
+  canvas/     Konva drawing: elements, background, guides, the editor stage
+  export/     Renders slices, zips, thumbnails
+  state/      Editor and photo stores (Zustand)
+  storage/    Drafts and photos in IndexedDB
+  data/       Fonts and template JSON files
+  features/   Screens: home, editor, preview, export
+  ui/         Shared buttons, sliders, dialogs, colour picker
+scripts/      Offline copy and update support
+e2e/          Browser tests
+```

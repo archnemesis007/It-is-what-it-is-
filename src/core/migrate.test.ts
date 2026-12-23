@@ -1,0 +1,41 @@
+import { expect, it } from 'vitest'
+import { createDoc, createPhoto, createProject, createText } from './factory'
+import { migrateProject } from './migrate'
+import { SCHEMA_VERSION, type Project } from './types'
+
+const current = createProject(
+  'Trip',
+  createDoc({
+    elements: [
+      createPhoto({ x: 1, y: 2, width: 3, height: 4 }),
+      createText({ x: 5, y: 6, width: 7, height: 8 }),
+    ],
+  }),
+)
+
+/** The same project as an earlier version of the app would have saved it. */
+function asVersion(version: 1 | 2 | 3): Project {
+  const saved = structuredClone(current)
+  saved.schemaVersion = version
+  for (const element of saved.doc.elements as unknown as Record<string, unknown>[]) {
+    delete element.flipX
+    delete element.flipY
+    delete element.background
+    if (version < 3) delete element.group
+    if (version < 2) delete element.hidden
+  }
+  return saved
+}
+
+it('opens drafts saved by every earlier version', () => {
+  // 1: before layers could be hidden. 2: before elements could be grouped.
+  // 3: before photos could be flipped and text could have a background.
+  expect(migrateProject(asVersion(1))).toEqual(current)
+  expect(migrateProject(asVersion(2))).toEqual(current)
+  expect(migrateProject(asVersion(3))).toEqual(current)
+})
+
+it('leaves current drafts alone and refuses newer ones', () => {
+  expect(migrateProject(current)).toBe(current)
+  expect(() => migrateProject({ ...current, schemaVersion: SCHEMA_VERSION + 1 })).toThrow('newer')
+})

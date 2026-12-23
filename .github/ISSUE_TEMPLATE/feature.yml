@@ -1,0 +1,12 @@
+name: Feature
+description: A slice of work from the spec, or a new idea
+labels: [enhancement]
+body:
+  - type: input
+    attributes: { label: Spec ID, placeholder: 'E7, or "new"' }
+  - type: textarea
+    attributes: { label: What someone should be able to do }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Done when, description: How we will know it works. }
+    validations: { required: true }

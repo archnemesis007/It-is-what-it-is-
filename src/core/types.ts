@@ -1,0 +1,152 @@
+/**
+ * The document model. Everything here is plain JSON: undo, autosave, duplicate, templates and
+ * export all work on this one shape. Never store a Blob, DOM node, Konva node or function in it.
+ *
+ * Coordinates are logical pixels on ONE continuous artboard. x runs from 0 to
+ * slideCount * SLIDE_WIDTH. Elements never record which slide they are on.
+ */
+
+/** Bump when the shape changes, and add a step to core/migrate.ts. */
+export const SCHEMA_VERSION = 4
+
+/** Every slide is this wide in logical px, whatever its ratio. Export multiplies by EXPORT_SCALE. */
+export const SLIDE_WIDTH = 360
+/** 360 * 3 = 1080 px, Instagram's full-resolution width. */
+export const EXPORT_SCALE = 3
+export const MAX_SLIDES = 20
+
+export type Ratio = '4:5' | '3:4' | '1:1' | '9:16'
+
+export const SLIDE_HEIGHT: Record<Ratio, number> = {
+  '4:5': 450,
+  '3:4': 480,
+  '1:1': 360,
+  '9:16': 640,
+}
+
+export type Background =
+  | { type: 'solid'; color: string }
+  /** angle in degrees: 0 = left to right, 90 = top to bottom. */
+  | { type: 'gradient'; stops: string[]; angle: number }
+
+export type BlendMode =
+  'normal' | 'multiply' | 'screen' | 'overlay' | 'darken' | 'lighten' | 'soft-light'
+
+export interface Shadow {
+  color: string
+  opacity: number
+  blur: number
+  x: number
+  y: number
+}
+
+interface ElementBase {
+  id: string
+  /** Centre of the element, so rotating or resizing never moves its anchor. */
+  x: number
+  y: number
+  width: number
+  height: number
+  /** Degrees, clockwise. */
+  rotation: number
+  /** 0 to 1. */
+  opacity: number
+  blend: BlendMode
+  locked: boolean
+  /** Hidden elements stay in the document but are never drawn, filled or exported. */
+  hidden: boolean
+  /** Elements that share an id are selected and moved together. */
+  group: string | null
+  shadow?: Shadow
+}
+
+/**
+ * Which part of a photo shows inside its frame. Normalised, so it is independent of frame size and
+ * of whether the proxy or the original is being drawn.
+ */
+export interface Crop {
+  /** 1 = the photo just covers the frame. */
+  zoom: number
+  /** The point of the photo (0 to 1) that sits at the frame centre. */
+  focusX: number
+  focusY: number
+}
+
+export type Mask = 'rect' | 'ellipse' | 'arch'
+
+export interface PhotoElement extends ElementBase {
+  type: 'photo'
+  /** null = an empty frame waiting for a photo. */
+  assetId: string | null
+  crop: Crop
+  /** Mirrors the photo inside its frame. The frame itself does not change. */
+  flipX: boolean
+  flipY: boolean
+  mask: Mask
+  cornerRadius: number
+  border: { width: number; color: string }
+  /** Tone shown while the frame is empty. Never exported. */
+  placeholder: string
+}
+
+/** Colour behind text. It hugs the lines, inside the element's box. */
+export interface TextBackground {
+  /** box: one block. pill: the same with round ends. lines: a strip behind each line. */
+  style: 'box' | 'pill' | 'lines'
+  color: string
+  opacity: number
+  /** Multiple of fontSize, so it grows with the text. */
+  padding: number
+}
+
+export interface TextElement extends ElementBase {
+  type: 'text'
+  text: string
+  fontFamily: string
+  fontSize: number
+  color: string
+  align: 'left' | 'center' | 'right'
+  /** Extra space between letters, in logical px. */
+  letterSpacing: number
+  /** Multiple of fontSize. */
+  lineHeight: number
+  background: TextBackground | null
+}
+
+export interface ShapeElement extends ElementBase {
+  type: 'shape'
+  shape: 'rect' | 'ellipse'
+  fill: string
+  cornerRadius: number
+}
+
+export type Element = PhotoElement | TextElement | ShapeElement
+
+export interface Slide {
+  id: string
+  /** Overrides the document background on this slide only. */
+  background?: Background
+}
+
+/** Everything undo covers. */
+export interface Doc {
+  /** carousel: slides swipe sideways. grid: rows of posts forming one picture on a profile. */
+  mode: 'carousel' | 'grid'
+  ratio: Ratio
+  /** Columns of the artboard, left to right. */
+  slides: Slide[]
+  /** Always 1 in carousel mode. */
+  rows: number
+  background: Background
+  /** Paint order: index 0 is at the back. */
+  elements: Element[]
+}
+
+export interface Project {
+  schemaVersion: number
+  id: string
+  name: string
+  createdAt: number
+  updatedAt: number
+  doc: Doc
+}

@@ -1,0 +1,134 @@
+# Architecture
+
+## The idea
+
+A project is one wide artboard. Slides are only places where it will be cut.
+
+```mermaid
+flowchart TD
+  Doc["Doc (plain JSON)<br/>slides, background, elements"] --> View["ElementView + BackgroundView<br/>the only drawing code"]
+  View --> Stage[Editor stage<br/>proxies, any zoom]
+  View --> Slice["renderSlice(rect, scale)<br/>hidden stage"]
+  Slice --> Preview
+  Slice --> Thumbnails
+  Slice --> Export["Export<br/>originals, 3x, one slide at a time"]
+```
+
+**Stack:** React, TypeScript, Vite, Tailwind, Konva (`react-konva`), Zustand, IndexedDB (`idb`), JSZip.
+There is no server. TypeScript stays on 6.0 until `typescript-eslint` supports 7.
+
+## Coordinates
+
+- A slide is 360 logical px wide at every ratio. Export multiplies by 3, giving 1080.
+- `x` runs from 0 to `slides × 360`. An element's `x`, `y` is its **centre**.
+- Crop is stored as zoom plus a focus point from 0 to 1, so it holds at any frame or photo size.
+- `elements` is in paint order. The first is at the back.
+
+## Decisions, and why
+
+**Snapshot undo, not commands.** Documents are immutable and share unchanged elements, so a snapshot
+costs little and there is nothing to invert. `history.ts` turns a gesture into a single step.
+
+**An element belongs to the slide holding its centre.** Slide operations need some rule for elements
+that cross a cut line. This one never tears anything apart. Strips and photos behind two or more
+whole slides stretch or shrink instead (`spanOf` in `slides.ts`).
+
+**Konva owns an element while it is being dragged.** The document changes once, on release. Resizing
+is different: the frame must be redrawn at each step or it would look stretched, so `EditorStage`
+holds a `live` copy until release.
+
+**A group is only a shared id.** Members keep their own positions and layers, so grouping never changes
+how anything looks, and there is no nesting. `select` takes the whole group; `selectOnly` reaches one
+member. Slide operations move a group as one (`ownersIn` in `slides.ts`). Copies get a new group id.
+
+**A text background lies inside the element's box.** Padding makes the text narrower and the box taller, so
+handles and snapping include the colour. Padding is a multiple of the font size, so it scales with the
+text. `backgroundBlocks` in `canvas/text.ts` measures the lines with Konva, as drawing does.
+
+**Photos are stored once and referenced.** Duplicated drafts share them. `removeUnusedAssets` clears
+any that no draft uses.
+
+## Where this differs from the original brief
+
+| Brief                                     | Here                                   | Why                                                                                                                                                |
+| ----------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Slice the visible stage with `toDataURL`  | Render each slice on a hidden stage    | The visible stage is zoomed and panned, so its coordinates are wrong, and it holds low-resolution copies                                           |
+| Profile grids in the post ratio           | Always 3:4 tiles                       | Profiles [show about 3:4](https://creatorflow.so/blog/instagram-post-size-guide/). 4:5 tiles would lose about 34 px each side, breaking every seam |
+| 10+ slides                                | Up to 20                               | [Instagram's limit](https://www.socialfaktory.com/blog/instagram-carousel-size)                                                                    |
+| `slide-1.png`                             | `slide-01.png`                         | Otherwise slide 10 sorts before slide 2                                                                                                            |
+| Open Instagram with `instagram://library` | Share sheet; native gallery save later | A web page cannot save to the gallery or pass files through that link                                                                              |
+| Konva filters for adjustments             | A shared "bake" step (M3, below)       | Konva re-filters on the CPU whenever a node changes size, and exports blurry unless every cache is rebuilt                                         |
+
+## Traps
+
+**Canvas size.** iOS before 18 returns a blank canvas, without an error, above
+[16.7 million pixels](https://lionpuro.com/posts/canvas-is-finally-usable-on-safari/). Twenty 4:5
+slides are 29 million. Never draw the whole panorama at export size.
+
+**Memory.** A 48 MP photo is about 190 MB once decoded. Import one at a time, edit with 1200 px
+proxies, and during export keep only what the current slide needs. iOS frees a canvas when its size is
+set to 0, not when you drop the reference.
+
+**Slow encoding.** Chrome runs `canvas.toBlob` only when the page is idle, so it sometimes takes seconds.
+Use `canvasToBlob`, which stops waiting after 0.3 s.
+
+**Fonts.** Canvas text drawn before its font loads uses a fallback and is never redrawn. Await
+`loadDocFonts` before measuring or drawing.
+
+**Blend modes.** Each Konva `Layer` is its own `<canvas>`. Background and elements must share one, or
+Multiply and Screen have nothing to blend with. A blend mode set on a `Group` does nothing; set it on
+the shapes inside.
+
+**Tainted canvas.** One image from another domain without CORS headers blocks every export. Bundle
+stickers and textures with the app.
+
+**Share sheet.** Safari only opens it straight after a tap. Finish rendering first, then show the
+button.
+
+**Pinching.** Konva reports a tap for each finger that lifts. `multiTouch` in `EditorStage` ignores
+them.
+
+**HEIC.** Safari can read it; Chrome and Firefox cannot. iPhones usually convert when choosing photos
+on the web. The native app should convert on import.
+
+**Browser storage.** Safari can delete a site's data after seven days without a visit. We ask for
+persistent storage, but it may be refused.
+
+**Updates.** `scripts/sw.js` keeps the whole app on the device. A new version downloads in the background
+and waits until someone taps Update on the home screen, or closes the app. It never interrupts the
+editor. Service workers are off in `npm run dev`, so test updates with `e2e/updates.spec.ts`.
+
+**Transparent photos with a shadow.** The shadow is cast by a filled frame behind the photo, which
+shows through transparent areas. Solve this with cut-outs (P17).
+
+**Hidden elements.** They stay in the document. Anything new that walks `doc.elements` (snapping,
+filling, exporting) must skip `hidden`.
+
+**Covered elements.** One picked in Layers may sit under others. The Transformer then covers its whole
+box so it can still be dragged, which means it also receives the double taps.
+
+**Dragging several.** Konva reports a drag for every selected node, and the Transformer moves them too.
+`EditorStage` follows only the one being held, the leader, and places the rest from it. Resizing several
+keeps the proportions, because stretching a tilted element would slant it.
+
+**Snapping while resizing.** It happens in the Transformer's `boundBoxFunc`, which works in screen pixels
+and in the element's own axes. Only things square to the canvas take part. When a snapped side changes,
+the opposite side must be put back where it was.
+
+## Plans for the harder parts
+
+**Adjustments and filters (M3).** Add `adjustments` and `look` to `PhotoElement`. Write one function,
+`bake(image, settings)`, in WebGL. The editor keeps baked proxies cached by photo and settings; export
+runs the same function on the original. Scale grain and blur by image size, so both look alike. Do not
+use `canvas.filter`, which Safari has long lacked.
+
+**Video (M5).** Prefer WebCodecs with an MP4 muxer over ffmpeg.wasm, which is a large download, needs
+special headers to use several threads, and carries licence questions. Render video slides frame by
+frame through `renderSlice`, replacing the photo with the current frame. Prove one slide with one clip
+on a real iPhone before building any interface.
+
+**Phone app (M6).** Wrap the build with Capacitor. `base: './'` and hash routes are already set for it.
+Put gallery saving, haptics and sharing behind one `src/platform/` module with web and native versions.
+
+**Payments (M7).** Keep every Pro check in one place, for example `can('video')`. Digital features sold
+inside phone apps generally have to use the stores' own billing.

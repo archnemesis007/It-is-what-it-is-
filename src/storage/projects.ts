@@ -1,0 +1,87 @@
+import { assetIdsIn } from '@/core/elements'
+import { newId } from '@/core/factory'
+import { migrateProject } from '@/core/migrate'
+import { SCHEMA_VERSION, type Project } from '@/core/types'
+import { db } from './db'
+
+export interface Draft {
+  project: Project
+  thumbnail: Blob | undefined
+}
+
+export async function saveProject(project: Project): Promise<void> {
+  await (await db()).put('projects', project)
+}
+
+export async function loadProject(id: string): Promise<Project | undefined> {
+  const saved = await (await db()).get('projects', id)
+  return saved && migrateProject(saved)
+}
+
+export async function saveThumbnail(projectId: string, image: Blob): Promise<void> {
+  await (await db()).put('thumbnails', image, projectId)
+}
+
+export async function listDrafts(): Promise<Draft[]> {
+  const database = await db()
+  const projects = await database.getAll('projects')
+  projects.sort((a, b) => b.updatedAt - a.updatedAt)
+  return Promise.all(
+    projects.map(async (project) => ({
+      // One draft from a newer version must not stop the others from being listed.
+      project: project.schemaVersion > SCHEMA_VERSION ? project : migrateProject(project),
+      thumbnail: await database.get('thumbnails', project.id),
+    })),
+  )
+}
+
+export async function renameProject(id: string, name: string): Promise<void> {
+  const project = await loadProject(id)
+  if (project) await saveProject({ ...project, name })
+}
+
+export async function duplicateProject(id: string): Promise<void> {
+  const database = await db()
+  const project = await loadProject(id)
+  if (!project) return
+  const now = Date.now()
+  const copy = {
+    ...project,
+    id: newId(),
+    name: `${project.name} copy`,
+    createdAt: now,
+    updatedAt: now,
+  }
+  await saveProject(copy)
+  const thumbnail = await database.get('thumbnails', id)
+  if (thumbnail) await saveThumbnail(copy.id, thumbnail)
+}
+
+export async function deleteProject(id: string): Promise<void> {
+  const database = await db()
+  await Promise.all([database.delete('projects', id), database.delete('thumbnails', id)])
+  await removeUnusedAssets()
+}
+
+const DAY = 24 * 60 * 60 * 1000
+
+/**
+ * Deletes photos no draft uses. Photos are shared between duplicated drafts, so they can only be
+ * removed by checking every project. Recent ones are kept because an editor open in another tab may
+ * still hold them in its undo history.
+ */
+export async function removeUnusedAssets(): Promise<void> {
+  const database = await db()
+  const projects = await database.getAll('projects')
+  const used = new Set(projects.flatMap((project) => assetIdsIn(project.doc)))
+  for (const id of await database.getAllKeys('assets')) {
+    if (used.has(id)) continue
+    const asset = await database.get('assets', id)
+    if (asset && Date.now() - asset.createdAt > DAY) await database.delete('assets', id)
+  }
+}
+
+/** Asks the browser not to evict drafts. Safari clears unprotected storage after 7 idle days. */
+export async function requestPersistence(): Promise<void> {
+  await navigator.storage?.persist?.()
+}

@@ -1,0 +1,46 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Neutral chrome, so the interface never skews how a photo's colour is judged. */
+  --color-ink: #15181a;
+  --color-muted: #566066;
+  --color-line: #d3d8da;
+  --color-panel: #ffffff;
+  --color-wash: #eef0f1;
+  --color-workspace: #d9dddf;
+  /* Cutting-mat green: selection, cut lines and the main action. Nothing else. */
+  --color-accent: #0b6e5c;
+  --color-accent-strong: #085546;
+  --color-danger: #b3261e;
+
+  --font-sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--color-panel);
+    color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  input[type='range'] {
+    accent-color: var(--color-accent);
+  }
+  dialog::backdrop {
+    background: rgb(21 24 26 / 0.45);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}

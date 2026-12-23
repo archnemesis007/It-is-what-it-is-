@@ -1,0 +1,126 @@
+# Workflows
+
+How people move through the app. Steps marked with an ID like _(M2: E12)_ are planned; the rest work
+today. IDs refer to [SPEC.md](SPEC.md).
+
+## The whole journey
+
+```mermaid
+flowchart LR
+  Home -->|Use template| Editor
+  Home -->|New blank| Create[Choose type, shape, slides] --> Editor
+  Home -->|Open draft| Editor
+  Editor <--> Preview
+  Editor --> Export
+  Export -->|Share or save| Phone[Gallery or Instagram]
+  Export -->|ZIP| Computer
+  Editor -->|Back, auto-saved| Home
+```
+
+## 1. Start from a template
+
+1. Swipe a template strip sideways to see every slide.
+2. Tap **Use template**. A new draft is created and the editor opens. The original never changes.
+3. Tap **Fill 11 frames** and choose photos. They fill frames slide by slide, top to bottom.
+
+| If                       | Then                                                            |
+| ------------------------ | --------------------------------------------------------------- |
+| Fewer photos than frames | The rest stay empty. Fill them later, or export without them    |
+| More photos than frames  | Extras land on the canvas, one per slide from the slide in view |
+| One frame matters        | Tap it to choose its photo directly                             |
+| A file cannot be read    | It is named in a message; the others are still added            |
+
+## 2. Start blank
+
+**New blank**, then **Carousel** (shape and 1 to 20 slides) or **Profile grid** (3×1, 3×2, 3×3).
+Grids always use 3:4 tiles, because that is how Instagram shows them on a profile.
+
+## 3. Edit
+
+The toolbar has two states: project tools when nothing is selected, and tools for the element when
+something is.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Nothing: project tools
+  Nothing --> Selected: tap an element
+  Selected --> Nothing: tap empty canvas, or Escape
+  Selected --> Crop: double-tap a photo, or Crop
+  Crop --> Selected: Done, tap outside, or Escape
+  Selected --> Text: double-tap text
+  Text --> Selected: close panel
+```
+
+**Gestures**
+
+| Gesture                                  | On touch                     | With a mouse               |
+| ---------------------------------------- | ---------------------------- | -------------------------- |
+| Drag empty canvas                        | Pans                         | Pans                       |
+| Drag an element that is selected         | Moves it                     | Moves it                   |
+| Drag an element that is not              | Pans                         | Selects and moves it       |
+| Drag a locked element                    | Pans                         | Pans                       |
+| Two fingers, or wheel                    | Zooms and pans the canvas    | Zooms; sideways wheel pans |
+| Two fingers, or wheel, in crop           | Zooms the photo in its frame | Same                       |
+| Hold Alt while dragging                  | n/a                          | Turns snapping off         |
+| Shift, or Select, then drag empty canvas | Pans                         | Draws a selection box      |
+
+Touch needs a tap to select before dragging. Otherwise, swiping along a full-bleed photo would move
+it instead of the canvas.
+
+**Bridge two slides.** Drag a photo towards a cut line; its centre or edge catches on the line and a
+pink guide shows. Zoom out to check the whole strip. Hold an element at the side of the
+screen and the canvas scrolls to the next slides.
+
+**Select several.** On touch, tap **Select**, tap each thing, then **Done**. With a mouse, Shift-click, or
+Shift-drag a box from empty canvas (Shift is not needed while Select is on). Move, resize, turn,
+duplicate, lock or delete them together, or open **Align** to line them up and even out the gaps.
+**Group** makes them one thing from then on: a tap on any member selects them all. Double-tap a member,
+or tap it in Layers, to change it alone.
+
+**Match things up.** Drag something into a row and it catches where the gaps become equal; pink marks show
+which ones match. Drag a handle and it catches at the width or height of something else. Hold Alt to
+turn this off.
+
+**Flip and turn.** Both are in **Arrange**. Flipping mirrors the photo and leaves its frame as it is.
+
+**Put colour behind text.** Open **Edit text**, scroll to **Behind the text**, and choose Box, Pill or
+Each line.
+
+**Change slides.** Open **Slides**, choose one, then add, duplicate, move or delete. An element
+belongs to the slide that holds its centre, and moves, copies or goes with it. Drag the handle under a
+thumbnail to reorder. Strips and photos that run behind two or more whole slides stretch and shrink
+instead. A panorama photo keeps its crop when a slide is added after its end.
+
+**Undo.** Each drag, slider movement, photo batch or crop session is one step.
+
+## 4. Preview
+
+Tap the eye. These are real slices from the export code, so a seam that looks clean here is clean in
+the files. Grids show tiles in place, numbered in posting order.
+
+## 5. Export and post
+
+1. Tap **Export**. Cutting starts at once from the original photos.
+2. Choose JPG (default) or PNG (sharper text, larger files).
+3. **Share or save** opens the phone's share sheet with every slide, where supported. **Download ZIP**
+   works everywhere: `slide-01.jpg`, `slide-02.jpg`, and so on.
+4. In Instagram, select the slides in number order.
+
+For grids, post number 1 first. It is the bottom-right tile, and the last one lands top left.
+
+| If                              | Then                                                 |
+| ------------------------------- | ---------------------------------------------------- |
+| Frames are still empty          | A note says how many will be left out                |
+| You close it while cutting      | It stops                                             |
+| A photo is missing from storage | Export stops and says so, rather than leaving a hole |
+
+## 6. Leave and come back
+
+Edits save about a second after they happen, and at once when the app is hidden. Drafts live in that
+browser on that device. Clearing browser data deletes them, which is why a backup file _(M6: R6)_
+matters before launch.
+
+## 7. How we build
+
+One step at a time: ask, try, fix, save, update your phone, move on. The steps and the loop are in
+[ROADMAP.md](ROADMAP.md).

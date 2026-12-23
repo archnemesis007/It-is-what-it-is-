@@ -1,0 +1,65 @@
+{
+  "id": "long-way-home",
+  "name": "Long way home",
+  "category": "Minimal",
+  "ratio": "4:5",
+  "slideCount": 4,
+  "background": {
+    "type": "solid",
+    "color": "#ffffff"
+  },
+  "layers": [
+    {
+      "type": "photo",
+      "x": 740,
+      "y": 225,
+      "width": 960,
+      "height": 450,
+      "placeholder": "#8fa9b8"
+    },
+    {
+      "type": "text",
+      "x": 130,
+      "y": 176,
+      "width": 212,
+      "height": 110,
+      "text": "the long\nway home",
+      "fontFamily": "Instrument Serif",
+      "fontSize": 50,
+      "color": "#1d2b33",
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "x": 130,
+      "y": 404,
+      "width": 212,
+      "height": 12,
+      "text": "Coast road, late August",
+      "fontFamily": "Schibsted Grotesk Variable",
+      "fontSize": 11,
+      "color": "#5b6b74",
+      "align": "left"
+    },
+    {
+      "type": "photo",
+      "x": 1330,
+      "y": 150,
+      "width": 170,
+      "height": 212,
+      "placeholder": "#d9b48a"
+    },
+    {
+      "type": "text",
+      "x": 1330,
+      "y": 404,
+      "width": 170,
+      "height": 12,
+      "text": "1 / 24",
+      "fontFamily": "Schibsted Grotesk Variable",
+      "fontSize": 11,
+      "color": "#5b6b74",
+      "align": "left"
+    }
+  ]
+}
