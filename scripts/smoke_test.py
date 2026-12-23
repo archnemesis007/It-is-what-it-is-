@@ -119,6 +119,19 @@ def screenshot(name):
 
 # How many Tab presses reach "Install" on an install prompt the test can't read
 tabs_to_install = 2
+# What happened with the sandbox's notification prompts, for the report
+prompts = []
+
+
+def note_prompt(entry):
+    prompts.append(f"[{current_step}] {entry}")
+    remember(entry)
+
+
+def notification_grant(user):
+    m = re.search(rf"User {user}:.*?POST_NOTIFICATIONS: granted=(\w+)(?:, flags=\[([^\]]*)\])?",
+                  shell(f"dumpsys package {APP}"), re.S)
+    return f"granted={m[1]} flags={(m[2] or '').strip()}" if m else "not listed"
 
 
 def answer_unreadable_prompt(nodes):
@@ -130,11 +143,19 @@ def answer_unreadable_prompt(nodes):
     if user == "0" or any(n.package == package for n in nodes):
         return False
     if "GrantPermissions" in activity:
-        remember("granting the notification permission with adb: its prompt can't be read")
-        shell(f"pm grant --user {user} {APP} android.permission.POST_NOTIFICATIONS", check=False)
+        starts = [line for line in adb("logcat", "-d", "-s", "ActivityTaskManager:I", check=False).splitlines()
+                  if "START" in line and "GrantPermissions" in line]
+        asker = re.search(r"from uid (\d+)", starts[-1]) if starts else None
+        uid = re.search(r"\buserId=(\d+)", shell(f"dumpsys package {APP}"))
+        note_prompt(f"unreadable permission prompt in user {user}, asked by uid {asker[1] if asker else '?'} "
+                    f"(TouchGrass is app {uid[1] if uid else '?'}); before: {notification_grant(user)}")
+        out = shell(f"pm grant --user {user} {APP} android.permission.POST_NOTIFICATIONS 2>&1", check=False)
         time.sleep(3)
+        note_prompt(f"pm grant said '{out.strip()[:200]}'; now: {notification_grant(user)}")
         if "GrantPermissions" in top_activity():
             shell("input keyevent BACK")
+            time.sleep(2)
+            note_prompt(f"pressed Back; now: {notification_grant(user)}")
         return True
     if "packageinstaller" in package:
         time.sleep(3)  # let the prompt finish loading
@@ -290,6 +311,7 @@ def report_failure(error):
                f"Device: {device}\n")
     annotate("error", "Emulator test failed", message)
     annotate("error", "Emulator screens", "\n".join(history[-60:]))
+    annotate("error", "Sandbox permission prompts", "\n".join(prompts) or "none")
     annotate("error", "Emulator setup log", "\n".join(line[:300] for line in setup[-60:]))
     annotate("error", "Emulator log", "\n".join(crash + ["----"] + lines[-50:]))
 
@@ -462,6 +484,7 @@ def main():
         sys.exit(1)
     annotate("notice", "Emulator test passed", ", ".join(passed))
     annotate("notice", "Emulator screens", "\n".join(history[-60:]))
+    annotate("notice", "Sandbox permission prompts", "\n".join(prompts) or "none")
 
 
 if __name__ == "__main__":
