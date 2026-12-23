@@ -1,0 +1,34 @@
+# Stage 1: put TouchGrass on your phone
+
+This version is [Shelter](https://github.com/PeterCxy/Shelter) under your name, plus updates from GitHub. Do the steps once, in order.
+
+## 1. Back up the signing key
+
+Every version of TouchGrass is signed with one key. I made it; it's in the Arena workspace at `signing-key/KEEP-PRIVATE.md`, which is never uploaded to GitHub. Save both values somewhere private (a password manager, or a private Drive note).
+
+## 2. Give GitHub the key
+
+1. Open [the secrets page](https://github.com/archnemesis007/It-is-what-it-is-/settings/secrets/actions).
+2. Tap **New repository secret**. Name: `SIGNING_KEY`. Secret: the long first value. Tap **Add secret**.
+3. Add a second one, named `SIGNING_PASSWORD`, with the second value.
+4. Open [Actions](https://github.com/archnemesis007/It-is-what-it-is-/actions/workflows/build.yml), tap the newest **Build APK** run, then **Re-run all jobs**. In about 20 minutes the app appears under [Releases](https://github.com/archnemesis007/It-is-what-it-is-/releases/latest).
+
+## 3. Install it
+
+1. If you made a Shelter sandbox, remove it first: Android Settings, search "work profile", **Remove work profile**. A phone allows only one.
+2. On the phone, open [Releases](https://github.com/archnemesis007/It-is-what-it-is-/releases/latest), download `TouchGrass-….apk` and open it. Let your browser install apps if asked. If Play Protect warns about an unknown app, tap **More details**, then **Install anyway**.
+3. Open TouchGrass, tap **Next** through its screens, and accept Android's work profile screens. Allow notifications.
+
+## 4. Check it
+
+- [ ] Setup finishes and you see the **Main** and **Sandbox** tabs.
+- [ ] On **Main**, tap an app, then **Clone into sandbox**. The first time, Android asks you to let TouchGrass install apps: allow it, then tap **Install**.
+- [ ] On **Sandbox**, tap that app, then **Freeze**. It disappears from your app list. **Unfreeze and Launch** opens it again.
+- [ ] Update: re-run the newest build again (step 2.4) to make a newer version. Then open TouchGrass, tap the gear, **Check for updates**, **Update**. The first time, let TouchGrass install apps.
+- [ ] After the update, your sandbox is still there and the frozen app is still frozen.
+
+If something fails, send me a screenshot and what you tapped. If setup itself fails, your Moto Secure folder may be using the one work profile Android allows.
+
+## For later
+
+Each push of app code to this branch or to `main` builds, tests on an Android emulator and publishes a release. TouchGrass offers it under **Check for updates** (and once a day when you open it, unless you turn that off).
