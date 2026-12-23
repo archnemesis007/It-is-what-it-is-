@@ -181,7 +181,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void bindWorkServiceCb(ActivityResult result) {
-        if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+        // If this activity is recreated while a request is on its way, two replies can arrive.
+        // Build the view once, and only when our own service is connected.
+        if (result.getResultCode() == RESULT_OK && result.getData() != null
+                && mServiceMain != null && mServiceWork == null) {
             Bundle extra = result.getData().getBundleExtra("extra");
             IBinder binder = extra.getBinder("service");
             mServiceWork = ISandboxService.Stub.asInterface(binder);
