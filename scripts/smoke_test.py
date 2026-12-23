@@ -61,16 +61,27 @@ class Node:
         self.center = ((x1 + x2) // 2, (y1 + y2) // 2)
 
 
+def read_screen(options):
+    """The screen's elements, or what uiautomator said if it couldn't read them."""
+    out = shell(f"rm -f /sdcard/ui.xml; uiautomator dump {options} /sdcard/ui.xml 2>&1; "
+                "cat /sdcard/ui.xml 2>/dev/null", check=False)
+    start = out.find("<?xml")
+    if start >= 0:
+        try:
+            return [Node(e) for e in ET.fromstring(out[start:]).iter("node")], ""
+        except ET.ParseError as e:
+            return [], str(e)
+    return [], out.strip()
+
+
 def dump():
-    for _ in range(3):
-        out = shell("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml",
-                    check=False)
-        if out.startswith("<?xml"):
-            try:
-                return [Node(e) for e in ET.fromstring(out).iter("node")]
-            except ET.ParseError:
-                pass
+    # The last attempt reads every window, not just the active one
+    for options in ("", "", "--windows"):
+        nodes, problem = read_screen(options)
+        if nodes:
+            return nodes
         time.sleep(1)
+    remember(f"can't read the screen: {problem[:150]} | {top_activity()[:150]}")
     return []
 
 
@@ -108,6 +119,13 @@ def screenshot(name):
 
 def answer_system_dialogs(nodes):
     """Presses the buttons on Android's own dialogs (never on TouchGrass's)."""
+    if not nodes:
+        prompt = re.search(r"\bu(\d+) .*GrantPermissionsActivity", top_activity())
+        if prompt:
+            remember("granting the notification permission with adb: its prompt can't be read")
+            shell(f"pm grant --user {prompt[1]} {APP} android.permission.POST_NOTIFICATIONS", check=False)
+            shell("input keyevent BACK")
+        return
     others = [n for n in nodes if n.package and n.package != APP and n.package not in LAUNCHERS]
     if any("isn't responding" in n.text for n in others):
         button = find(others, text="Wait", package=None)
