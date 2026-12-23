@@ -117,14 +117,37 @@ def screenshot(name):
     (RESULTS / f"{len(list(RESULTS.glob('*.png'))):02d}-{name.replace(' ', '-')}.png").write_bytes(png)
 
 
+# How many Tab presses reach "Install" on an install prompt the test can't read
+tabs_to_install = 2
+
+
+def answer_unreadable_prompt(nodes):
+    """uiautomator may not see Android's prompts inside the sandbox. Answer them anyway."""
+    match = re.search(r"\bu(\d+) ([\w.]+)/([\w.]+)", top_activity())
+    if not match:
+        return False
+    user, package, activity = match.groups()
+    if user == "0" or any(n.package == package for n in nodes):
+        return False
+    if "GrantPermissions" in activity:
+        remember("granting the notification permission with adb: its prompt can't be read")
+        shell(f"pm grant --user {user} {APP} android.permission.POST_NOTIFICATIONS", check=False)
+        time.sleep(3)
+        if "GrantPermissions" in top_activity():
+            shell("input keyevent BACK")
+        return True
+    if "packageinstaller" in package:
+        time.sleep(3)  # let the prompt finish loading
+        remember(f"pressing Tab {tabs_to_install} times and Enter on an unreadable {activity}")
+        shell("input keyevent " + "61 " * tabs_to_install + "66")
+        time.sleep(5)
+        return True
+    return False
+
+
 def answer_system_dialogs(nodes):
     """Presses the buttons on Android's own dialogs (never on TouchGrass's)."""
-    if not nodes:
-        prompt = re.search(r"\bu(\d+) .*GrantPermissionsActivity", top_activity())
-        if prompt:
-            remember("granting the notification permission with adb: its prompt can't be read")
-            shell(f"pm grant --user {prompt[1]} {APP} android.permission.POST_NOTIFICATIONS", check=False)
-            shell("input keyevent BACK")
+    if answer_unreadable_prompt(nodes):
         return
     others = [n for n in nodes if n.package and n.package != APP and n.package not in LAUNCHERS]
     if any("isn't responding" in n.text for n in others):
@@ -257,7 +280,8 @@ def report_failure(error):
     setup = adb("logcat", "-d", "-v", "brief", "-s", "ManagedProvisioning:V", "DevicePolicyManager:V",
                 "DevicePolicyManagerService:V", check=False).splitlines()
     device = shell("pm list features | grep -E 'managed|device_admin'; settings get secure user_setup_complete; "
-                   "pm list users; dpm list-owners", check=False)
+                   "pm list users; dpm list-owners; dumpsys window windows | grep -E 'Window #|mCurrentFocus'",
+                   check=False)[:2500]
     crash = adb("logcat", "-d", "-b", "crash", "-v", "brief", check=False).splitlines()[-30:]
     message = (f"Step '{current_step}' failed: {error}\n"
                f"Passed: {', '.join(passed) or 'nothing'}\n"
@@ -348,11 +372,29 @@ def run(canary_apk):
         # Android asks a person to allow this the first time they clone or update
         for user in (0, work):
             shell(f"appops set --user {user} {APP} REQUEST_INSTALL_PACKAGES allow")
+        # Note for the report: can uiautomator read windows inside the sandbox?
+        shell(f"am start -W --user {work} -a android.settings.SETTINGS", check=False)
+        time.sleep(3)
+        readable = any(n.package == "com.android.settings" for n in dump())
+        remember(f"sandbox windows readable: {readable}")
+        shell("input keyevent HOME")
+        time.sleep(2)
+        open_app()
 
     with step("clone an app into the sandbox"):
-        choose(CANARY, "Clone into sandbox")
-        wait_for("Canary to be installed in the sandbox",
-                 lambda ns: package_state(CANARY, work)["installed"], 180, answer_system_dialogs)
+        global tabs_to_install
+        for tabs in (2, 1, 3):
+            tabs_to_install = tabs
+            choose(CANARY, "Clone into sandbox")
+            try:
+                wait_for("Canary to be installed in the sandbox",
+                         lambda ns: package_state(CANARY, work)["installed"], 90, answer_system_dialogs)
+                break
+            except Failed as e:
+                if tabs == 3:
+                    raise
+                remember(f"clone attempt with {tabs} Tab presses failed: {e}")
+                open_app()
 
     with step("freeze it"):
         open_tab("work")
@@ -414,6 +456,7 @@ def main():
         report_failure(e)
         sys.exit(1)
     annotate("notice", "Emulator test passed", ", ".join(passed))
+    annotate("notice", "Emulator screens", "\n".join(history[-60:]))
 
 
 if __name__ == "__main__":
