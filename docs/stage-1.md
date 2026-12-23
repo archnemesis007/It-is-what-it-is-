@@ -24,7 +24,7 @@ Every version of TouchGrass is signed with one key. I made it; it's in the Arena
 - [ ] Setup finishes and you see the **Main** and **Sandbox** tabs.
 - [ ] On **Main**, tap an app, then **Clone into sandbox**. The first time, Android asks you to let TouchGrass install apps: allow it, then tap **Install**.
 - [ ] On **Sandbox**, tap that app, then **Freeze**. It disappears from your app list. **Unfreeze and Launch** opens it again.
-- [ ] Update: re-run the newest build again (step 2.4) to make a newer version. Then open TouchGrass, tap the gear, **Check for updates**, **Update**. The first time, let TouchGrass install apps.
+- [ ] Update: re-run the newest build again (step 2.4) to make a newer version. Then open TouchGrass, tap **⋮** (top right), **Settings**, **Check for updates**, **Update**. The first time, let TouchGrass install apps.
 - [ ] After the update, your sandbox is still there and the frozen app is still frozen.
 
 If something fails, send me a screenshot and what you tapped. If setup itself fails, your Moto Secure folder may be using the one work profile Android allows.

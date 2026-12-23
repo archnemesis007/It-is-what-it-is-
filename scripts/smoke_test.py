@@ -416,8 +416,13 @@ def run(canary_apk):
         wait_for("Canary to be frozen", lambda ns: package_state(CANARY, work)["hidden"], 30)
 
     with step("update from Settings"):
-        tap(wait_for("the Settings button",
-                     lambda ns: find(ns, id="main_menu_settings") or find(ns, desc="Settings"), 30))
+        # On phone-width screens, Settings is in the ⋮ menu rather than on the toolbar
+        button = wait_for("the Settings button",
+                          lambda ns: find(ns, id="main_menu_settings") or find(ns, desc="Settings")
+                          or find(ns, desc="More options"), 30)
+        tap(button)
+        if button.desc == "More options":
+            tap(wait_for("Settings in the menu", lambda ns: find(ns, text="Settings"), 20))
         for _ in range(8):
             row = find(dump(), text="Check for updates")
             if row:
