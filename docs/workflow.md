@@ -4,7 +4,7 @@ How the app will work and how we'll build it. **No code has been written yet.**
 
 This follows your picks in the [ideas list](ideas.md). Ideas you left blank are not included yet.
 
-**Your phone:** Motorola Edge 60 Fusion, Android 16. Motorola lists it as [Android Enterprise Recommended](https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12206), so it should handle a sandbox well.
+**Your phone:** Motorola Edge 60 Fusion, Android 16. Motorola lists it as [Android Enterprise Recommended](https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12206), so it should handle a sandbox well. Your Moto Secure folder stays as it is; Stage 0 shows whether it and our sandbox can live together.
 
 ## 1. How the app works
 
@@ -21,7 +21,7 @@ Add apps: sandbox Play Store, APK or copy
       ↓
 Open a game from TouchGrass
       ↓
-Game panel sits at the screen edge
+Game mode panel sits at the screen edge
       ↓
 Screen locks → games close and freeze at once
 ```
@@ -38,10 +38,13 @@ TouchGrass                  ⚙
 
 Tap an app to open it. The icons switch its internet or freeze it.
 
-### Game panel: slides out while you play
+### Game mode: your Moto Gametime replacement
+
+A panel that slides out while you play:
 
 ```
-▌→  🌐 Internet on/off
+▌→  ⚡ Boost: Balanced
+▌   🌐 Internet on/off
 ▌   ⏱ 10-minute internet
 ▌   🖼 Add a photo
 ▌   🔕 Do Not Disturb
@@ -49,8 +52,10 @@ Tap an app to open it. The icons switch its internet or freeze it.
 ▌   ❄ Close and freeze
 ```
 
-- You can move its handle to either side, so it doesn't clash with Moto Gametime's sidebar.
-- You allow these once in Android settings: "Display over other apps", "Usage access" and "Do Not Disturb access".
+- **Boost** is [WaffleBoost](https://github.com/WafflingNinja/waffleboost) built into TouchGrass: render scale, FPS target, highest refresh rate and more, with Extreme, Balanced, Battery or Custom presets. Everything is put back when you leave the game.
+- The boost works through Android's Wireless debugging (ADB). You pair it once. It **only works on Wi-Fi**, because [Android allows Wireless debugging only on Wi-Fi](https://adbkit.com/blog/fix-wireless-debugging-turns-off). Developer options stay on, and some banking apps refuse to run while they are.
+- The other buttons work without ADB, on mobile data too.
+- You can move the panel's handle. You allow these once in Android settings: "Display over other apps", "Usage access" and "Do Not Disturb access".
 
 ### Internet: each extra has its own on/off switch
 
@@ -115,10 +120,11 @@ An "Empty room" screen shows what sandbox apps can see, with a clear button.
 | Sandbox, adding apps, freezing | [Shelter](https://github.com/PeterCxy/Shelter), about 5,000 lines | GPL-3.0 |
 | Connection proxy engine | [firestack](https://github.com/celzero/firestack), RethinkDNS's engine, added as a library | MPL-2.0 |
 | Proxy screens | Our own, using [RethinkDNS](https://github.com/celzero/rethink-app) as the example | Apache-2.0 |
-| Game tweaks (later) | [WaffleBoost](https://github.com/WafflingNinja/waffleboost) as inspiration | MIT |
+| Game mode boost | [WaffleBoost](https://github.com/WafflingNinja/waffleboost) code (about 2,400 lines) and its ADB library | MIT, Apache-2.0 |
 
 - We **don't** copy all of RethinkDNS. It is about 179,000 lines.
 - We **don't** use an Accessibility service, because Play Protect in India blocks such APKs.
+- WaffleBoost's licence notice stays in the app. It has been [tested on only one phone](https://github.com/WafflingNinja/waffleboost/blob/main/docs/DEVICE_TESTS.md) (a Xiaomi), so we check each boost on yours.
 - Because of Shelter, TouchGrass is GPL-3.0. Friends who get the app must be able to get the code (this public repo does that).
 
 ## 3. How we work together
@@ -143,11 +149,11 @@ You marked GitHub builds "not now", so nothing is set up until Stage 1. I can't 
 
 ### Stage 0 · Test your phone (you, no code)
 
-1. Install Shelter from F-Droid and create the sandbox. If you use Moto's Secure folder and setup fails, tell me **before** deleting the folder: [deleting it erases everything inside](https://help.motorola.com/hc/7160/16/global/en-gb/CG1542955260.html).
+1. Install Shelter from F-Droid and create the sandbox. Keep your Moto Secure folder as it is. If setup fails, stop and tell me.
 2. Inside the sandbox, get one game and RethinkDNS from the Play Store (clone the Play Store in Shelter first if it is missing).
 3. In RethinkDNS, block the game and check that it goes offline.
-4. Check whether Moto Gametime's sidebar appears over the sandbox game.
-5. Afterwards, remove Shelter's sandbox. A phone allows only one.
+4. Afterwards, remove Shelter's sandbox. A phone allows only one.
+5. Optional: install [WaffleBoost](https://github.com/WafflingNinja/waffleboost/releases), pair it on Wi-Fi, boost a game, leave it and check everything goes back. I checked its source code, not the released APK.
 
 **Done when:** you've told me what worked.
 
@@ -173,10 +179,12 @@ You marked GitHub builds "not now", so nothing is set up until Stage 1. I can't 
 - **I build:** "Send to sandbox", "Add a photo", location removal and wipe.
 - **You check:** a sent photo arrives without location data, and wipe removes it.
 
-### Stage 5 · Game panel (your WaffleBoost idea)
+### Stage 5 · Game mode
 
-- **I build:** the slide-out panel above, with a movable handle. These buttons don't need ADB.
-- **You check:** it shows over sandbox games, and each button works.
+1. The slide-out panel. These buttons need no ADB.
+2. The WaffleBoost boost, adapted to reach sandbox games. Shizuku stays out for now.
+
+- **You check:** the panel shows over sandbox games, each button works, and every boost is undone when you leave the game.
 
 ### Stage 6 · Connection proxy (RethinkDNS engine)
 
@@ -194,17 +202,17 @@ One step at a time, with a test after each:
 - **I build:** a setting to switch the app's name and icon (TouchGrass by default, plus the other meme names), and your logo.
 - Android only allows switching between names and icons built into the app.
 
-### Later (when you say) · Shizuku and ADB
+### Later (when you say) · Shizuku and more ADB features
 
 They work **alongside** the sandbox, not instead of it.
 
-- WaffleBoost-style tweaks: render scale, FPS target, refresh rate, presets, and undo when you leave the game.
 - Install without pop-ups, and remove permissions or suspend apps with one tap.
 
 ## 5. Not in this version
 
 - **Left blank (tick any time):** camera off, phone check, presets, crash-proof blocking, PIN lock, meme theme, tips page.
 - **No:** freezing 30 seconds after leaving, and registering with Google.
+- **Left out:** Shelter's "File Shuttle" (sandbox and main side browsing each other's files), because "Send to sandbox" replaces it.
 
 **About sharing with friends:** Google's new developer check starts in January 2027 and will cover APKs installed from files over several months ([Google's announcement](https://developer.android.com/blog/posts/android-developer-verification-2027)). Without registering, you and each friend will need a one-time "advanced flow" with a 24-hour wait. Choose "allow indefinitely", because [updates fail if it is turned off](https://blog.ostorlab.co/android-requires-developer-verification-starting-from-2026.html). Free registration (up to 50 devices) would avoid all this.
 
@@ -218,10 +226,5 @@ They work **alongside** the sandbox, not instead of it.
 - Sandbox apps cannot see main-side photos or contacts.
 - Copied text doesn't reach sandbox apps unless you turn sharing on (from Stage 3).
 - Sent photos carry no location data (from Stage 4).
+- Every game boost is undone when you leave the game (from Stage 5).
 - Each internet switch works on its own, and off means "as before" (Stage 6).
-
-## 7. Open question
-
-**Do you use Moto's Secure folder?** It might clash with the sandbox. I couldn't confirm either way.
-
-I'll leave out Shelter's "File Shuttle" (sandbox and main side browsing each other's files), because "Send to sandbox" replaces it. Tell me if you want it.

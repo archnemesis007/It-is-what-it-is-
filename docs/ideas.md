@@ -89,6 +89,7 @@ WaffleBoost
 '''
   Use this as another inspiration as i want game mode there and from the gamemode slider there will a settings for the original app settings and other toggle slider turn on of type control for mostly used ones like data,  media picker the one that picks a single one for the then used app or game or what ever 
 - The app must be able to update to later versions *(you asked in chat)*
+- Use WaffleBoost as our Moto Gametime replacement; Gametime is turned off *(you asked in chat)*
 - …
 
 ## Don't do these (write anything you don't want)
