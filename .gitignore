@@ -17,3 +17,12 @@ local.properties
 *.jks
 *.keystore
 keystore.properties
+
+# The signing key backup (never commit)
+signing-key/
+*.p12
+*.pem
+
+# Emulator test output
+smoke-results/
+out/

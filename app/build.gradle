@@ -1,0 +1,80 @@
+apply plugin: 'com.android.application'
+
+// scripts/ci-build.sh sets these. Android only installs an update whose version code is
+// higher and whose signing key is the same, so release builds must come from CI.
+def versionCodeFromCi = System.getenv('VERSION_CODE')
+def versionNameFromCi = System.getenv('VERSION_NAME')
+def githubRepo = System.getenv('GITHUB_REPOSITORY') ?: 'archnemesis007/It-is-what-it-is-'
+def keystore = System.getenv('SIGNING_KEYSTORE')
+
+android {
+    namespace 'io.github.archnemesis007.touchgrass'
+    compileSdk 35
+    buildToolsVersion = '35.0.0'
+
+    defaultConfig {
+        // Never change the application ID: Android would treat it as a different app.
+        applicationId 'io.github.archnemesis007.touchgrass'
+        minSdkVersion 24
+        targetSdkVersion 35
+        versionCode versionCodeFromCi ? versionCodeFromCi.toInteger() : 1
+        versionName versionNameFromCi ?: '0.1.0-local'
+        buildConfigField 'String', 'UPDATE_INFO_URL',
+                "\"https://github.com/${githubRepo}/releases/latest/download/version.json\""
+    }
+
+    signingConfigs {
+        release {
+            if (keystore) {
+                storeFile file(keystore)
+                storeType 'pkcs12'
+                storePassword System.getenv('SIGNING_PASSWORD')
+                keyAlias 'touchgrass'
+                keyPassword System.getenv('SIGNING_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig keystore ? signingConfigs.release : signingConfigs.debug
+        }
+        // Only for the emulator test (scripts/smoke-test.sh): the release build,
+        // but looking for updates on a web server on the test machine.
+        smoke {
+            initWith release
+            matchingFallbacks = ['release']
+            buildConfigField 'String', 'UPDATE_INFO_URL', '"http://10.0.2.2:8000/version.json"'
+        }
+    }
+
+    buildFeatures {
+        aidl true
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        disable 'MissingTranslation', 'InvalidFragmentVersionForActivityResult'
+    }
+}
+
+dependencies {
+    implementation 'androidx.activity:activity:1.9.3'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'androidx.fragment:fragment:1.8.4'
+    implementation 'androidx.localbroadcastmanager:localbroadcastmanager:1.1.0'
+    implementation 'androidx.preference:preference:1.2.1'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+    implementation 'androidx.viewpager2:viewpager2:1.1.0'
+    implementation 'com.google.android.material:material:1.12.0'
+}

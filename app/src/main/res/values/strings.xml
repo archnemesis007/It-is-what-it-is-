@@ -1,0 +1,131 @@
+<resources>
+    <string name="app_name" translatable="false">TouchGrass</string>
+    <string name="first_run_alert_cancel">Bye</string>
+    <string name="first_run_alert_continue">Continue</string>
+    <string name="device_admin_label" translatable="false">TouchGrass</string>
+    <string name="device_admin_desc">Runs the sandbox</string>
+    <string name="payment_stub_description">Payment Service Stub (DO NOT USE)</string>
+
+    <!-- Setup Wizard -->
+    <string name="setup_wizard_back">Back</string>
+    <string name="setup_wizard_next">Next</string>
+    <string name="setup_wizard_welcome">Welcome to TouchGrass</string>
+    <string name="setup_wizard_welcome_text">TouchGrass keeps games and shady apps in a separate <b>sandbox</b>, away from your files and other apps, and can freeze them when you are done.\n\nThe sandbox is Android\'s <b>work profile</b>: apps inside it have a small briefcase badge.</string>
+    <string name="setup_wizard_permissions">What TouchGrass controls</string>
+    <string name="setup_wizard_permissions_text">Android makes TouchGrass the manager of the <b>sandbox only</b>. There it can install, freeze and limit apps.\n\nIt cannot see or change your apps and files outside the sandbox.</string>
+    <string name="setup_wizard_compatibility">One sandbox per phone</string>
+    <string name="setup_wizard_compatibility_text">A phone can have only <b>one work profile</b>. If Shelter, another app or your job already made one, remove it first (search for \"work profile\" in Android Settings), or setup will fail.\n\nSome phone makers change how work profiles behave.</string>
+    <string name="setup_wizard_ready">Ready?</string>
+    <string name="setup_wizard_ready_text">Tap <b>Next</b> and accept Android\'s prompts. It takes a minute or two.\n\nOn Android 7, turn off Do Not Disturb first: you will need to tap a notification to finish.</string>
+    <string name="setup_wizard_please_wait">Please wait…</string>
+    <string name="setup_wizard_please_wait_text">Android is creating the sandbox.</string>
+    <string name="setup_wizard_failed">Setup failed</string>
+    <string name="setup_wizard_failed_text">The sandbox could not be created.\n\nIf your phone already has a work profile (from Shelter, another app or your job), remove it first, then open TouchGrass again.\n\nTap <b>Next</b> to close.</string>
+    <string name="setup_wizard_action_required">One more step</string>
+    <string name="setup_wizard_action_required_text">Tap the notification from TouchGrass to finish setup. If you don\'t see it, turn off Do Not Disturb and pull down the notification shade.\n\nTo start over, clear TouchGrass\'s data in Android Settings.</string>
+
+    <!-- Notifications -->
+    <string name="notifications_important">TouchGrass Important</string>
+    <string name="finish_provision_title">Tap to finish setting up TouchGrass</string>
+    <string name="finish_provision_desc">You are one tap away from your sandbox.</string>
+    <string name="service_title">TouchGrass service</string>
+    <string name="service_desc">TouchGrass is running…</string>
+    <string name="service_auto_freeze_title">Auto-freeze pending</string>
+    <string name="service_auto_freeze_desc">Apps opened with \"Unfreeze &amp; Launch\" will be frozen at the next screen lock.</string>
+    <string name="service_auto_freeze_now">Freeze now</string>
+    <string name="app_installing">Installing…</string>
+
+    <!-- Main UI -->
+    <string name="fragment_profile_main">Main</string>
+    <string name="fragment_profile_work">Sandbox</string>
+    <string name="list_item_disabled">[Frozen] %s</string>
+    <string name="batch_operation">Batch operation</string>
+
+    <!-- App Context Menu -->
+    <string name="clone_to_work_profile">Clone into sandbox</string>
+    <string name="clone_to_main_profile">Clone to main side</string>
+    <string name="uninstall_app">Uninstall</string>
+    <string name="freeze_app">Freeze</string>
+    <string name="unfreeze_app">Unfreeze</string>
+    <string name="launch">Launch</string>
+    <string name="create_unfreeze_shortcut">Create \"Unfreeze and Launch\" shortcut</string>
+    <string name="unfreeze_and_launch">Unfreeze and Launch</string>
+    <string name="auto_freeze">Auto Freeze</string>
+    <string name="allow_cross_profile_widgets">Allow widgets on main side</string>
+    <string name="allow_cross_profile_interaction">Allow cross-profile interaction</string>
+
+    <!-- Action Bar Options Menu -->
+    <string name="search">Search</string>
+    <string name="freeze_all">Batch Freeze</string>
+    <string name="create_freeze_all_shortcut">Create Batch Freeze shortcut</string>
+    <string name="freeze_all_shortcut">Freeze</string>
+    <string name="install_app_to_profile">Install APK into sandbox</string>
+    <string name="install_app_to_profile_success">App installed in the sandbox.</string>
+    <string name="show_all">Show all apps</string>
+    <string name="show_all_warning">Changing apps that are normally hidden from this list can crash things or break the sandbox. This can help when a phone maker leaves a needed system app disabled in the sandbox. If you continue, you are on your own.</string>
+
+    <!-- Settings Options -->
+    <string name="settings">Settings</string>
+    <string name="settings_interaction">Interaction</string>
+    <string name="settings_block_contacts_searching">Block contacts searching</string>
+    <string name="settings_block_contacts_searching_desc">Stop the main side from searching contacts inside the sandbox.</string>
+    <string name="settings_payment_stub">Payment service stub</string>
+    <string name="settings_payment_stub_desc">Turns on a fake NFC payment service on the main side, so Android lets you pick a payment app inside the sandbox (works around an Android bug).</string>
+    <string name="settings_services">Services</string>
+    <string name="settings_auto_freeze_service">Auto freeze</string>
+    <string name="settings_auto_freeze_service_desc">When the screen is locked, freeze apps opened from an \"Unfreeze and Launch\" shortcut.</string>
+    <string name="settings_auto_freeze_delay">Auto freeze delay</string>
+    <string name="settings_dont_freeze_foreground">Skip apps on screen</string>
+    <string name="settings_dont_freeze_foreground_desc">Don\'t freeze apps that are on screen when you lock it (music players, for example). Freeze them later with \"Batch Freeze\".</string>
+    <string name="settings_updates">Updates</string>
+    <string name="settings_check_updates">Check for updates</string>
+    <string name="settings_auto_update_check">Check automatically</string>
+    <string name="settings_auto_update_check_desc">Once a day, when you open TouchGrass, ask GitHub for a new version.</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_source_code">Source code</string>
+    <string name="settings_source_code_url" translatable="false">https://github.com/archnemesis007/It-is-what-it-is-</string>
+    <string name="settings_bug_report">Report a problem</string>
+    <string name="settings_bug_report_url" translatable="false">https://github.com/archnemesis007/It-is-what-it-is-/issues</string>
+    <string name="settings_based_on">Based on Shelter by PeterCxy (GPL-3.0)</string>
+    <string name="settings_based_on_url" translatable="false">https://github.com/PeterCxy/Shelter</string>
+
+    <!-- Updates -->
+    <string name="update_title">Update TouchGrass</string>
+    <string name="update_checking">Looking for a new version…</string>
+    <string name="update_none_published">No version has been published yet.</string>
+    <string name="update_latest">You have the latest version (%s).</string>
+    <string name="update_available">TouchGrass %1$s is out. You have %2$s.\n\nYour sandbox and its apps stay.</string>
+    <string name="update_downloading">Downloading…</string>
+    <string name="update_confirm">Android will ask you to confirm.</string>
+    <string name="update_failed">The update failed: %s</string>
+    <string name="update_check_failed">Couldn\'t check for updates: %s</string>
+    <string name="update_button">Update</string>
+    <string name="update_retry">Try again</string>
+    <string name="update_dialog_title">Update available</string>
+    <string name="update_later">Later</string>
+
+    <!-- Toast Long Texts -->
+    <string name="provision_finished">Sandbox ready. If TouchGrass didn\'t reopen, open it again from your launcher.</string>
+    <string name="work_profile_not_found">Sandbox not found. Open TouchGrass again to set it up.</string>
+    <string name="work_mode_disabled">The sandbox (work profile) is turned off. If you have turned it on now, open TouchGrass again.</string>
+    <string name="clone_success">\"%s\" cloned</string>
+    <string name="uninstall_success">\"%s\" uninstalled</string>
+    <string name="freeze_success">\"%s\" frozen</string>
+    <string name="unfreeze_success">\"%s\" unfrozen</string>
+    <string name="clone_fail_system_app">Can\'t clone system apps to the main side.</string>
+    <string name="uninstall_fail_system_app">Can\'t uninstall system apps on the main side.</string>
+    <string name="unsupported_launcher">Your launcher can\'t add shortcuts.</string>
+    <string name="app_context_menu_title">%s</string>
+    <string name="freeze_all_success">Apps on the Auto Freeze list are frozen.</string>
+    <string name="shortcut_create_success">Shortcut added.</string>
+    <string name="request_usage_stats">TouchGrass needs <b>Usage access</b> for this. After you tap OK, turn it on for <b>both</b> TouchGrass apps in the list (main and sandbox).</string>
+    <string name="launch_app_fail">Can\'t open %s: it has no screen.</string>
+
+    <!-- MIUI -->
+    <string name="miui_cannot_clone">MIUI can\'t clone installed apps into the sandbox. Clone the <b>Play Store</b> into the sandbox and install apps from there.</string>
+    <string name="continue_anyway">Continue anyway</string>
+
+    <!-- Formats -->
+    <string name="format_minutes">%d min</string>
+</resources>
