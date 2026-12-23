@@ -182,7 +182,7 @@ You marked GitHub builds "not now", so nothing is set up until Stage 1. I can't 
 ### Stage 5 · Game mode
 
 1. The slide-out panel. These buttons need no ADB.
-2. The WaffleBoost boost, adapted to reach sandbox games. Shizuku stays out for now.
+2. The WaffleBoost boost, adapted to reach sandbox games. Shizuku stays out for now. Android blocks ADB from the sandbox by default (found in Stage 1 testing), so boosting a sandbox game means TouchGrass, as the sandbox's manager, lifts that block.
 
 - **You check:** the panel shows over sandbox games, each button works, and every boost is undone when you leave the game.
 

@@ -117,25 +117,23 @@ def screenshot(name):
     (RESULTS / f"{len(list(RESULTS.glob('*.png'))):02d}-{name.replace(' ', '-')}.png").write_bytes(png)
 
 
-# How many Tab presses reach "Install" on an install prompt the test can't read
+# How many Tab presses reach "Install" on an install prompt the test can't read,
+# and "Allow" on a permission prompt
 tabs_to_install = 2
+tabs_to_allow = 1
 # What happened with the sandbox's notification prompts, for the report
 prompts = []
 
 
-def note_prompt(entry):
-    prompts.append(f"[{current_step}] {entry}")
-    remember(entry)
-
-
-def notification_grant(user):
-    m = re.search(rf"User {user}:.*?POST_NOTIFICATIONS: granted=(\w+)(?:, flags=\[([^\]]*)\])?",
-                  shell(f"dumpsys package {APP}"), re.S)
-    return f"granted={m[1]} flags={(m[2] or '').strip()}" if m else "not listed"
+def notification_allowed(user):
+    return bool(re.search(rf"User {user}:.*?POST_NOTIFICATIONS: granted=true",
+                          shell(f"dumpsys package {APP}"), re.S))
 
 
 def answer_unreadable_prompt(nodes):
-    """uiautomator may not see Android's prompts inside the sandbox. Answer them anyway."""
+    """uiautomator may not see Android's prompts inside the sandbox. Answer them anyway,
+    with the keyboard: Android also keeps adb (so "pm grant") out of the sandbox."""
+    global tabs_to_allow
     match = re.search(r"\bu(\d+) ([\w.]+)/([\w.]+)", top_activity())
     if not match:
         return False
@@ -143,19 +141,18 @@ def answer_unreadable_prompt(nodes):
     if user == "0" or any(n.package == package for n in nodes):
         return False
     if "GrantPermissions" in activity:
-        starts = [line for line in adb("logcat", "-d", "-s", "ActivityTaskManager:I", check=False).splitlines()
-                  if "START" in line and "GrantPermissions" in line]
-        asker = re.search(r"from uid (\d+)", starts[-1]) if starts else None
-        uid = re.search(r"\buserId=(\d+)", shell(f"dumpsys package {APP}"))
-        note_prompt(f"unreadable permission prompt in user {user}, asked by uid {asker[1] if asker else '?'} "
-                    f"(TouchGrass is app {uid[1] if uid else '?'}); before: {notification_grant(user)}")
-        out = shell(f"pm grant --user {user} {APP} android.permission.POST_NOTIFICATIONS 2>&1", check=False)
+        time.sleep(3)  # let the prompt finish loading
+        shell("input keyevent " + "61 " * tabs_to_allow + "66")
         time.sleep(3)
-        note_prompt(f"pm grant said '{out.strip()[:200]}'; now: {notification_grant(user)}")
-        if "GrantPermissions" in top_activity():
-            shell("input keyevent BACK")
-            time.sleep(2)
-            note_prompt(f"pressed Back; now: {notification_grant(user)}")
+        still_open = "GrantPermissions" in top_activity()
+        allowed = notification_allowed(user)
+        prompts.append(f"[{current_step}] Tab x{tabs_to_allow} + Enter on the notification prompt: "
+                       f"allowed={allowed}")
+        remember(prompts[-1])
+        if not allowed:
+            tabs_to_allow = tabs_to_allow % 3 + 1  # try another button next time
+            if still_open:
+                shell("input keyevent BACK")
         return True
     if "packageinstaller" in package:
         time.sleep(3)  # let the prompt finish loading
@@ -394,14 +391,6 @@ def run(canary_apk):
         # Android asks a person to allow this the first time they clone or update
         for user in (0, work):
             shell(f"appops set --user {user} {APP} REQUEST_INSTALL_PACKAGES allow")
-        # Note for the report: can uiautomator read windows inside the sandbox?
-        shell(f"am start -W --user {work} -a android.settings.SETTINGS", check=False)
-        time.sleep(3)
-        readable = any(n.package == "com.android.settings" for n in dump())
-        remember(f"sandbox windows readable: {readable}")
-        shell("input keyevent HOME")
-        time.sleep(2)
-        open_app()
 
     with step("clone an app into the sandbox"):
         global tabs_to_install
