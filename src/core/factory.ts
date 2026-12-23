@@ -1,3 +1,4 @@
+import { NO_ADJUSTMENTS } from './adjustments'
 import {
   SCHEMA_VERSION,
   type Doc,
@@ -54,6 +55,7 @@ export function createPhoto(init: Placement & Partial<PhotoElement>): PhotoEleme
     crop: { zoom: 1, focusX: 0.5, focusY: 0.5 },
     flipX: false,
     flipY: false,
+    adjustments: NO_ADJUSTMENTS,
     mask: 'rect',
     cornerRadius: 0,
     border: { width: 0, color: '#ffffff' },

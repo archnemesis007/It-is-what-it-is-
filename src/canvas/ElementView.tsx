@@ -5,6 +5,7 @@ import { cropSource } from '@/core/crop'
 import type { BlendMode, Element, Mask, PhotoElement, TextElement } from '@/core/types'
 import type { Photo } from './photo'
 import { backgroundBlocks, textAttributes } from './text'
+import { useAdjusted } from './useAdjusted'
 
 /**
  * Draws one element. The editor, preview, thumbnails and export all use this same component, which
@@ -58,6 +59,7 @@ function PhotoBody({
   emptyFrames: EmptyFrames
 }) {
   const { width, height, mask, cornerRadius, border } = element
+  const image = useAdjusted(photo?.image, element.adjustments)
   if (!photo && emptyFrames === 'hidden') return null
   const composite = compositeOf(element.blend)
   const box = { x: -width / 2, y: -height / 2, width, height }
@@ -78,7 +80,7 @@ function PhotoBody({
           }}
         />
       )}
-      {photo && source && (
+      {image && source && (
         <Group clipFunc={(context) => traceMask(context, mask, width, height, cornerRadius)}>
           <Image
             // Scaling about the centre mirrors the photo without moving it.
@@ -87,7 +89,7 @@ function PhotoBody({
             y={element.flipY ? height / 2 : box.y}
             scaleX={element.flipX ? -1 : 1}
             scaleY={element.flipY ? -1 : 1}
-            image={photo.image}
+            image={image}
             crop={{
               x: source.x * ratio,
               y: source.y * ratio,

@@ -24,6 +24,14 @@ export function migrateProject(saved: Project): Project {
       return element.type === 'text' ? { ...element, background: null } : element
     })
   }
+  if (project.schemaVersion < 5) {
+    // 5: photos can be adjusted.
+    project = withElements(project, 5, (element) =>
+      element.type === 'photo'
+        ? { ...element, adjustments: { exposure: 0, contrast: 0, saturation: 0 } }
+        : element,
+    )
+  }
   return project
 }
 

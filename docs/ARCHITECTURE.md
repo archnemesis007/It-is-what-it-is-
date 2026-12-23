@@ -45,6 +45,13 @@ member. Slide operations move a group as one (`ownersIn` in `slides.ts`). Copies
 handles and snapping include the colour. Padding is a multiple of the font size, so it scales with the
 text. `backgroundBlocks` in `canvas/text.ts` measures the lines with Konva, as drawing does.
 
+**Adjustments are baked, not filtered.** `bake` in `canvas/bake.ts` turns a photo and its settings into a
+new canvas with one WebGL shader. `useAdjusted` calls it inside `ElementView`, so the editor, preview,
+thumbnails and export all share it; the editor passes a proxy and export passes the original. It redraws
+only when the photo or a setting changes. Without WebGL 2 the panel says so. If a photo cannot be
+baked during export, the export stops instead of leaving it unadjusted. Never use `canvas.filter`, which
+Safari has long lacked.
+
 **View settings are not in the document.** Cut lines, snapping and safe zones live in `state/view.ts` and
 localStorage, so they are not undoable and `renderSlice` never sees them.
 
@@ -67,7 +74,7 @@ any that no draft uses.
 | 10+ slides                                | Up to 20                               | [Instagram's limit](https://www.socialfaktory.com/blog/instagram-carousel-size)                                                                    |
 | `slide-1.png`                             | `slide-01.png`                         | Otherwise slide 10 sorts before slide 2                                                                                                            |
 | Open Instagram with `instagram://library` | Share sheet; native gallery save later | A web page cannot save to the gallery or pass files through that link                                                                              |
-| Konva filters for adjustments             | A shared "bake" step (M3, below)       | Konva re-filters on the CPU whenever a node changes size, and exports blurry unless every cache is rebuilt                                         |
+| Konva filters for adjustments             | A shared "bake" step (above)           | Konva re-filters on the CPU whenever a node changes size, and exports blurry unless every cache is rebuilt                                         |
 
 ## Traps
 
@@ -127,10 +134,9 @@ the opposite side must be put back where it was.
 
 ## Plans for the harder parts
 
-**Adjustments and filters (M3).** Add `adjustments` and `look` to `PhotoElement`. Write one function,
-`bake(image, settings)`, in WebGL. The editor keeps baked proxies cached by photo and settings; export
-runs the same function on the original. Scale grain and blur by image size, so both look alike. Do not
-use `canvas.filter`, which Safari has long lacked.
+**The other adjustments and looks (M3).** Add them to the shader in `canvas/bake.ts`. Scale grain and blur by
+image size, so the proxy and the original look alike. A `look` is a set of the same settings plus an
+intensity.
 
 **Video (M5).** Prefer WebCodecs with an MP4 muxer over ffmpeg.wasm, which is a large download, needs
 special headers to use several threads, and carries licence questions. Render video slides frame by

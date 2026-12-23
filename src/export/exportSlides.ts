@@ -1,5 +1,6 @@
 import JSZip from 'jszip'
-import type { Photo } from '@/canvas/photo'
+import { bakeFailures } from '@/canvas/bake'
+import { releaseCanvas, type Photo } from '@/canvas/photo'
 import { loadDocFonts } from '@/canvas/text'
 import { EXPORT_FILE_PREFIX } from '@/config/app'
 import { photoPlacement } from '@/core/crop'
@@ -35,11 +36,6 @@ async function loadOriginal(doc: Doc, assetId: string): Promise<Photo> {
   return { image, width: asset.width, height: asset.height }
 }
 
-/** iOS keeps canvas memory until the canvas is resized, not until it is garbage collected. */
-function release(canvas: Photo['image']) {
-  if (canvas instanceof HTMLCanvasElement) canvas.width = canvas.height = 0
-}
-
 /**
  * Renders every slide from the original photos, in posting order. One slide is in memory at a time,
  * plus only the photos that slide uses.
@@ -64,7 +60,7 @@ export async function exportSlides(
     )
     for (const [id, photo] of photos) {
       if (needed.has(id)) continue
-      release(photo.image)
+      releaseCanvas(photo.image)
       photos.delete(id)
     }
     for (const id of needed) {
@@ -72,15 +68,21 @@ export async function exportSlides(
       signal.throwIfAborted()
     }
 
+    const failures = bakeFailures()
     const canvas = renderSlice(doc, slice, EXPORT_SCALE, photos)
+    if (bakeFailures() > failures) {
+      throw new Error(
+        'This device could not apply a photo’s adjustments. Close other apps and try again.',
+      )
+    }
     const blob = await canvasToBlob(canvas, MIME[format], 0.94)
-    release(canvas)
+    releaseCanvas(canvas)
     signal.throwIfAborted()
     // Zero-padded so slide-10 sorts after slide-09 in every file manager and photo picker.
     const number = String(slice.order).padStart(2, '0')
     files.push(new File([blob], `${EXPORT_FILE_PREFIX}-${number}.${format}`, { type: blob.type }))
   }
-  for (const photo of photos.values()) release(photo.image)
+  for (const photo of photos.values()) releaseCanvas(photo.image)
   onProgress(slices.length, slices.length)
   return files
 }
@@ -121,7 +123,7 @@ export async function* slidesFromProxies(
   for (const slice of slicesOf(doc)) {
     const canvas = renderSlice(doc, slice, 2, photos)
     const blob = await canvasToBlob(canvas, 'image/jpeg', 0.9)
-    release(canvas)
+    releaseCanvas(canvas)
     yield blob
   }
 }

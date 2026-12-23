@@ -21,7 +21,10 @@ export const usePhotos = create<PhotosState>((set, get) => ({
     for (const id of missing) {
       const asset = await getAsset(id)
       if (!asset) continue
-      const image = await createImageBitmap(asset.proxy)
+      const image = await createImageBitmap(asset.proxy, {
+        // What bake() expects. Browsers differ in what they do by default.
+        premultiplyAlpha: 'premultiply',
+      })
       photos.set(id, { image, width: asset.width, height: asset.height })
       palettes.set(id, asset.palette)
     }

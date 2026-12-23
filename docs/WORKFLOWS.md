@@ -93,6 +93,9 @@ choice is remembered on that device, for every draft. Guides are never exported.
 | 9:16       | The top 14% and bottom 20% of every slide, under Instagram's own controls |
 | 3:4, grids | Nothing. They already fit, so the switch is off                           |
 
+**Adjust a photo.** Tap a photo, then **Adjust**. Exposure, contrast and saturation change as you drag, and
+**Reset** puts all three back. The original is never altered. Replacing the photo keeps the settings.
+
 **Flip and turn.** Both are in **Arrange**. Flipping mirrors the photo and leaves its frame as it is.
 
 **Put colour behind text.** Open **Edit text**, scroll to **Behind the text**, and choose Box, Pill or

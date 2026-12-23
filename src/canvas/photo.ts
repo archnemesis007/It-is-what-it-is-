@@ -6,3 +6,8 @@ export interface Photo {
 }
 
 export type PhotoMap = ReadonlyMap<string, Photo>
+
+/** iOS keeps canvas memory until the canvas is resized, not until it is garbage collected. */
+export function releaseCanvas(canvas: Photo['image']) {
+  if (canvas instanceof HTMLCanvasElement) canvas.width = canvas.height = 0
+}

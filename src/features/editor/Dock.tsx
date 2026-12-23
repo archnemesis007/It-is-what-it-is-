@@ -2,6 +2,7 @@ import {
   AlignStartVertical,
   BringToFront,
   Check,
+  Contrast,
   Copy,
   Crop,
   Eye,
@@ -34,19 +35,30 @@ import { SLIDE_WIDTH, type Element } from '@/core/types'
 import { useDoc, useEditor, useSelection } from '@/state/editor'
 import { IconButton } from '@/ui/Button'
 import { visibleSlide } from './addPhotos'
+import { AdjustPanel } from './panels/AdjustPanel'
 import { ArrangePanel, FramePanel, ShapePanel, TextPanel } from './panels/ElementPanels'
-import { ViewPanel } from './panels/ViewPanel'
 import { GroupPanel } from './panels/GroupPanel'
 import { BackgroundPanel, RatioPanel } from './panels/ProjectPanels'
 import { SlidesPanel } from './panels/SlidesPanel'
+import { ViewPanel } from './panels/ViewPanel'
 
 export type Panel =
-  'background' | 'slides' | 'ratio' | 'frame' | 'text' | 'shape' | 'arrange' | 'align' | 'view'
+  | 'background'
+  | 'slides'
+  | 'ratio'
+  | 'adjust'
+  | 'frame'
+  | 'text'
+  | 'shape'
+  | 'arrange'
+  | 'align'
+  | 'view'
 
 const TITLES: Record<Panel, string> = {
   background: 'Background',
   slides: 'Slides',
   ratio: 'Slide shape',
+  adjust: 'Adjust',
   frame: 'Frame',
   text: 'Text',
   shape: 'Shape',
@@ -58,7 +70,7 @@ const TITLES: Record<Panel, string> = {
 /** Panels that make sense for each kind of selection. Others close when the selection changes. */
 const PANELS_FOR: Record<Element['type'] | 'none' | 'several', Panel[]> = {
   none: ['background', 'slides', 'ratio', 'view'],
-  photo: ['frame', 'arrange'],
+  photo: ['adjust', 'frame', 'arrange'],
   text: ['text', 'arrange'],
   shape: ['shape', 'arrange'],
   several: ['align'],
@@ -132,6 +144,7 @@ export function Dock({ panel, setPanel, onPickPhotos }: DockProps) {
             {open === 'slides' && <SlidesPanel />}
             {open === 'ratio' && <RatioPanel />}
             {open === 'view' && <ViewPanel />}
+            {selected?.type === 'photo' && open === 'adjust' && <AdjustPanel element={selected} />}
             {selected?.type === 'photo' && open === 'frame' && <FramePanel element={selected} />}
             {selected?.type === 'text' && open === 'text' && (
               <TextPanel key={selected.id} element={selected} />
@@ -218,7 +231,10 @@ export function Dock({ panel, setPanel, onPickPhotos }: DockProps) {
                   onClick={() => onPickPhotos(selected.id)}
                 />
                 {selected.assetId && (
-                  <Tool icon={Crop} label="Crop" onClick={() => setCropping(true)} />
+                  <>
+                    <Tool icon={Crop} label="Crop" onClick={() => setCropping(true)} />
+                    {tool('adjust', Contrast)}
+                  </>
                 )}
                 {tool('frame', Frame)}
               </>

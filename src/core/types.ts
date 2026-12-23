@@ -7,7 +7,7 @@
  */
 
 /** Bump when the shape changes, and add a step to core/migrate.ts. */
-export const SCHEMA_VERSION = 4
+export const SCHEMA_VERSION = 5
 
 /** Every slide is this wide in logical px, whatever its ratio. Export multiplies by EXPORT_SCALE. */
 export const SLIDE_WIDTH = 360
@@ -72,6 +72,13 @@ export interface Crop {
   focusY: number
 }
 
+/** Changes to a photo's colours. The original is never altered. Each runs from -100 to 100. */
+export interface Adjustments {
+  exposure: number
+  contrast: number
+  saturation: number
+}
+
 export type Mask = 'rect' | 'ellipse' | 'arch'
 
 export interface PhotoElement extends ElementBase {
@@ -82,6 +89,7 @@ export interface PhotoElement extends ElementBase {
   /** Mirrors the photo inside its frame. The frame itself does not change. */
   flipX: boolean
   flipY: boolean
+  adjustments: Adjustments
   mask: Mask
   cornerRadius: number
   border: { width: number; color: string }

@@ -31,6 +31,7 @@ import { ElementView } from './ElementView'
 import { CutLines, SafeZones, SnapGuides } from './Guides'
 import type { Photo } from './photo'
 import { fitTextHeight } from './text'
+import { useAdjusted } from './useAdjusted'
 
 // Lets a second finger turn a drag into a pinch without lifting the first.
 Konva.hitOnDragEnabled = true
@@ -779,16 +780,13 @@ function Outline({ element }: { element: Element }) {
 
 /** The whole photo, faint, with the framed part at full strength on top. */
 function CropOverlay({ element, photo }: { element: PhotoElement; photo: Photo | undefined }) {
-  if (!photo) return null
+  const image = useAdjusted(photo?.image, element.adjustments)
+  if (!photo || !image) return null
   return (
     <>
       <Group x={element.x} y={element.y} rotation={element.rotation}>
         <Group scaleX={element.flipX ? -1 : 1} scaleY={element.flipY ? -1 : 1}>
-          <Image
-            image={photo.image}
-            {...photoPlacement(element.crop, photo, element)}
-            opacity={0.45}
-          />
+          <Image image={image} {...photoPlacement(element.crop, photo, element)} opacity={0.45} />
         </Group>
       </Group>
       <ElementView element={element} photo={photo} emptyFrames="hidden" />

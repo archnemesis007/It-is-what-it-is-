@@ -3,7 +3,7 @@
 Build in this order, one session at a time. Every step leaves a working app. IDs such as C7 refer to
 [SPEC.md](SPEC.md).
 
-**Next: session 5.** The app already installs on a phone from a link and updates itself; see
+**Next: session 6.** The app already installs on a phone from a link and updates itself; see
 [RELEASES.md](RELEASES.md).
 
 ## The loop
@@ -11,9 +11,10 @@ Build in this order, one session at a time. Every step leaves a working app. IDs
 Repeat these six moves for every session. Set aside about an hour: the AI builds for part of it, and you
 spend the rest trying things and asking for fixes.
 
-1. **Ask.** Tell your AI tool: `Do session 5 of docs/ROADMAP.md. Only that session.` The steps below hold
+1. **Ask.** Tell your AI tool: `Do session 6 of docs/ROADMAP.md. Only that session.` The steps below hold
    the instructions, so there is nothing else to paste.
-2. **Try it.** Do each step's "Check" yourself, on a phone as well as a computer.
+2. **Try it.** The app runs at every stage, so you can always open it. Ask your AI tool for the live
+   preview, or run `npm run dev`. Do each step's "Check" yourself, on a phone as well as a computer.
 3. **Fix.** Say what you did, what you expected and what happened. Finish this before moving on.
 4. **Save.** Say `Commit this and push it to this branch`. The work stays on the branch; nothing has to be
    merged.
@@ -58,7 +59,7 @@ decisions, so split them when you get there.
 | ----------------------- | -------- | ----------------------------------------------------------- |
 | **M1 Foundation**       | Done     | Make and export a real carousel                             |
 | **M2 Precise editing**  | Done     | Complex layouts are comfortable to arrange, even on a phone |
-| **M3 Photo looks**      | 8 to 12  | Photos can be edited without leaving the app                |
+| **M3 Photo looks**      | 9 to 12  | Photos can be edited without leaving the app                |
 | **M4 Creative library** | 13 to 19 | Enough templates, stickers and type to feel like SCRL       |
 | **M5 Video & cut-outs** | 20 to 23 | Mixed video carousels, and subjects lifted out of photos    |
 | **M6 Phone app**        | 24 to 27 | On the App Store and Play Store, saving to the gallery      |
@@ -89,18 +90,12 @@ Before starting a step, see whether [REFERENCES.md](REFERENCES.md) names a proje
 
 ## M3 Photo looks
 
-### Step 8: Adjustment engine (P11, P12, first three)
-
-Add exposure, contrast and saturation, following "Adjustments and filters" in ARCHITECTURE.md. Sliders
-feel live, and export runs the same code on the original photo. Add a browser test comparing the editor
-with the export. This is the hardest step of M3, so add only these three sliders.
-
-**Check:** adjust a photo, export, and compare at 100%. The export is sharp and the colours match.
+### Step 8: Adjustment engine (P11, P12, first three). Done
 
 ### Step 9: The other sliders (P11 to P13)
 
 Add brightness, highlights, shadows, vibrance, warmth, tint, fade, grain, vignette, sharpen and blur to
-the same engine. Each has a reset. Add "hold to see the original".
+the same engine (`src/canvas/bake.ts`). Each has a reset. Add "hold to see the original".
 
 **Check:** grain and blur look equally strong in the editor and the export.
 
