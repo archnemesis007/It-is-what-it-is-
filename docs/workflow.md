@@ -1,75 +1,98 @@
-# Area51 workflow
+# TouchGrass workflow
 
-How the app will work, and how we'll build it step by step. **No code has been written yet.**
+How the app will work and how we'll build it. **No code has been written yet.**
 
-Mark your picks in the [ideas list](ideas.md) and I'll update these stages to match.
+This follows your picks in the [ideas list](ideas.md). Ideas you left blank are not included yet.
 
 ## 1. How the app works
+
+Everything below applies to apps **inside the sandbox**, not your main apps.
 
 ### Everyday use
 
 ```
-Install Area51
+Install TouchGrass
       ↓
-Set up the sandbox (one time)
+Set up the sandbox once
       ↓
-Add apps: sandbox Play Store or APK
+Add apps: sandbox Play Store, APK or copy
       ↓
-Pick a preset: Offline game / Online game / Work
+Open a game from TouchGrass
       ↓
-Open apps from Area51
+Game panel sits at the screen edge
       ↓
-Screen locks → games freeze
+Screen locks → games close and freeze at once
 ```
 
-### Internet (once Stage 5 is done)
+### Home screen: small icons, not big buttons
 
 ```
-A sandbox app tries to connect
+TouchGrass                  ⚙
+─────────────────────────────
+🎮 Game A           🌐✗  ❄
+🎮 Game B           🌐✓
+💼 Work app         🌐✓
+```
+
+Tap an app to open it. The icons switch its internet or freeze it.
+
+### Game panel: slides out while you play
+
+```
+▌→  🌐 Internet on/off
+▌   ⏱ 10-minute internet
+▌   🖼 Add a photo
+▌   🔕 Do Not Disturb
+▌   ⚙ App settings
+▌   ❄ Close and freeze
+```
+
+You allow these once in Android settings: "Display over other apps", "Usage access" and "Do Not Disturb access".
+
+### Permissions
+
+```
+App is added → starts with no permissions
       ↓
-Area51 checks that app's rule
-      ├─ Blocked → dropped
-      ├─ Allowed → ads/trackers filtered → internet
-      └─ Proxy   → WireGuard or SOCKS5 → internet
-```
-
-### Work images
-
-```
-Share from gallery, or tap "Add photos"
+App asks for one → Android pop-up names the app
       ↓
-Area51 removes location data and renames
-      ↓
-Sandbox inbox → your work app uses it
-      ↓
-"Exit & wipe" or screen lock → deleted
+You choose: Allow or Don't allow
 ```
 
-### Where each part runs
+A permissions screen lets you block any of them for good.
+
+### Clipboard
+
+- Text you copy outside is hidden from sandbox apps.
+- Your keyboard's clipboard list should still paste into them (we'll test it).
+- A setting, off by default, shares your clipboard with the sandbox.
+
+### Work photos
 
 ```
-Your phone
-├── Main side (your normal apps and photos)
-│     └── Area51: home screen + "Send to Area51"
-│
-└── Sandbox (Android work profile)
-      ├── Area51: freeze, permissions, clipboard wall
-      ├── Area51 firewall and proxy
-      └── Your games and work apps
+Share from gallery, or "Add a photo" in the panel
+      ↓
+Location, camera and time removed
+      ↓
+Copied into the sandbox inbox only
+      ↓
+Deleted by "Exit & wipe", a timer or screen lock
 ```
+
+An "Empty room" screen shows what sandbox apps can see, with a clear button.
 
 ## 2. Where the code comes from
 
 | Part | Source | Licence |
 |---|---|---|
-| Sandbox, adding apps, freezing | [Shelter](https://github.com/PeterCxy/Shelter) source, about 5,000 lines | GPL-3.0 |
+| Sandbox, adding apps, freezing | [Shelter](https://github.com/PeterCxy/Shelter), about 5,000 lines | GPL-3.0 |
 | Connection proxy engine | [firestack](https://github.com/celzero/firestack), RethinkDNS's engine, added as a library | MPL-2.0 |
-| Proxy screens and settings | Our own, using [RethinkDNS](https://github.com/celzero/rethink-app) as the example | Apache-2.0 |
+| Proxy screens | Our own, using [RethinkDNS](https://github.com/celzero/rethink-app) as the example | Apache-2.0 |
+| Game tweaks (later) | [WaffleBoost](https://github.com/WafflingNinja/waffleboost) as inspiration | MIT |
 
-- We **don't** copy all of RethinkDNS. It is about 179,000 lines, too big to merge and maintain.
-- firestack's API is undocumented and can change, so we lock one version.
-- We **don't** copy RethinkDNS's Accessibility service, because Play Protect in India blocks such APKs.
-- Because of Shelter, Area51 is GPL-3.0. If you share the app, you share the code too (this public repo does that).
+- We **don't** copy all of RethinkDNS. It is about 179,000 lines.
+- We **don't** use an Accessibility service, because Play Protect in India blocks such APKs.
+- Because of Shelter, TouchGrass is GPL-3.0. Friends who get the app must be able to get the code (this public repo does that).
 
 ## 3. How we work together
 
@@ -84,10 +107,10 @@ You install it and run the checks
       ↓
 You send what broke (screenshot or error)
       ↓
-I fix it → repeat until the checks pass
-      ↓
-It gets merged into main
+I fix it → repeat until the checks pass → merge into main
 ```
+
+You marked GitHub builds "not now", so nothing is set up until Stage 1. I can't build APKs on my side, so GitHub is how you'll get the app.
 
 ## 4. Build stages
 
@@ -95,62 +118,79 @@ It gets merged into main
 
 1. Install Shelter from F-Droid and create the sandbox.
 2. Inside it, get one game and RethinkDNS from the Play Store (clone the Play Store in Shelter first if it is missing).
-3. In RethinkDNS, block the game, then turn on an ad blocklist.
+3. In RethinkDNS, block the game and check that it goes offline.
 4. Afterwards, remove Shelter's sandbox. A phone allows only one.
 
 **Done when:** you've told me your phone model, Android version and what worked.
 
-### Stage 1 · Area51 = Shelter under our name
+### Stage 1 · TouchGrass = Shelter under your name
 
-- **I build:** Shelter's code renamed to Area51, a GitHub build and a signing key.
-- **You check:** it installs, creates the sandbox, adds an app and freezes it.
+- **I build:** Shelter renamed to TouchGrass (app ID `io.github.archnemesis007.touchgrass`), with the GitHub APK build and a signing key.
+- **You check:** it installs, makes the sandbox, adds an app and freezes it. This is also the Play Protect test.
 
-**Done when:** it works like Shelter. This is also the Play Protect test.
+### Stage 2 · Home screen and internet switch
 
-### Stage 2 · Internet switch
-
-- **I build:** a simple firewall, an on/off switch per app on the home screen, fail-safe blocking and the 10-minute pass.
+- **I build:** the home screen with small icons, internet on/off per app, and the 10-minute pass.
 - **You check:** a blocked game is offline on Wi-Fi and mobile data, also after a reboot. Other apps still work.
 
-### Stage 3 · Privacy rules
+### Stage 3 · Privacy
 
-- **I build:** presets, permission blocking, clipboard wall, camera switch, freeze on screen lock, empty-room screen and compatibility check.
-- **You check:** games have no permissions, copied text can't be pasted inside, and locking the screen freezes games.
+- **I build:** instant freeze on screen lock, permission controls, the clipboard wall and its setting, and the "Empty room" screen.
+- "Games" means apps Android labels as games, plus any you mark.
+- Unsaved game progress can be lost when the screen locks.
+- **You check:** locking closes games, new apps have no permissions, long-press paste stays empty, and your keyboard's clipboard list still pastes.
 
-### Stage 4 · Work images
+### Stage 4 · Work photos
 
-- **I build:** "Send to Area51", "Add photos", location removal and wipe.
+- **I build:** "Send to sandbox", "Add a photo", location removal and wipe.
 - **You check:** a sent photo arrives without location data, and wipe removes it.
 
-### Stage 5 · RethinkDNS-style proxy
+### Stage 5 · Game panel (your WaffleBoost idea)
 
-The biggest stage, done in four steps with a test after each:
+- **I build:** the slide-out panel above. These buttons don't need ADB.
+- **You check:** it shows over sandbox games, and each button works.
+
+### Stage 6 · Connection proxy (RethinkDNS engine)
 
 1. Add the engine. Internet works as before.
-2. Move blocking into the engine and add the connection log.
-3. Add encrypted DNS and ad/tracker blocklists.
-4. Add WireGuard and SOCKS5 proxies.
+2. Move on/off blocking into it.
+3. Add WireGuard. You paste a config from a VPN provider or your own server.
 
-### Stage 6 · Polish and release
+Anything you tick from ideas 12 and 14–16 is added here.
 
-App lock, Area 51 theme, Google registration and a backup of the signing key.
+### Stage 7 · Name, logo and sharing
 
-### Later (when you say)
+- **I build:** a setting to switch the app's name and icon (TouchGrass by default, plus the other meme names), and your logo.
+- Android only allows switching between names and icons built into the app.
 
-Shizuku and ADB features, and the privacy tips page.
+### Later (when you say) · Shizuku and ADB
 
-### Backup plan if Stage 1 is blocked
+They work **alongside** the sandbox, not instead of it.
 
-Keep Shelter for the sandbox and install Area51 inside it, for internet rules and work images only. Permission blocking, fail-safe blocking, the clipboard wall and the camera switch would be lost.
+- WaffleBoost-style tweaks: render scale, FPS target, refresh rate, presets, and undo when you leave the game.
+- Install without pop-ups, and remove permissions or suspend apps with one tap.
 
-## 5. Checks for every version
+## 5. Not in this version
+
+- **Left blank (tick any time):** ad and tracker blocking, SOCKS5, encrypted DNS, connection log, camera off, phone check, presets, crash-proof blocking, PIN lock, meme theme, tips page.
+- **No:** freezing 30 seconds after leaving, and registering with Google.
+
+**About sharing with friends:** Google's new developer check starts in January 2027 and will cover APKs installed from files over several months ([Google's announcement](https://developer.android.com/blog/posts/android-developer-verification-2027)). Without registering, you and each friend will need a one-time "advanced flow" with a 24-hour wait. Free registration (up to 50 devices) would avoid that.
+
+**Last resort if Android blocks our sandbox:** Shelter for the sandbox plus TouchGrass inside it. You want one app, so I'd ask you first.
+
+## 6. Checks for every version
 
 - A blocked app has no internet, including after a reboot.
 - An allowed app still has internet.
 - Sandbox apps cannot see main-side photos or contacts.
-- Text copied on the main side cannot be pasted in the sandbox (from Stage 3).
-- Sent images carry no location data (from Stage 4).
+- Copied text doesn't reach sandbox apps unless you turn sharing on (from Stage 3).
+- Sent photos carry no location data (from Stage 4).
 
-## 6. Before Stage 1
+## 7. Open questions
 
-Mark your picks and answer the questions in the [ideas list](ideas.md).
+1. **Phone brand, model and Android version?** Needed before Stage 1.
+2. **WireGuard:** you wrote "no" and also "I want this coded in my app". I've assumed you want it built in.
+3. **Proxy extras:** do you want ad blocking (12), SOCKS5 (14), encrypted DNS (15) or a connection log (16)?
+
+I'll leave out Shelter's "File Shuttle" (sandbox and main side browsing each other's files), because "Send to sandbox" replaces it. Tell me if you want it.
