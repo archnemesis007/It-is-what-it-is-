@@ -30,6 +30,7 @@ LAUNCHERS = {"com.google.android.apps.nexuslauncher", "com.android.launcher3"}
 
 passed = []
 current_step = "start"
+history = []  # screens seen and buttons pressed, for the failure report
 
 
 class Failed(Exception):
@@ -111,24 +112,33 @@ def answer_system_dialogs(nodes):
     if any("isn't responding" in n.text for n in others):
         button = find(others, text="Wait", package=None)
         if button:
-            print("   (an app is not responding: waiting)")
+            remember("an app is not responding: waiting")
             tap(button)
             return
     for label in ("Accept & continue", "Accept and continue", "Accept", "I agree", "Agree", "Next",
                   "Continue", "Allow", "Install", "Update", "Done", "Got it", "OK", "Skip", "More"):
         for n in others:
             if n.clickable and n.text.casefold() == label.casefold():
-                print(f"   pressing '{n.text}' ({n.package})", flush=True)
+                remember(f"pressing '{n.text}' ({n.package})")
                 tap(n)
                 return
     if any(n.package == "com.android.managedprovisioning" for n in others):
         swipe(0.8, 0.3)  # the button may be below the fold
 
 
+def remember(entry):
+    if not history or history[-1] != entry:
+        history.append(entry)
+        print("  ", entry, flush=True)
+
+
 def wait_for(what, condition, timeout=60, handle=None):
     deadline = time.time() + timeout
     while True:
         nodes = dump()
+        texts = [n.text or n.desc for n in nodes if n.text or n.desc]
+        if texts:
+            remember(f"{sorted({n.package.rsplit('.', 1)[-1] for n in nodes})}: {texts[:4]}"[:200])
         result = condition(nodes)
         if result:
             return result
@@ -220,16 +230,22 @@ def report_failure(error):
     packages = sorted({n.package for n in nodes})
     log = adb("logcat", "-d", "-v", "brief", check=False)
     (RESULTS / "logcat.txt").write_text(log)
-    interesting = re.compile(r"AndroidRuntime|archnemesis007|ManagedProvisioning|DevicePolicyManager|"
+    interesting = re.compile(r"AndroidRuntime|archnemesis007|Provision|DevicePolicy|ActivityTaskManager: START|"
                              r"PackageInstaller|SecurityException|Background activity")
-    lines = [line[:300] for line in log.splitlines() if interesting.search(line)]
+    # The test tool starts a Java process for every screen reading
+    noise = re.compile(r"uiautomator|RuntimeInit|boot image|lock profiling|Shutting down VM|app_process")
+    lines = [line[:250] for line in log.splitlines() if interesting.search(line) and not noise.search(line)]
+    device = shell("pm list features | grep -E 'managed|device_admin'; settings get secure user_setup_complete; "
+                   "pm list users; dpm list-owners", check=False)
     crash = adb("logcat", "-d", "-b", "crash", "-v", "brief", check=False).splitlines()[-30:]
     message = (f"Step '{current_step}' failed: {error}\n"
                f"Passed: {', '.join(passed) or 'nothing'}\n"
                f"Screen ({', '.join(packages)}): {texts}\n"
-               f"Top: {top_activity()}\n")
+               f"Top: {top_activity()}\n"
+               f"Device: {device}\n")
     annotate("error", "Emulator test failed", message)
-    annotate("error", "Emulator log", "\n".join(crash + ["----"] + lines[-35:]))
+    annotate("error", "Emulator screens", "\n".join(history[-60:]))
+    annotate("error", "Emulator log", "\n".join(crash + ["----"] + lines[-60:]))
 
 
 # ---- the test ----
@@ -255,6 +271,8 @@ def run(canary_apk):
     serve_update(int(build["VERSION_CODE"]) + 1, new_version)
 
     shell("settings put global verifier_verify_adb_installs 0", check=False)
+    # Like a real phone that has finished its first setup; Android requires it for work profiles
+    shell("settings put secure user_setup_complete 1", check=False)
     shell("settings put system screen_off_timeout 1800000")
     shell("svc power stayon true")
     shell("wm dismiss-keyguard")
@@ -277,6 +295,8 @@ def run(canary_apk):
 
         def app_ready(nodes):
             nonlocal saw_dialog, list_since
+            if find(nodes, text="Setup failed"):
+                raise Failed("TouchGrass says the sandbox could not be created")
             if find(nodes, text="Update available"):
                 saw_dialog = True
                 tap(find(nodes, text="Later"))
