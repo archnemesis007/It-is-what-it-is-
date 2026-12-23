@@ -230,11 +230,14 @@ def report_failure(error):
     packages = sorted({n.package for n in nodes})
     log = adb("logcat", "-d", "-v", "brief", check=False)
     (RESULTS / "logcat.txt").write_text(log)
-    interesting = re.compile(r"AndroidRuntime|archnemesis007|Provision|DevicePolicy|ActivityTaskManager: START|"
+    interesting = re.compile(r"AndroidRuntime|archnemesis007|DevicePolicy|ActivityTaskManager: START|"
                              r"PackageInstaller|SecurityException|Background activity")
     # The test tool starts a Java process for every screen reading
     noise = re.compile(r"uiautomator|RuntimeInit|boot image|lock profiling|Shutting down VM|app_process")
     lines = [line[:250] for line in log.splitlines() if interesting.search(line) and not noise.search(line)]
+    # Android's work profile setup and device policy log under these names
+    setup = adb("logcat", "-d", "-v", "brief", "-s", "ManagedProvisioning:V", "DevicePolicyManager:V",
+                "DevicePolicyManagerService:V", check=False).splitlines()
     device = shell("pm list features | grep -E 'managed|device_admin'; settings get secure user_setup_complete; "
                    "pm list users; dpm list-owners", check=False)
     crash = adb("logcat", "-d", "-b", "crash", "-v", "brief", check=False).splitlines()[-30:]
@@ -245,7 +248,8 @@ def report_failure(error):
                f"Device: {device}\n")
     annotate("error", "Emulator test failed", message)
     annotate("error", "Emulator screens", "\n".join(history[-60:]))
-    annotate("error", "Emulator log", "\n".join(crash + ["----"] + lines[-60:]))
+    annotate("error", "Emulator setup log", "\n".join(line[:300] for line in setup[-60:]))
+    annotate("error", "Emulator log", "\n".join(crash + ["----"] + lines[-50:]))
 
 
 # ---- the test ----
