@@ -1,4 +1,4 @@
-import { SCHEMA_VERSION, type Element, type Project } from './types'
+import { SCHEMA_VERSION, type Adjustments, type Element, type Project } from './types'
 
 /**
  * Upgrades a saved project to the current schema, one version at a time. Saved drafts outlive app
@@ -28,7 +28,31 @@ export function migrateProject(saved: Project): Project {
     // 5: photos can be adjusted.
     project = withElements(project, 5, (element) =>
       element.type === 'photo'
-        ? { ...element, adjustments: { exposure: 0, contrast: 0, saturation: 0 } }
+        ? {
+            ...element,
+            adjustments: { exposure: 0, contrast: 0, saturation: 0 } as Adjustments,
+          }
+        : element,
+    )
+  }
+  if (project.schemaVersion < 6) {
+    // 6: the rest of the photo sliders.
+    const added = {
+      brightness: 0,
+      highlights: 0,
+      shadows: 0,
+      vibrance: 0,
+      warmth: 0,
+      tint: 0,
+      fade: 0,
+      grain: 0,
+      vignette: 0,
+      sharpen: 0,
+      blur: 0,
+    }
+    project = withElements(project, 6, (element) =>
+      element.type === 'photo'
+        ? { ...element, adjustments: { ...added, ...element.adjustments } }
         : element,
     )
   }

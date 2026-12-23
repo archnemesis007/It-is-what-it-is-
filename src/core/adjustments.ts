@@ -1,9 +1,21 @@
 import type { Adjustments } from './types'
 
-/** Every setting runs from -100 to 100, and 0 leaves the photo as it was. */
-export const ADJUSTMENT_LIMIT = 100
-
-export const NO_ADJUSTMENTS: Adjustments = { exposure: 0, contrast: 0, saturation: 0 }
+export const NO_ADJUSTMENTS: Adjustments = {
+  exposure: 0,
+  brightness: 0,
+  contrast: 0,
+  highlights: 0,
+  shadows: 0,
+  saturation: 0,
+  vibrance: 0,
+  warmth: 0,
+  tint: 0,
+  fade: 0,
+  grain: 0,
+  vignette: 0,
+  sharpen: 0,
+  blur: 0,
+}
 
 export const isAdjusted = (adjustments: Adjustments): boolean =>
   Object.values(adjustments).some((value) => value !== 0)

@@ -67,9 +67,9 @@ for; nothing is gated today.
 | P8  | Border width and colour                                                           | Built                                      |
 | P9  | Border styles (dashed, double); polaroid chin                                     | M3                                         |
 | P10 | Shadow                                                                            | Partial: templates use it, no controls. M3 |
-| P11 | Adjust: exposure, brightness, contrast, highlights, shadows                       | Partial: exposure, contrast. Rest M3       |
-| P12 | Adjust: saturation, vibrance, warmth, tint                                        | Partial: saturation. Rest M3               |
-| P13 | Adjust: fade, grain, vignette, sharpen, blur                                      | M3                                         |
+| P11 | Adjust: exposure, brightness, contrast, highlights, shadows                       | Built                                      |
+| P12 | Adjust: saturation, vibrance, warmth, tint                                        | Built                                      |
+| P13 | Adjust: fade, grain, vignette, sharpen, blur                                      | Built                                      |
 | P14 | One-tap looks with intensity: clean, film, disposable, golden, B&W, moody, faded  | M3                                         |
 | P15 | Apply look to all photos; copy and paste style                                    | M3                                         |
 | P16 | Blend modes                                                                       | Partial: drawn, no control. M3             |

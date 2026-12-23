@@ -2,6 +2,7 @@ import Konva from 'konva'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Group, Image, Layer, Rect, Stage, Transformer } from 'react-konva'
+import { NO_ADJUSTMENTS } from '@/core/adjustments'
 import { clampCrop, panCrop, photoPlacement } from '@/core/crop'
 import {
   artboardSize,
@@ -214,6 +215,7 @@ export function EditorStage({ onPickPhoto, onEditText }: EditorStageProps) {
   const several = selection.length > 1
   const selected = several ? null : selection[0]
   const cropping = useEditor((state) => state.cropping)
+  const comparing = useEditor((state) => state.comparing)
   const selectedFromLayers = useEditor((state) => state.selectedFromLayers)
   const viewport = useEditor((state) => state.viewport)
   const screen = useEditor((state) => state.screen)
@@ -678,7 +680,11 @@ export function EditorStage({ onPickPhoto, onEditText }: EditorStageProps) {
             .map((element) => (
               <ElementView
                 key={element.id}
-                element={live.get(element.id) ?? element}
+                element={
+                  comparing && element.type === 'photo' && selection.includes(element)
+                    ? { ...element, adjustments: NO_ADJUSTMENTS }
+                    : (live.get(element.id) ?? element)
+                }
                 photo={photoOf(element)}
                 emptyFrames="button"
                 draggable={
@@ -780,7 +786,8 @@ function Outline({ element }: { element: Element }) {
 
 /** The whole photo, faint, with the framed part at full strength on top. */
 function CropOverlay({ element, photo }: { element: PhotoElement; photo: Photo | undefined }) {
-  const image = useAdjusted(photo?.image, element.adjustments)
+  // The vignette belongs to the framed part, not to the photo as a whole.
+  const image = useAdjusted(photo?.image, { ...element.adjustments, vignette: 0 })
   if (!photo || !image) return null
   return (
     <>

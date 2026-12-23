@@ -7,7 +7,7 @@
  */
 
 /** Bump when the shape changes, and add a step to core/migrate.ts. */
-export const SCHEMA_VERSION = 5
+export const SCHEMA_VERSION = 6
 
 /** Every slide is this wide in logical px, whatever its ratio. Export multiplies by EXPORT_SCALE. */
 export const SLIDE_WIDTH = 360
@@ -72,11 +72,28 @@ export interface Crop {
   focusY: number
 }
 
-/** Changes to a photo's colours. The original is never altered. Each runs from -100 to 100. */
+/**
+ * Changes to how a photo looks. The original is never altered. 0 is always "no change". The first group
+ * runs from -100 to 100, the second from 0 to 100.
+ */
 export interface Adjustments {
   exposure: number
+  brightness: number
   contrast: number
+  highlights: number
+  shadows: number
   saturation: number
+  vibrance: number
+  /** Below 0 is cooler. */
+  warmth: number
+  /** Below 0 is greener, above is pinker. */
+  tint: number
+
+  fade: number
+  grain: number
+  vignette: number
+  sharpen: number
+  blur: number
 }
 
 export type Mask = 'rect' | 'ellipse' | 'arch'

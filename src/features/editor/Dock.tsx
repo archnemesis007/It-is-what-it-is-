@@ -139,7 +139,7 @@ export function Dock({ panel, setPanel, onPickPhotos }: DockProps) {
             <h2 className="text-sm font-semibold">{TITLES[open]}</h2>
             <IconButton icon={X} label="Close panel" onClick={() => setPanel(null)} />
           </div>
-          <div className="-mx-1.5 max-h-[34dvh] overflow-y-auto px-1.5 py-1">
+          <div className="-mx-1.5 max-h-[36dvh] overflow-y-auto px-1.5 py-1">
             {open === 'background' && <BackgroundPanel />}
             {open === 'slides' && <SlidesPanel />}
             {open === 'ratio' && <RatioPanel />}

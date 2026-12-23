@@ -59,13 +59,23 @@ function PhotoBody({
   emptyFrames: EmptyFrames
 }) {
   const { width, height, mask, cornerRadius, border } = element
-  const image = useAdjusted(photo?.image, element.adjustments)
-  if (!photo && emptyFrames === 'hidden') return null
-  const composite = compositeOf(element.blend)
-  const box = { x: -width / 2, y: -height / 2, width, height }
   // Crop is stored against the original's size; the image in hand may be a smaller proxy.
   const source = photo && cropSource(element.crop, photo, element)
   const ratio = photo ? photo.image.width / photo.width : 1
+  const image = useAdjusted(
+    photo?.image,
+    element.adjustments,
+    photo &&
+      source && {
+        x: source.x / photo.width,
+        y: source.y / photo.height,
+        width: source.width / photo.width,
+        height: source.height / photo.height,
+      },
+  )
+  if (!photo && emptyFrames === 'hidden') return null
+  const composite = compositeOf(element.blend)
+  const box = { x: -width / 2, y: -height / 2, width, height }
 
   return (
     <>
@@ -81,7 +91,14 @@ function PhotoBody({
         />
       )}
       {image && source && (
-        <Group clipFunc={(context) => traceMask(context, mask, width, height, cornerRadius)}>
+        <Group
+          clipFunc={(context) => {
+            // By default browsers skip pixels when they shrink a photo, which makes grain and fine
+            // detail look harsher on a small screen than in the exported file.
+            context.setAttr('imageSmoothingQuality', 'high')
+            traceMask(context, mask, width, height, cornerRadius)
+          }}
+        >
           <Image
             // Scaling about the centre mirrors the photo without moving it.
             {...box}

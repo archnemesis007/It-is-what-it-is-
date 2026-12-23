@@ -1,83 +1,60 @@
+import type { Rect } from '@/core/geometry'
 import type { Adjustments } from '@/core/types'
 import type { Photo } from './photo'
-
-/**
- * Applies a photo's adjustments and returns a new canvas of the same size.
- *
- * The editor bakes 1200 px proxies and export bakes originals, both through this one shader, so their
- * colours cannot differ. Anything added here that has a size (grain, blur, vignette) must be scaled by
- * the size of the photo, or the two will stop matching.
- */
+import { BLUR, DEVELOP, VERTEX } from './shaders'
 
 /** Big photos are drawn in tiles, because some phones quietly shrink a large WebGL canvas. */
 const TILE = 2048
+/** Longest side of a blurred copy. Nobody can see that it is smaller, and it saves a lot of memory. */
+const BLUR_EDGE = 2048
+/** A blurred copy is shrunk until its blur is no wider than this, so a strong blur costs no more. */
+const MAX_SIGMA = 3
 
-const VERTEX = `#version 300 es
-void main() {
-  // One triangle that covers the whole tile.
-  gl_Position = vec4(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0, 0.0, 1.0);
-}`
+/** How far each reaches, as a fraction of the photo's longest side. */
+const blurSigma = (amount: number) => (amount > 0 ? 0.0004 + 0.02 * (amount / 100) ** 1.5 : 0)
+const SHARPEN_SIGMA = 0.001
 
-const FRAGMENT = `#version 300 es
-precision highp float;
-precision highp int;
-uniform sampler2D photo;
-/** Where this tile starts in the photo. */
-uniform ivec2 origin;
-uniform int tileHeight;
-uniform float exposure;
-uniform float contrast;
-uniform float saturation;
-out vec4 result;
-
-vec3 expose(vec3 color) {
-  // Light adds up in linear light, so 100 is two stops, as on a camera.
-  float gain = exp2(exposure * 2.0);
-  vec3 light = pow(color, vec3(2.2));
-  // Brightening bends towards white instead of hitting it, so skies and skin keep their detail.
-  light = gain > 1.0 ? light * gain / (1.0 + (gain - 1.0) * light) : light * gain;
-  return pow(light, vec3(1.0 / 2.2));
+export interface BakeSettings {
+  adjustments: Adjustments
+  /** The part of the photo that shows, as fractions of it. The vignette follows this. */
+  frame: Rect
 }
 
-vec3 stretch(vec3 color) {
-  if (contrast <= 0.0) return 0.5 + (color - 0.5) * (1.0 + contrast * 0.5);
-  // An S-curve: black and white stay where they are, and nothing is cut off.
-  float power = exp2(contrast);
-  vec3 low = 0.5 * pow(2.0 * color, vec3(power));
-  vec3 high = 1.0 - 0.5 * pow(2.0 * (1.0 - color), vec3(power));
-  return mix(low, high, step(0.5, color));
+interface Program {
+  start: () => void
+  uniform: (name: string) => WebGLUniformLocation | null
 }
 
-void main() {
-  // WebGL counts rows from the bottom, photos from the top.
-  ivec2 at = ivec2(gl_FragCoord.xy);
-  vec4 texel = texelFetch(photo, origin + ivec2(at.x, tileHeight - 1 - at.y), 0);
-  vec3 color = texel.a > 0.0 ? min(texel.rgb / texel.a, 1.0) : vec3(0.0);
-  color = stretch(expose(color));
-  float grey = dot(color, vec3(0.2126, 0.7152, 0.0722));
-  color = clamp(mix(vec3(grey), color, 1.0 + saturation), 0.0, 1.0);
-  result = vec4(color * texel.a, texel.a);
-}`
+interface Target {
+  texture: WebGLTexture
+  framebuffer: WebGLFramebuffer
+  width: number
+  height: number
+}
 
 interface Darkroom {
   gl: WebGL2RenderingContext
-  uniform: (name: string) => WebGLUniformLocation | null
+  develop: Program
+  blur: Program
+  photo: WebGLTexture
+  blurred: Target
+  softer: Target
+  /** Holds a blur between its two halves. */
+  halfway: Target
   /** The proxy already on the graphics card, so that moving a slider does not send it again. */
   loaded: Photo['image'] | null
+  /** Whether that one has smaller copies too, which blurring reads. */
+  shrunk: boolean
 }
 
 /** Browsers allow only a few WebGL contexts, so every photo shares this one. */
 let darkroom: Darkroom | null = null
 
-function openDarkroom(): Darkroom | null {
-  if (darkroom && !darkroom.gl.isContextLost()) return darkroom
-  darkroom = null
-  const gl = document.createElement('canvas').getContext('webgl2', { antialias: false })
-  if (!gl) return null
+function createProgram(gl: WebGL2RenderingContext, fragment: string): Program | null {
   const program = gl.createProgram()
   for (const [type, source] of [
     [gl.VERTEX_SHADER, VERTEX],
-    [gl.FRAGMENT_SHADER, FRAGMENT],
+    [gl.FRAGMENT_SHADER, fragment],
   ] as const) {
     const shader = gl.createShader(type)
     if (!shader) return null
@@ -87,13 +64,67 @@ function openDarkroom(): Darkroom | null {
   }
   gl.linkProgram(program)
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null
-  gl.useProgram(program)
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+  const locations = new Map<string, WebGLUniformLocation | null>()
+  return {
+    start: () => gl.useProgram(program),
+    uniform: (name) => {
+      if (!locations.has(name)) locations.set(name, gl.getUniformLocation(program, name))
+      return locations.get(name)!
+    },
+  }
+}
+
+function createTexture(gl: WebGL2RenderingContext): WebGLTexture {
+  const texture = gl.createTexture()
+  gl.bindTexture(gl.TEXTURE_2D, texture)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+  return texture
+}
+
+function resize(gl: WebGL2RenderingContext, target: Target, width: number, height: number) {
+  if (target.width === width && target.height === height) return
+  gl.bindTexture(gl.TEXTURE_2D, target.texture)
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
+  Object.assign(target, { width, height })
+}
+
+function createTarget(gl: WebGL2RenderingContext): Target {
+  const target = {
+    texture: createTexture(gl),
+    framebuffer: gl.createFramebuffer(),
+    width: 0,
+    height: 0,
+  }
+  resize(gl, target, 1, 1)
+  gl.bindFramebuffer(gl.FRAMEBUFFER, target.framebuffer)
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, target.texture, 0)
+  return target
+}
+
+function openDarkroom(): Darkroom | null {
+  if (darkroom && !darkroom.gl.isContextLost()) return darkroom
+  darkroom = null
+  const gl = document.createElement('canvas').getContext('webgl2', { antialias: false })
+  if (!gl) return null
+  const develop = createProgram(gl, DEVELOP)
+  const blur = createProgram(gl, BLUR)
+  if (!develop || !blur) return null
   // Matches what an ImageBitmap already holds, so transparent photos come out the same either way.
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
-  darkroom = { gl, uniform: (name) => gl.getUniformLocation(program, name), loaded: null }
+  darkroom = {
+    gl,
+    develop,
+    blur,
+    photo: createTexture(gl),
+    blurred: createTarget(gl),
+    softer: createTarget(gl),
+    halfway: createTarget(gl),
+    loaded: null,
+    shrunk: false,
+  }
   return darkroom
 }
 
@@ -104,16 +135,80 @@ let failures = 0
 /** Goes up whenever a photo had to be drawn unadjusted. Export compares it, so as not to hide that. */
 export const bakeFailures = (): number => failures
 
-function develop(image: Photo['image'], adjustments: Adjustments): HTMLCanvasElement | null {
+/** Fills `target` with the loaded photo, blurred. `sigma` is a fraction of its longest side. */
+function blurInto(room: Darkroom, target: Target, size: Photo['image'], sigma: number) {
+  const { gl, blur, halfway } = room
+  const longest = Math.max(size.width, size.height)
+  const edge = Math.min(longest, BLUR_EDGE, MAX_SIGMA / sigma)
+  const width = Math.max(1, Math.round((size.width * edge) / longest))
+  const height = Math.max(1, Math.round((size.height * edge) / longest))
+  resize(gl, halfway, width, height)
+  resize(gl, target, width, height)
+
+  gl.bindTexture(gl.TEXTURE_2D, room.photo)
+  if (edge < longest && !room.shrunk) {
+    gl.generateMipmap(gl.TEXTURE_2D)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+    room.shrunk = true
+  }
+  blur.start()
+  gl.viewport(0, 0, width, height)
+  gl.uniform2f(blur.uniform('target'), width, height)
+  gl.uniform1f(blur.uniform('sigma'), sigma * edge)
+  for (const [from, to, x, level] of [
+    [room.photo, halfway, 1, Math.log2(longest / edge)],
+    [halfway.texture, target, 0, 0],
+  ] as const) {
+    gl.bindTexture(gl.TEXTURE_2D, from)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, to.framebuffer)
+    gl.uniform2f(blur.uniform('direction'), x, 1 - x)
+    gl.uniform1f(blur.uniform('level'), level)
+    gl.drawArrays(gl.TRIANGLES, 0, 3)
+  }
+}
+
+function load(room: Darkroom, image: Photo['image']) {
+  if (room.loaded === image) return
+  const { gl } = room
+  gl.bindTexture(gl.TEXTURE_2D, room.photo)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
+  room.loaded = image
+  room.shrunk = false
+}
+
+function develop(
+  image: Photo['image'],
+  { adjustments, frame }: BakeSettings,
+): HTMLCanvasElement | null {
   const room = openDarkroom()
   if (!room) return null
-  const { gl, uniform } = room
+  const { gl } = room
+  const { start, uniform } = room.develop
   const { width, height } = image
-
-  if (room.loaded !== image) {
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
-    room.loaded = image
+  gl.activeTexture(gl.TEXTURE0)
+  load(room, image)
+  const sigma = blurSigma(adjustments.blur)
+  if (sigma > 0) blurInto(room, room.blurred, image, sigma)
+  // Compared with what is drawn, which may be blurred already.
+  if (adjustments.sharpen > 0) {
+    blurInto(room, room.softer, image, Math.hypot(sigma, SHARPEN_SIGMA))
   }
+
+  start()
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+  ;[
+    ['photo', room.photo] as const,
+    ['blurred', room.blurred.texture] as const,
+    ['softer', room.softer.texture] as const,
+  ].forEach(([name, texture], unit) => {
+    gl.activeTexture(gl.TEXTURE0 + unit)
+    gl.bindTexture(gl.TEXTURE_2D, texture)
+    gl.uniform1i(uniform(name), unit)
+  })
+  gl.activeTexture(gl.TEXTURE0)
+  gl.uniform2f(uniform('size'), width, height)
+  gl.uniform4f(uniform('frame'), frame.x, frame.y, frame.width, frame.height)
   for (const [name, value] of Object.entries(adjustments)) {
     gl.uniform1f(uniform(name), value / 100)
   }
@@ -139,8 +234,10 @@ function develop(image: Photo['image'], adjustments: Adjustments): HTMLCanvasEle
   const failed = gl.getError() !== gl.NO_ERROR || gl.isContextLost()
   if (image instanceof HTMLCanvasElement) {
     // Only export passes canvases. They can be 60 MB, so do not keep a copy on the graphics card.
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
+    gl.deleteTexture(room.photo)
+    room.photo = createTexture(gl)
     room.loaded = null
+    for (const target of [room.blurred, room.softer, room.halfway]) resize(gl, target, 1, 1)
   }
   if (!failed) return canvas
   canvas.width = canvas.height = 0
@@ -148,9 +245,12 @@ function develop(image: Photo['image'], adjustments: Adjustments): HTMLCanvasEle
   return null
 }
 
-/** null if the browser cannot do it. Tries twice, as phones drop WebGL when an app is left. */
-export function bake(image: Photo['image'], adjustments: Adjustments): HTMLCanvasElement | null {
-  const canvas = develop(image, adjustments) ?? develop(image, adjustments)
+/**
+ * Applies a photo's adjustments and returns a new canvas of the same size. Null if the browser cannot
+ * do it. Tries twice, as phones drop WebGL when an app is left.
+ */
+export function bake(image: Photo['image'], settings: BakeSettings): HTMLCanvasElement | null {
+  const canvas = develop(image, settings) ?? develop(image, settings)
   if (!canvas) failures += 1
   return canvas
 }

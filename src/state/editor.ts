@@ -20,6 +20,8 @@ interface EditorState {
   selectedFromLayers: boolean
   /** True while panning a photo inside its frame. */
   cropping: boolean
+  /** True while the selected photo is shown without its adjustments. */
+  comparing: boolean
   viewport: Viewport
   screen: { width: number; height: number }
 
@@ -42,6 +44,7 @@ interface EditorState {
   toggle: (id: string) => void
   setSelecting: (selecting: boolean) => void
   setCropping: (cropping: boolean) => void
+  setComparing: (comparing: boolean) => void
   /** Adds an element on top and selects it. */
   add: (element: Element) => void
   patch: (id: string, patch: ElementPatch) => void
@@ -87,6 +90,7 @@ export const useEditor = create<EditorState>((set, get) => {
     selecting: false,
     selectedFromLayers: false,
     cropping: false,
+    comparing: false,
     viewport: { x: 0, y: 0, scale: 1 },
     screen: { width: 0, height: 0 },
 
@@ -166,6 +170,7 @@ export const useEditor = create<EditorState>((set, get) => {
       }),
     setSelecting: (selecting) => set({ selecting, cropping: false }),
     // A whole crop session is one undo step, recorded when it ends.
+    setComparing: (comparing) => set({ comparing }),
     setCropping: (cropping) =>
       set((state) => ({ cropping, history: cropping ? state.history : commit(state.history) })),
 

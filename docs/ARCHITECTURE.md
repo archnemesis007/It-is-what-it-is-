@@ -52,6 +52,10 @@ only when the photo or a setting changes. Without WebGL 2 the panel says so. If 
 baked during export, the export stops instead of leaving it unadjusted. Never use `canvas.filter`, which
 Safari has long lacked.
 
+**Grain, blur and sharpen are sized by the photo.** `canvas/shaders.ts` measures them as fractions of the
+longest side, never in pixels, so a 1200 px proxy and a 4096 px original look the same. Blurs are worked
+out on a smaller copy. The vignette follows the frame instead, so cropping cannot remove it.
+
 **View settings are not in the document.** Cut lines, snapping and safe zones live in `state/view.ts` and
 localStorage, so they are not undoable and `renderSlice` never sees them.
 
@@ -96,6 +100,9 @@ Use `canvasToBlob`, which stops waiting after 0.3 s.
 Multiply and Screen have nothing to blend with. A blend mode set on a `Group` does nothing; set it on
 the shapes inside.
 
+**Shrinking photos.** Browsers skip pixels by default, which makes grain look a third stronger in the editor
+than in the file. `PhotoBody` sets `imageSmoothingQuality` to stop this.
+
 **Tainted canvas.** One image from another domain without CORS headers blocks every export. Bundle
 stickers and textures with the app.
 
@@ -134,9 +141,8 @@ the opposite side must be put back where it was.
 
 ## Plans for the harder parts
 
-**The other adjustments and looks (M3).** Add them to the shader in `canvas/bake.ts`. Scale grain and blur by
-image size, so the proxy and the original look alike. A `look` is a set of the same settings plus an
-intensity.
+**Looks (M3).** A `look` is a named set of the same `Adjustments` plus an intensity. It needs no new drawing
+code.
 
 **Video (M5).** Prefer WebCodecs with an MP4 muxer over ffmpeg.wasm, which is a large download, needs
 special headers to use several threads, and carries licence questions. Render video slides frame by
