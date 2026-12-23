@@ -11,7 +11,7 @@ Every version of TouchGrass is signed with one key. I made it; it's in the Arena
 1. Open [the secrets page](https://github.com/archnemesis007/It-is-what-it-is-/settings/secrets/actions).
 2. Tap **New repository secret**. Name: `SIGNING_KEY`. Secret: the long first value. Tap **Add secret**.
 3. Add a second one, named `SIGNING_PASSWORD`, with the second value.
-4. Open [Actions](https://github.com/archnemesis007/It-is-what-it-is-/actions/workflows/build.yml), tap the newest **Build APK** run, then **Re-run all jobs**. In about 20 minutes the app appears under [Releases](https://github.com/archnemesis007/It-is-what-it-is-/releases/latest).
+4. Open [Actions](https://github.com/archnemesis007/It-is-what-it-is-/actions/workflows/build.yml), tap the newest **Build APK** run, then **Re-run all jobs**. In about 15 minutes the app appears under [Releases](https://github.com/archnemesis007/It-is-what-it-is-/releases/latest).
 
 ## 3. Install it
 
