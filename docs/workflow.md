@@ -110,7 +110,7 @@ An "Empty room" screen shows what sandbox apps can see, with a clear button.
 - Each new version installs over the old one. Your sandbox, apps and settings stay.
 - Settings has "Check for updates", plus an automatic check you can switch off. It gets new versions from this repo's GitHub Releases, and Android asks you to confirm.
 - Blocked apps stay frozen while an update installs, so nothing slips online.
-- Every version is signed with the same key, and you keep a backup of it. Without that key, a new version can't install over the old one, and you'd have to remove the sandbox.
+- Every version is signed with the same key. It's kept in the repo, locked with a password only you know. If you lose the password, a new version can't install over the old one, and you'd have to remove the sandbox.
 - When your phone gets a newer Android, we update TouchGrass for it.
 
 ## 2. Where the code comes from

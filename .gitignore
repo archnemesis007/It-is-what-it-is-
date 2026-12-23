@@ -18,10 +18,10 @@ local.properties
 *.keystore
 keystore.properties
 
-# The signing key backup (never commit)
-signing-key/
 *.p12
 *.pem
+# ...except TouchGrass's own key, which is locked with the SIGNING_PASSWORD secret
+!/signing/touchgrass.p12
 
 # Emulator test output
 smoke-results/

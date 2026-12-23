@@ -20,7 +20,7 @@ An Android app: run games and work apps in a separate sandbox, switch their inte
 
 ## Next step
 
-[Stage 1](docs/stage-1.md): back up the signing key, install the app and check it.
+[Stage 1](docs/stage-1.md): set your signing password, install the app and check it.
 
 ## Credits
 
@@ -28,4 +28,4 @@ TouchGrass is built on [Shelter](https://github.com/PeterCxy/Shelter) by PeterCx
 
 ## Rule
 
-This repo is public. Never commit signing keys or passwords.
+This repo is public. Never commit passwords or unlocked keys. The one key kept here, `signing/touchgrass.p12` (created by the first published build), opens only with the `SIGNING_PASSWORD` secret.
