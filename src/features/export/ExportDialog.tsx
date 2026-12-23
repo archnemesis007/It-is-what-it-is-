@@ -1,4 +1,4 @@
-import { Download, Share } from 'lucide-react'
+import { Check, Download, Share } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { emptyFrames } from '@/core/elements'
 import { download, exportSlides, zipFiles, type ExportFormat } from '@/export/exportSlides'
@@ -26,6 +26,9 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
   const [format, setFormat] = useState<ExportFormat>('jpg')
   const [result, setResult] = useState<Result>({ state: 'working', done: 0, total: 1 })
 
+  /** Slides left out, by position. They are made anyway, so that choosing is instant. */
+  const [skipped, setSkipped] = useState<ReadonlySet<number>>(new Set())
+
   useEffect(() => {
     const abort = new AbortController()
     exportSlides(
@@ -48,7 +51,15 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
     return () => abort.abort()
   }, [doc, format])
 
-  const files = result.state === 'ready' ? result.files : null
+  const made = result.state === 'ready' ? result.files : null
+  // Files keep the numbers they were made with, so slide 4 is still slide-04.
+  const chosen = made?.filter((_, i) => !skipped.has(i))
+  const files = chosen?.length ? chosen : null
+  const toggle = (index: number) => {
+    const next = new Set(skipped)
+    if (!next.delete(index)) next.add(index)
+    setSkipped(next)
+  }
   const canShare = files !== null && navigator.canShare?.({ files })
   const empty = emptyFrames(doc).length
 
@@ -87,12 +98,38 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
               {result.message}
             </p>
           )}
-          {files && (
-            <ol className="flex gap-2 overflow-x-auto pb-2">
-              {files.map((file, i) => (
-                <Slide key={file.name} file={file} number={i + 1} />
-              ))}
-            </ol>
+          {made && chosen && (
+            <>
+              {made.length > 1 && (
+                <div className="mb-2 flex items-center justify-between text-sm">
+                  <p>
+                    {chosen.length === made.length
+                      ? `All ${made.length} slides`
+                      : `${chosen.length} of ${made.length} slides`}
+                  </p>
+                  <button
+                    type="button"
+                    className="min-h-9 px-1 font-semibold text-accent underline"
+                    onClick={() =>
+                      setSkipped(new Set(chosen.length === made.length ? made.keys() : []))
+                    }
+                  >
+                    {chosen.length === made.length ? 'Choose none' : 'Choose all'}
+                  </button>
+                </div>
+              )}
+              <ol className="flex gap-2 overflow-x-auto p-1 pb-2">
+                {made.map((file, i) => (
+                  <Slide
+                    key={file.name}
+                    file={file}
+                    number={i + 1}
+                    chosen={!skipped.has(i)}
+                    onToggle={made.length > 1 ? () => toggle(i) : undefined}
+                  />
+                ))}
+              </ol>
+            </>
           )}
         </div>
         <div className="flex flex-wrap gap-2">
@@ -125,12 +162,43 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
   )
 }
 
-function Slide({ file, number }: { file: File; number: number }) {
+interface SlideProps {
+  file: File
+  number: number
+  chosen: boolean
+  /** Missing when there is only one slide, and so nothing to choose. */
+  onToggle?: () => void
+}
+
+function Slide({ file, number, chosen, onToggle }: SlideProps) {
   const url = useObjectUrl(file)
+  const image = url && (
+    <img
+      src={url}
+      alt={onToggle ? '' : `Slide ${number}`}
+      className={`h-28 border border-line ${chosen ? '' : 'opacity-35'}`}
+    />
+  )
+  if (!onToggle) return <li className="shrink-0">{image}</li>
   return (
-    <li className="shrink-0 text-center text-xs text-muted">
-      {url && <img src={url} alt={`Slide ${number}`} className="mb-1 h-28 border border-line" />}
-      {number}
+    <li className="shrink-0">
+      <button
+        type="button"
+        role="checkbox"
+        aria-checked={chosen}
+        aria-label={`Slide ${number}`}
+        onClick={onToggle}
+        className="relative block text-center text-xs text-muted"
+      >
+        {image}
+        <span
+          aria-hidden
+          className={`absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-full border border-white ${chosen ? 'bg-accent text-white' : 'bg-ink/50'}`}
+        >
+          {chosen && <Check size={14} strokeWidth={3} />}
+        </span>
+        <span className="mt-1 block">{number}</span>
+      </button>
     </li>
   )
 }

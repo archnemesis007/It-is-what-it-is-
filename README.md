@@ -22,8 +22,8 @@ npm run dev      # opens on http://localhost:5173, and on your network IP for ph
 ## What works today
 
 Pick a template or a blank canvas, fill it with photos, move, resize, rotate and crop them across
-cut lines, add text and shapes, reorder, lock and hide layers, select, group and align several things, flip photos, put colour behind text, set backgrounds, manage slides, undo and redo, preview the swipe, and
-export numbered JPG or PNG slides. Drafts save on the device. Profile grids (3×1 to 3×3) work too.
+cut lines, add text and shapes, reorder, lock and hide layers, select, group and align several things, flip photos, put colour behind text, set backgrounds, manage slides, undo and redo, show safe zones, preview the swipe, and
+export all or some slides as numbered JPG or PNG files. Drafts save on the device. Profile grids (3×1 to 3×3) work too.
 
 It installs on a phone from a link, works offline, and updates itself after each merge. One switch in
 GitHub turns that on: see [docs/RELEASES.md](docs/RELEASES.md).

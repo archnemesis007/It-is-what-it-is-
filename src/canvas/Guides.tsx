@@ -1,6 +1,7 @@
 import type Konva from 'konva'
-import { Line, Shape, Text } from 'react-konva'
+import { Line, Rect, Shape, Text } from 'react-konva'
 import { artboardSize, slideHeight } from '@/core/geometry'
+import { coveredAreas } from '@/core/safeZones'
 import type { Guide, Span } from '@/core/snapping'
 import { SLIDE_WIDTH, type Doc } from '@/core/types'
 
@@ -18,17 +19,17 @@ function CutLine({ points }: { points: number[] }) {
   )
 }
 
-/** Where the artboard will be cut. Lives in the overlay layer, so it can never be exported. */
-export function CutLines({ doc, scale }: { doc: Doc; scale: number }) {
+/** Where the artboard will be cut, and the slide numbers, which stay when the lines are off. Lives in the overlay layer, so it can never be exported. */
+export function CutLines({ doc, scale, lines }: { doc: Doc; scale: number; lines: boolean }) {
   const { width, height } = artboardSize(doc)
   const rowHeight = slideHeight(doc)
   return (
     <>
-      {doc.slides.slice(1).map((slide, i) => {
+      {(lines ? doc.slides.slice(1) : []).map((slide, i) => {
         const x = (i + 1) * SLIDE_WIDTH
         return <CutLine key={slide.id} points={[x, 0, x, height]} />
       })}
-      {Array.from({ length: doc.rows - 1 }, (_, i) => {
+      {Array.from({ length: lines ? doc.rows - 1 : 0 }, (_, i) => {
         const y = (i + 1) * rowHeight
         return <CutLine key={i} points={[0, y, width, y]} />
       })}
@@ -51,6 +52,21 @@ export function CutLines({ doc, scale }: { doc: Doc; scale: number }) {
         ))}
     </>
   )
+}
+
+/** Shades what Instagram will crop or cover. In the overlay layer too, so it is never exported. */
+export function SafeZones({ doc }: { doc: Doc }) {
+  return coveredAreas(doc).map((area) => (
+    <Rect
+      key={`${area.x} ${area.y}`}
+      {...area}
+      fill="rgba(21, 24, 26, 0.45)"
+      stroke="#ffffff"
+      strokeWidth={1}
+      strokeScaleEnabled={false}
+      listening={false}
+    />
+  ))
 }
 
 /** Lines something has snapped to, and the gaps or sizes that now match. */

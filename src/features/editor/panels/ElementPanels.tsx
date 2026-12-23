@@ -16,6 +16,7 @@ import { Button } from '@/ui/Button'
 import { Choice } from '@/ui/Choice'
 import { ColorPicker } from '@/ui/ColorPicker'
 import { Slider } from '@/ui/Slider'
+import { NudgePad } from './NudgePad'
 import { usePhotoColors } from './usePhotoColors'
 
 /** Edits for one element: `set` is a single undo step, `preview` is part of a gesture. */
@@ -269,6 +270,7 @@ export function ArrangePanel({ element }: { element: Element }) {
   const { apply } = useEditor.getState()
   return (
     <div className="grid gap-4">
+      <NudgePad ids={[element.id]} />
       <div className="flex flex-wrap gap-2">
         {MOVES.map(({ move, label }) => (
           <Button key={move} onClick={() => apply((doc) => moveLayers(doc, [element.id], move))}>

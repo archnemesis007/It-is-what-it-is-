@@ -15,6 +15,7 @@ import {
   PaintBucket,
   Palette,
   Proportions,
+  SlidersHorizontal,
   Square,
   SquareDashedMousePointer,
   Trash2,
@@ -34,12 +35,13 @@ import { useDoc, useEditor, useSelection } from '@/state/editor'
 import { IconButton } from '@/ui/Button'
 import { visibleSlide } from './addPhotos'
 import { ArrangePanel, FramePanel, ShapePanel, TextPanel } from './panels/ElementPanels'
+import { ViewPanel } from './panels/ViewPanel'
 import { GroupPanel } from './panels/GroupPanel'
 import { BackgroundPanel, RatioPanel } from './panels/ProjectPanels'
 import { SlidesPanel } from './panels/SlidesPanel'
 
 export type Panel =
-  'background' | 'slides' | 'ratio' | 'frame' | 'text' | 'shape' | 'arrange' | 'align'
+  'background' | 'slides' | 'ratio' | 'frame' | 'text' | 'shape' | 'arrange' | 'align' | 'view'
 
 const TITLES: Record<Panel, string> = {
   background: 'Background',
@@ -50,11 +52,12 @@ const TITLES: Record<Panel, string> = {
   shape: 'Shape',
   arrange: 'Arrange',
   align: 'Align',
+  view: 'View',
 }
 
 /** Panels that make sense for each kind of selection. Others close when the selection changes. */
 const PANELS_FOR: Record<Element['type'] | 'none' | 'several', Panel[]> = {
-  none: ['background', 'slides', 'ratio'],
+  none: ['background', 'slides', 'ratio', 'view'],
   photo: ['frame', 'arrange'],
   text: ['text', 'arrange'],
   shape: ['shape', 'arrange'],
@@ -128,6 +131,7 @@ export function Dock({ panel, setPanel, onPickPhotos }: DockProps) {
             {open === 'background' && <BackgroundPanel />}
             {open === 'slides' && <SlidesPanel />}
             {open === 'ratio' && <RatioPanel />}
+            {open === 'view' && <ViewPanel />}
             {selected?.type === 'photo' && open === 'frame' && <FramePanel element={selected} />}
             {selected?.type === 'text' && open === 'text' && (
               <TextPanel key={selected.id} element={selected} />
@@ -200,6 +204,7 @@ export function Dock({ panel, setPanel, onPickPhotos }: DockProps) {
             {tool('background', PaintBucket)}
             {doc.mode === 'carousel' && tool('slides', LayoutPanelLeft)}
             {doc.mode === 'carousel' && tool('ratio', Proportions, 'Ratio')}
+            {tool('view', SlidersHorizontal)}
             {doc.elements.length > 1 && select}
           </>
         )}

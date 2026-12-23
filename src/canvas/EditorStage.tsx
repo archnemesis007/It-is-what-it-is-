@@ -25,9 +25,10 @@ import type { Element, PhotoElement } from '@/core/types'
 import { edgeScrollSpeed, fitRegion, keepVisible, zoomAt } from '@/core/viewport'
 import { useDoc, useEditor, useSelection } from '@/state/editor'
 import { usePhotos } from '@/state/photos'
+import { useView } from '@/state/view'
 import { BackgroundView } from './BackgroundView'
 import { ElementView } from './ElementView'
-import { CutLines, SnapGuides } from './Guides'
+import { CutLines, SafeZones, SnapGuides } from './Guides'
 import type { Photo } from './photo'
 import { fitTextHeight } from './text'
 
@@ -217,6 +218,7 @@ export function EditorStage({ onPickPhoto, onEditText }: EditorStageProps) {
   const screen = useEditor((state) => state.screen)
   const projectId = useEditor((state) => state.project?.id)
   const photos = usePhotos((state) => state.photos)
+  const { cutLines, safeZones, snapping } = useView()
 
   const containerRef = useStageSize()
   useInitialView(projectId)
@@ -407,7 +409,7 @@ export function EditorStage({ onPickPhoto, onEditText }: EditorStageProps) {
         // Konva has just put the node exactly where the finger wants it, before any snapping.
         const pointer = node.getStage()?.getPointerPosition()
         if (pointer) current.grip = node.absolutePosition().x - pointer.x
-        place(current, !event.evt.altKey && !current.scrolling)
+        place(current, useView.getState().snapping && !event.evt.altKey && !current.scrolling)
       },
       onDragEnd: (event: Konva.KonvaEventObject<DragEvent>) => {
         const current = drag.current
@@ -438,7 +440,9 @@ export function EditorStage({ onPickPhoto, onEditText }: EditorStageProps) {
         liveRef.current.set(element.id, next)
         // Each selected node reports in turn. Drawing once, after the last, keeps big groups smooth.
         if (node !== transformerRef.current?.nodes().at(-1)) return
-        const matching = matchingSizes(next, transformerRef.current.getActiveAnchor())
+        const matching = !useView.getState().snapping
+          ? []
+          : matchingSizes(next, transformerRef.current.getActiveAnchor())
         if (matching.length > 0 && !sized.current) tick()
         sized.current = matching.length > 0
         // Konva measures the nodes again on the next move, so they have to be redrawn by then.
@@ -685,7 +689,8 @@ export function EditorStage({ onPickPhoto, onEditText }: EditorStageProps) {
         </Layer>
         <Layer>
           {croppingPhoto && <CropOverlay element={croppingPhoto} photo={photoOf(croppingPhoto)} />}
-          <CutLines doc={doc} scale={viewport.scale} />
+          {safeZones && <SafeZones doc={doc} />}
+          <CutLines doc={doc} scale={viewport.scale} lines={cutLines} />
           {selection
             .filter((element) => !element.hidden && (element.locked || (several && !busy)))
             .map((element) => (
@@ -723,7 +728,7 @@ export function EditorStage({ onPickPhoto, onEditText }: EditorStageProps) {
                     ]
                   : undefined
             }
-            rotationSnaps={ROTATION_DETENTS}
+            rotationSnaps={snapping ? ROTATION_DETENTS : []}
             rotationSnapTolerance={4}
             rotateAnchorOffset={26}
             borderStroke={ACCENT}
@@ -736,7 +741,9 @@ export function EditorStage({ onPickPhoto, onEditText }: EditorStageProps) {
             boundBoxFunc={(before, after) => {
               if (Math.abs(after.width) < 14 || Math.abs(after.height) < 8) return before
               const anchor = transformerRef.current?.getActiveAnchor()
-              return selected && anchor ? snapResize(selected, anchor, before, after) : after
+              return snapping && selected && anchor
+                ? snapResize(selected, anchor, before, after)
+                : after
             }}
           />
           {/* After the resize box, which would cover the mark on the element itself. */}

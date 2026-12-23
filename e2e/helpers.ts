@@ -55,10 +55,12 @@ export async function createBlank(page: Page, slides: number) {
   await expect(page.locator('canvas').first()).toBeVisible()
 }
 
-export const exportPng = (page: Page) => exportSlides(page, 'PNG')
+export const exportPng = (page: Page, options?: { open: boolean }) =>
+  exportSlides(page, 'PNG', options)
 
-export async function exportSlides(page: Page, format: 'JPG' | 'PNG') {
-  await page.getByRole('button', { name: 'Export' }).click()
+/** With `open: false`, carries on in an export window that is already open. */
+export async function exportSlides(page: Page, format: 'JPG' | 'PNG', { open = true } = {}) {
+  if (open) await page.getByRole('button', { name: 'Export' }).click()
   await page.getByRole('button', { name: new RegExp(format) }).click()
   const button = page.getByRole('button', { name: 'Download ZIP' })
   await expect(button).toBeEnabled({ timeout: 30_000 })

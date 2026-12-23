@@ -1,6 +1,6 @@
 # Workflows
 
-How people move through the app. Steps marked with an ID like _(M2: E12)_ are planned; the rest work
+How people move through the app. Steps marked with an ID like _(M6: R6)_ are planned; the rest work
 today. IDs refer to [SPEC.md](SPEC.md).
 
 ## The whole journey
@@ -79,7 +79,19 @@ or tap it in Layers, to change it alone.
 
 **Match things up.** Drag something into a row and it catches where the gaps become equal; pink marks show
 which ones match. Drag a handle and it catches at the width or height of something else. Hold Alt to
-turn this off.
+turn this off for one drag, or use **View** to turn it off until you want it back.
+
+**Nudge.** The arrows in **Arrange** (**Align** when several things are selected) move things 1 px a tap.
+Hold one to keep going; the whole hold is one undo step.
+
+**Guides.** With nothing selected, open **View** to switch cut lines, snapping and safe zones on or off. The
+choice is remembered on that device, for every draft. Guides are never exported.
+
+| Shape      | Safe zones shade                                                          |
+| ---------- | ------------------------------------------------------------------------- |
+| 4:5, 1:1   | The sides of slide 1, which your profile trims to 3:4                     |
+| 9:16       | The top 14% and bottom 20% of every slide, under Instagram's own controls |
+| 3:4, grids | Nothing. They already fit, so the switch is off                           |
 
 **Flip and turn.** Both are in **Arrange**. Flipping mirrors the photo and leaves its frame as it is.
 
@@ -102,15 +114,18 @@ the files. Grids show tiles in place, numbered in posting order.
 
 1. Tap **Export**. Cutting starts at once from the original photos.
 2. Choose JPG (default) or PNG (sharper text, larger files).
-3. **Share or save** opens the phone's share sheet with every slide, where supported. **Download ZIP**
+3. To export only some slides, tap the others to leave them out. The rest keep their numbers, so slides 2
+   and 4 are still `slide-02` and `slide-04`.
+4. **Share or save** opens the phone's share sheet with the chosen slides, where supported. **Download ZIP**
    works everywhere: `slide-01.jpg`, `slide-02.jpg`, and so on.
-4. In Instagram, select the slides in number order.
+5. In Instagram, select the slides in number order.
 
 For grids, post number 1 first. It is the bottom-right tile, and the last one lands top left.
 
 | If                              | Then                                                 |
 | ------------------------------- | ---------------------------------------------------- |
 | Frames are still empty          | A note says how many will be left out                |
+| No slide is chosen              | Share and Download wait until one is                 |
 | You close it while cutting      | It stops                                             |
 | A photo is missing from storage | Export stops and says so, rather than leaving a hole |
 

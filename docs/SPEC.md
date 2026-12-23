@@ -33,7 +33,7 @@ for; nothing is gated today.
 | C7  | Slides: thumbnails with drag to reorder                                                       | Built  |
 | C8  | Panorama-length elements stretch when slides are added or removed                             | Built  |
 | C9  | Edge auto-scroll while dragging                                                               | Built  |
-| C10 | Toggles for cut lines, snapping and safe zones (stories, and the 3:4 profile crop on slide 1) | M2     |
+| C10 | Toggles for cut lines, snapping and safe zones (stories, and the 3:4 profile crop on slide 1) | Built  |
 
 ## 3. Selecting, moving and arranging
 
@@ -50,7 +50,7 @@ for; nothing is gated today.
 | E9  | Duplicate, delete, opacity                                                                      | Built                                      |
 | E10 | Undo and redo, one step per gesture                                                             | Built                                      |
 | E11 | Keyboard: undo, redo, duplicate, delete, select all, group, arrows (1 px, Shift for 10), Escape | Built                                      |
-| E12 | On-screen nudge pad                                                                             | M2                                         |
+| E12 | On-screen nudge pad                                                                             | Built                                      |
 | E13 | Vibration when something snaps                                                                  | Partial: Android web only. iPhone needs M6 |
 
 ## 4. Photos
@@ -137,7 +137,7 @@ All M5, and a natural Pro feature.
 | X2  | Profile grid preview with posting order                        | Built                                |
 | X3  | JPG or PNG at 1080 px wide                                     | Built                                |
 | X4  | 2160 px export (Pro)                                           | M7                                   |
-| X5  | Export selected slides only                                    | M2                                   |
+| X5  | Export selected slides only                                    | Built                                |
 | X6  | Progress while cutting                                         | Built                                |
 | X7  | Numbered ZIP                                                   | Built                                |
 | X8  | Share sheet where the browser supports it                      | Built, not yet tried on a real phone |

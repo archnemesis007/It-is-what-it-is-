@@ -45,6 +45,16 @@ member. Slide operations move a group as one (`ownersIn` in `slides.ts`). Copies
 handles and snapping include the colour. Padding is a multiple of the font size, so it scales with the
 text. `backgroundBlocks` in `canvas/text.ts` measures the lines with Konva, as drawing does.
 
+**View settings are not in the document.** Cut lines, snapping and safe zones live in `state/view.ts` and
+localStorage, so they are not undoable and `renderSlice` never sees them.
+
+**Safe zones are estimates.** `core/safeZones.ts` holds them. Instagram publishes margins only for story ads
+(14% at the top, 35% at the bottom). Ordinary stories cover less at the bottom, so we shade 20%.
+Correct the numbers there if a real phone disagrees.
+
+**Every slide is cut, even when some are left out.** Choosing then takes effect at once, and file numbers
+cannot shift.
+
 **Photos are stored once and referenced.** Duplicated drafts share them. `removeUnusedAssets` clears
 any that no draft uses.
 
