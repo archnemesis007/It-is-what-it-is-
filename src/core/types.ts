@@ -7,7 +7,7 @@
  */
 
 /** Bump when the shape changes, and add a step to core/migrate.ts. */
-export const SCHEMA_VERSION = 12
+export const SCHEMA_VERSION = 13
 
 /** Every slide is this wide in logical px, whatever its ratio. Export multiplies by EXPORT_SCALE. */
 export const SLIDE_WIDTH = 360
@@ -184,18 +184,32 @@ export interface TextBackground {
   padding: number
 }
 
+export type LetterCase = 'typed' | 'upper' | 'lower' | 'title'
+
+export interface TextOutline {
+  color: string
+  /** How far it reaches out of the letters, as a part of fontSize. */
+  width: number
+}
+
 export interface TextElement extends ElementBase {
   type: 'text'
   text: string
   fontFamily: string
   fontSize: number
   color: string
-  align: 'left' | 'center' | 'right'
+  align: 'left' | 'center' | 'right' | 'justify'
+  bold: boolean
+  italic: boolean
+  underline: boolean
+  strike: boolean
+  letterCase: LetterCase
   /** Extra space between letters, in logical px. */
   letterSpacing: number
   /** Multiple of fontSize. */
   lineHeight: number
   background: TextBackground | null
+  outline: TextOutline | null
 }
 
 export interface ShapeElement extends ElementBase {

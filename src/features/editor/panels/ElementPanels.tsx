@@ -1,6 +1,14 @@
-import { CaretsToAxisDashedHorizontal, CaretsToAxisDashedVertical, RotateCw } from 'lucide-react'
+import {
+  Bold,
+  CaretsToAxisDashedHorizontal,
+  CaretsToAxisDashedVertical,
+  Italic,
+  RotateCw,
+  Strikethrough,
+  Underline,
+} from 'lucide-react'
 import { useState } from 'react'
-import { fitTextHeight } from '@/canvas/text'
+import { fitTextHeight, loadTextFont } from '@/canvas/text'
 import { flip, moveLayers, quarterTurn, type LayerMove } from '@/core/elements'
 import { canHaveChin, hasCorners } from '@/core/frames'
 import { isLight } from '@/core/palette'
@@ -13,9 +21,9 @@ import type {
   TextBackground,
   TextElement,
 } from '@/core/types'
-import { FONTS, loadFonts } from '@/data/fonts'
+import { FONTS } from '@/data/fonts'
 import { useEditor } from '@/state/editor'
-import { Button } from '@/ui/Button'
+import { Button, IconButton } from '@/ui/Button'
 import { Choice } from '@/ui/Choice'
 import { ColorPicker } from '@/ui/ColorPicker'
 import { Slider } from '@/ui/Slider'
@@ -84,11 +92,25 @@ export function FramePanel({ element }: { element: PhotoElement }) {
   )
 }
 
+const STYLES = [
+  { key: 'bold', icon: Bold, label: 'Bold' },
+  { key: 'italic', icon: Italic, label: 'Italic' },
+  { key: 'underline', icon: Underline, label: 'Underline' },
+  { key: 'strike', icon: Strikethrough, label: 'Strikethrough' },
+] as const
+
 export function TextPanel({ element }: { element: TextElement }) {
   const { set, preview, settle } = useElementEdits(element.id)
   const photoColors = usePhotoColors()
   // Any of these can re-wrap the text, so the height is measured again with every change.
   const refit = (change: Partial<TextElement>) => fitTextHeight({ ...element, ...change })
+  // The new font has to be loaded before it is measured. By then there may be newer changes to keep.
+  const restyle = async (change: Partial<TextElement>) => {
+    await loadTextFont({ ...element, ...change })
+    const { elements } = useEditor.getState().history.present
+    const latest = elements.find(({ id }) => id === element.id)
+    if (latest?.type === 'text') set({ ...fitTextHeight({ ...latest, ...change }) })
+  }
   const [fresh] = useState(element.text === 'Your text')
   return (
     <div className="grid gap-4">
@@ -106,21 +128,42 @@ export function TextPanel({ element }: { element: TextElement }) {
       <Choice
         label="Font"
         value={element.fontFamily}
-        onChange={(fontFamily) =>
-          void loadFonts([fontFamily], element.text || undefined).then(() =>
-            set({ ...refit({ fontFamily }) }),
-          )
-        }
+        onChange={(fontFamily) => void restyle({ fontFamily })}
         options={FONTS.map(({ family, label }) => ({ value: family, label }))}
+      />
+      <div role="group" aria-label="Style" className="flex gap-2">
+        {STYLES.map(({ key, icon, label }) => (
+          <IconButton
+            key={key}
+            icon={icon}
+            label={label}
+            aria-pressed={element[key]}
+            onClick={() => void restyle({ [key]: !element[key] })}
+            className="border border-line aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white"
+          />
+        ))}
+      </div>
+      <Choice
+        label="Letter case"
+        value={element.letterCase}
+        onChange={(letterCase) => void restyle({ letterCase })}
+        options={[
+          { value: 'typed', label: 'As typed' },
+          { value: 'upper', label: 'UPPER' },
+          { value: 'lower', label: 'lower' },
+          { value: 'title', label: 'Title' },
+        ]}
       />
       <Choice
         label="Alignment"
         value={element.align}
-        onChange={(align) => set({ align })}
+        // Justified letters are placed one by one, which can wrap differently.
+        onChange={(align) => set({ ...refit({ align }) })}
         options={[
           { value: 'left', label: 'Left' },
           { value: 'center', label: 'Centre' },
           { value: 'right', label: 'Right' },
+          { value: 'justify', label: 'Justify' },
         ]}
       />
       <Slider
@@ -159,6 +202,47 @@ export function TextPanel({ element }: { element: TextElement }) {
         onSettle={settle}
       />
       <TextBackgroundControls element={element} refit={refit} />
+    </div>
+  )
+}
+
+const MAX_OUTLINE = 0.25
+
+export function OutlinePanel({ element }: { element: TextElement }) {
+  const { preview, set, settle } = useElementEdits(element.id)
+  const photoColors = usePhotoColors()
+  // Stands out from the letters, and from a white slide. Kept when the outline goes to zero and back.
+  const [first] = useState(isLight(element.color) ? '#15181a' : '#f7e27a')
+  const [last, setLast] = useState(element.outline?.color ?? first)
+  const outline = element.outline ?? { width: 0, color: last }
+  return (
+    <div className="grid gap-4">
+      <Slider
+        label="Thickness"
+        value={(outline.width / MAX_OUTLINE) * 100}
+        min={0}
+        max={100}
+        onChange={(value) =>
+          preview({
+            outline: value > 0 ? { ...outline, width: (value / 100) * MAX_OUTLINE } : null,
+          })
+        }
+        onSettle={settle}
+      />
+      <ColorPicker
+        value={outline.color}
+        photoColors={photoColors}
+        onPick={(color) => {
+          setLast(color)
+          // Choosing a colour first is a way of asking for an outline.
+          set({ outline: { width: outline.width || MAX_OUTLINE / 4, color } })
+        }}
+        onPreview={(color) => {
+          setLast(color)
+          preview({ outline: { width: outline.width || MAX_OUTLINE / 4, color } })
+        }}
+        onSettle={settle}
+      />
     </div>
   )
 }

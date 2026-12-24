@@ -2,6 +2,7 @@ import type Konva from 'konva'
 import { memo } from 'react'
 import { Ellipse, Group, Image, Rect, Shape, Text, type KonvaNodeEvents } from 'react-konva'
 import { cropWindow, frameOnPhoto } from '@/core/crop'
+import type { Rect as BarRect } from '@/core/geometry'
 import { bodyColor, phoneCamera, windowOf } from '@/core/frames'
 import { settingsOf } from '@/core/looks'
 import { shadowOffset } from '@/core/shadow'
@@ -12,7 +13,7 @@ import { traceHole, traceInset, traceMask, traceWindow, windowRadius } from './m
 import { paintOverlay } from './overlayArt'
 import { paintSticker, traceTaps } from './paintSticker'
 import type { Photo } from './photo'
-import { backgroundBlocks, textAttributes } from './text'
+import { backgroundBlocks, outlineWidth, strokesOf, textAttributes } from './text'
 import { useAdjusted } from './useAdjusted'
 
 /**
@@ -41,7 +42,8 @@ const isLoose = (element: Element) =>
   !bodyColor(element)
 
 const castsApart = (element: Element) =>
-  !!element.shadow && (element.type === 'sticker' || isLayered(element) || isLoose(element))
+  !!element.shadow &&
+  (element.type === 'sticker' || element.type === 'text' || isLayered(element) || isLoose(element))
 
 /** For solid elements, whose shadow can be drawn along with them. */
 const shadowAttributes = (element: Element) => {
@@ -241,7 +243,6 @@ function TextBackdrop({ element }: { element: TextElement }) {
   const blocks = backgroundBlocks(element)
   return (
     <Shape
-      {...shadowAttributes(element)}
       fill={background.color}
       opacity={background.opacity}
       listening={false}
@@ -253,6 +254,47 @@ function TextBackdrop({ element }: { element: TextElement }) {
         context.fillShape(shape)
       }}
     />
+  )
+}
+
+/** The letters and the lines under and through them. */
+function Lettering({ element }: { element: TextElement }) {
+  const { color, outline } = element
+  const attributes = { ...textAttributes(element), listening: false }
+  const { under, through } = strokesOf(element)
+  const reach = outlineWidth(element)
+  const bars = (rows: BarRect[], fill: string, grow = 0) =>
+    rows.map(({ x, y, width, height }, i) => (
+      <Rect
+        key={i}
+        x={x - grow}
+        y={y - grow}
+        width={width + grow * 2}
+        height={height + grow * 2}
+        cornerRadius={grow}
+        fill={fill}
+        listening={false}
+      />
+    ))
+  return (
+    <>
+      {/* All of the outline first: drawn letter by letter, it would cover the letter before. */}
+      {outline && reach > 0 && (
+        <>
+          {bars([...under, ...through], outline.color, reach)}
+          <Text
+            {...attributes}
+            fill={outline.color}
+            stroke={outline.color}
+            strokeWidth={reach * 2}
+            lineJoin="round"
+          />
+        </>
+      )}
+      {bars(under, color)}
+      <Text {...attributes} />
+      {bars(through, color)}
+    </>
   )
 }
 
@@ -296,11 +338,7 @@ function Body(props: { element: Element; photo: Photo | undefined; emptyFrames: 
           {/* Lets the whole text box be grabbed, not just the letters. */}
           <Rect {...box} fill="transparent" />
           <TextBackdrop element={element} />
-          <Text
-            {...(element.background ? {} : paint)}
-            {...textAttributes(element)}
-            listening={false}
-          />
+          <Lettering element={element} />
         </>
       )
     case 'sticker':

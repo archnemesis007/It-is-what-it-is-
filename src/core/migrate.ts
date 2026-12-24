@@ -98,6 +98,22 @@ export function migrateProject(saved: Project): Project {
     // 12: overlays, and photos and textures as backgrounds. Nothing to change.
     project = { ...project, schemaVersion: 12 }
   }
+  if (project.schemaVersion < 13) {
+    // 13: text can be bold, italic, underlined, crossed out, in another case and outlined.
+    project = withElements(project, 13, (element) =>
+      element.type === 'text'
+        ? {
+            ...element,
+            bold: false,
+            italic: false,
+            underline: false,
+            strike: false,
+            letterCase: 'typed',
+            outline: null,
+          }
+        : element,
+    )
+  }
   return project
 }
 

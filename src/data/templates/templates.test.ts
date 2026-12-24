@@ -7,7 +7,22 @@ import { templates } from '.'
 
 const LAYER_KEYS: Record<string, string[]> = {
   photo: ['assetId', 'crop', 'mask', 'cornerRadius', 'border', 'placeholder'],
-  text: ['text', 'fontFamily', 'fontSize', 'color', 'align', 'letterSpacing', 'lineHeight'],
+  text: [
+    'text',
+    'fontFamily',
+    'fontSize',
+    'color',
+    'align',
+    'bold',
+    'italic',
+    'underline',
+    'strike',
+    'letterCase',
+    'letterSpacing',
+    'lineHeight',
+    'background',
+    'outline',
+  ],
   shape: ['shape', 'fill', 'cornerRadius'],
   sticker: ['sticker', 'colors', 'flipX', 'flipY', 'date', 'number'],
   overlay: ['overlay', 'colors', 'flipX', 'flipY'],

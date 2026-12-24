@@ -89,9 +89,15 @@ export function createText(init: Placement & Partial<TextElement>): TextElement 
     fontSize: 44,
     color: '#15181a',
     align: 'center',
+    bold: false,
+    italic: false,
+    underline: false,
+    strike: false,
+    letterCase: 'typed',
     letterSpacing: 0,
     lineHeight: 1.1,
     background: null,
+    outline: null,
     ...init,
   }
 }

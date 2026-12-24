@@ -3,6 +3,7 @@ import { SceneCanvas } from 'konva/lib/Canvas'
 import { Shape } from 'react-konva'
 import { shadowOffset, shadowReach } from '@/core/shadow'
 import type { Element, Shadow } from '@/core/types'
+import { overhang } from './text'
 
 interface Area {
   x: number
@@ -58,8 +59,9 @@ function drawShadow(
   const reach = Math.ceil(shadowReach(shadow) * scale)
   const box = boxOf(element, matrix)
   // Includes parts just off this slide, whose shadow may still fall on it.
-  const from = visible(box, 2, canvas, reach)
-  const to = visible(box, reach, canvas, 0)
+  const over = Math.ceil(overhang(element) * scale)
+  const from = visible(box, over + 2, canvas, reach)
+  const to = visible(box, over + reach, canvas, 0)
   if (from.width <= 0 || from.height <= 0 || to.width <= 0 || to.height <= 0) return
 
   // The element as it really looks, holes and all.

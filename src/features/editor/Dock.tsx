@@ -18,6 +18,7 @@ import {
   LockOpen,
   PaintBucket,
   Palette,
+  PenLine,
   Proportions,
   SlidersHorizontal,
   Sparkles,
@@ -43,7 +44,13 @@ import { useDoc, useEditor, useSelection } from '@/state/editor'
 import { IconButton } from '@/ui/Button'
 import { visibleSlide } from './addPhotos'
 import { AdjustPanel } from './panels/AdjustPanel'
-import { ArrangePanel, FramePanel, ShapePanel, TextPanel } from './panels/ElementPanels'
+import {
+  ArrangePanel,
+  FramePanel,
+  OutlinePanel,
+  ShapePanel,
+  TextPanel,
+} from './panels/ElementPanels'
 import { GroupPanel } from './panels/GroupPanel'
 import { BackgroundPanel } from './panels/BackgroundPanel'
 import { OverlayPanel } from './panels/OverlayPanel'
@@ -66,6 +73,7 @@ export type Panel =
   | 'shadow'
   | 'blend'
   | 'text'
+  | 'outline'
   | 'shape'
   | 'sticker'
   | 'overlay'
@@ -83,6 +91,7 @@ const TITLES: Record<Panel, string> = {
   shadow: 'Shadow',
   blend: 'Blend',
   text: 'Text',
+  outline: 'Outline',
   shape: 'Shape',
   sticker: 'Sticker',
   overlay: 'Overlay',
@@ -95,7 +104,7 @@ const TITLES: Record<Panel, string> = {
 const PANELS_FOR: Record<Element['type'] | 'none' | 'several', Panel[]> = {
   none: ['background', 'slides', 'ratio', 'view'],
   photo: ['looks', 'adjust', 'frame', 'shadow', 'blend', 'arrange'],
-  text: ['text', 'arrange'],
+  text: ['text', 'outline', 'shadow', 'arrange'],
   shape: ['shape', 'shadow', 'arrange'],
   sticker: ['sticker', 'shadow', 'arrange'],
   overlay: ['overlay', 'blend', 'arrange'],
@@ -190,6 +199,9 @@ export function Dock({ panel, setPanel, onPickPhotos, onPickSticker, onPickOverl
             )}
             {selected?.type === 'text' && open === 'text' && (
               <TextPanel key={selected.id} element={selected} />
+            )}
+            {selected?.type === 'text' && open === 'outline' && (
+              <OutlinePanel key={selected.id} element={selected} />
             )}
             {selected?.type === 'shape' && open === 'shape' && <ShapePanel element={selected} />}
             {selected?.type === 'sticker' && open === 'sticker' && (
@@ -296,7 +308,13 @@ export function Dock({ panel, setPanel, onPickPhotos, onPickSticker, onPickOverl
                 {selected.assetId && tool('blend', Blend)}
               </>
             )}
-            {selected.type === 'text' && tool('text', Type, 'Edit text')}
+            {selected.type === 'text' && (
+              <>
+                {tool('text', Type, 'Edit text')}
+                {tool('outline', PenLine)}
+                {tool('shadow', Eclipse)}
+              </>
+            )}
             {selected.type === 'sticker' && (
               <>
                 {tool('sticker', Palette, 'Colour')}
