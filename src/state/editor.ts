@@ -3,6 +3,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { duplicateElements, patchElement, removeElements, type ElementPatch } from '@/core/elements'
 import { withGroups } from '@/core/groups'
 import { commit, createHistory, preview, redo, undo, type History } from '@/core/history'
+import type { PhotoStyle } from '@/core/looks'
 import type { Doc, Element, Project } from '@/core/types'
 import type { Viewport } from '@/core/viewport'
 
@@ -22,6 +23,8 @@ interface EditorState {
   cropping: boolean
   /** True while the selected photo is shown without its adjustments. */
   comparing: boolean
+  /** Survives opening another draft, so a style can be carried across. */
+  copiedStyle: PhotoStyle | null
   viewport: Viewport
   screen: { width: number; height: number }
 
@@ -45,6 +48,7 @@ interface EditorState {
   setSelecting: (selecting: boolean) => void
   setCropping: (cropping: boolean) => void
   setComparing: (comparing: boolean) => void
+  copyStyle: (style: PhotoStyle) => void
   /** Adds an element on top and selects it. */
   add: (element: Element) => void
   patch: (id: string, patch: ElementPatch) => void
@@ -91,6 +95,7 @@ export const useEditor = create<EditorState>((set, get) => {
     selectedFromLayers: false,
     cropping: false,
     comparing: false,
+    copiedStyle: null,
     viewport: { x: 0, y: 0, scale: 1 },
     screen: { width: 0, height: 0 },
 
@@ -171,6 +176,7 @@ export const useEditor = create<EditorState>((set, get) => {
     setSelecting: (selecting) => set({ selecting, cropping: false }),
     // A whole crop session is one undo step, recorded when it ends.
     setComparing: (comparing) => set({ comparing }),
+    copyStyle: (copiedStyle) => set({ copiedStyle }),
     setCropping: (cropping) =>
       set((state) => ({ cropping, history: cropping ? state.history : commit(state.history) })),
 

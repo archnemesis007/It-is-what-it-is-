@@ -2,6 +2,7 @@ import {
   AlignStartVertical,
   BringToFront,
   Check,
+  ClipboardPaste,
   Contrast,
   Copy,
   Crop,
@@ -17,6 +18,7 @@ import {
   Palette,
   Proportions,
   SlidersHorizontal,
+  Sparkles,
   Square,
   SquareDashedMousePointer,
   Trash2,
@@ -31,6 +33,7 @@ import { emptyFrames, patchElement } from '@/core/elements'
 import { createShape, createText } from '@/core/factory'
 import { artboardSize } from '@/core/geometry'
 import { groupElements, isOneGroup, ungroupElements } from '@/core/groups'
+import { restylePhotos } from '@/core/looks'
 import { SLIDE_WIDTH, type Element } from '@/core/types'
 import { useDoc, useEditor, useSelection } from '@/state/editor'
 import { IconButton } from '@/ui/Button'
@@ -39,6 +42,7 @@ import { AdjustPanel } from './panels/AdjustPanel'
 import { ArrangePanel, FramePanel, ShapePanel, TextPanel } from './panels/ElementPanels'
 import { GroupPanel } from './panels/GroupPanel'
 import { BackgroundPanel, RatioPanel } from './panels/ProjectPanels'
+import { LooksPanel } from './panels/LooksPanel'
 import { SlidesPanel } from './panels/SlidesPanel'
 import { ViewPanel } from './panels/ViewPanel'
 
@@ -46,6 +50,7 @@ export type Panel =
   | 'background'
   | 'slides'
   | 'ratio'
+  | 'looks'
   | 'adjust'
   | 'frame'
   | 'text'
@@ -58,6 +63,7 @@ const TITLES: Record<Panel, string> = {
   background: 'Background',
   slides: 'Slides',
   ratio: 'Slide shape',
+  looks: 'Looks',
   adjust: 'Adjust',
   frame: 'Frame',
   text: 'Text',
@@ -70,7 +76,7 @@ const TITLES: Record<Panel, string> = {
 /** Panels that make sense for each kind of selection. Others close when the selection changes. */
 const PANELS_FOR: Record<Element['type'] | 'none' | 'several', Panel[]> = {
   none: ['background', 'slides', 'ratio', 'view'],
-  photo: ['adjust', 'frame', 'arrange'],
+  photo: ['looks', 'adjust', 'frame', 'arrange'],
   text: ['text', 'arrange'],
   shape: ['shape', 'arrange'],
   several: ['align'],
@@ -94,6 +100,7 @@ export function Dock({ panel, setPanel, onPickPhotos }: DockProps) {
   const selected = selection.length === 1 ? selection[0]! : null
   const ids = selection.map(({ id }) => id)
   const selecting = useEditor((state) => state.selecting)
+  const copiedStyle = useEditor((state) => state.copiedStyle)
   const cropping = useEditor((state) => state.cropping)
   const { add, apply, patch, setCropping, setSelecting, removeSelected, duplicateSelected } =
     useEditor.getState()
@@ -144,6 +151,7 @@ export function Dock({ panel, setPanel, onPickPhotos }: DockProps) {
             {open === 'slides' && <SlidesPanel />}
             {open === 'ratio' && <RatioPanel />}
             {open === 'view' && <ViewPanel />}
+            {selected?.type === 'photo' && open === 'looks' && <LooksPanel element={selected} />}
             {selected?.type === 'photo' && open === 'adjust' && <AdjustPanel element={selected} />}
             {selected?.type === 'photo' && open === 'frame' && <FramePanel element={selected} />}
             {selected?.type === 'text' && open === 'text' && (
@@ -178,6 +186,13 @@ export function Dock({ panel, setPanel, onPickPhotos }: DockProps) {
               }}
             />
             {tool('align', AlignStartVertical)}
+            {copiedStyle && selection.some(({ type, locked }) => type === 'photo' && !locked) && (
+              <Tool
+                icon={ClipboardPaste}
+                label="Paste style"
+                onClick={() => apply((target) => restylePhotos(target, copiedStyle, ids))}
+              />
+            )}
             <Tool icon={Copy} label="Duplicate" onClick={duplicateSelected} />
             <Tool
               icon={allLocked ? LockOpen : Lock}
@@ -233,6 +248,7 @@ export function Dock({ panel, setPanel, onPickPhotos }: DockProps) {
                 {selected.assetId && (
                   <>
                     <Tool icon={Crop} label="Crop" onClick={() => setCropping(true)} />
+                    {tool('looks', Sparkles)}
                     {tool('adjust', Contrast)}
                   </>
                 )}

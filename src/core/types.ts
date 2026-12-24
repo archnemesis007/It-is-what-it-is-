@@ -7,7 +7,7 @@
  */
 
 /** Bump when the shape changes, and add a step to core/migrate.ts. */
-export const SCHEMA_VERSION = 6
+export const SCHEMA_VERSION = 7
 
 /** Every slide is this wide in logical px, whatever its ratio. Export multiplies by EXPORT_SCALE. */
 export const SLIDE_WIDTH = 360
@@ -96,6 +96,15 @@ export interface Adjustments {
   blur: number
 }
 
+export type LookName = 'clean' | 'film' | 'disposable' | 'golden' | 'mono' | 'moody' | 'faded'
+
+/** A ready-made style. It adds to the photo's own adjustments and never overwrites them. */
+export interface Look {
+  name: LookName
+  /** 0 to 100. */
+  intensity: number
+}
+
 export type Mask = 'rect' | 'ellipse' | 'arch'
 
 export interface PhotoElement extends ElementBase {
@@ -107,6 +116,7 @@ export interface PhotoElement extends ElementBase {
   flipX: boolean
   flipY: boolean
   adjustments: Adjustments
+  look: Look | null
   mask: Mask
   cornerRadius: number
   border: { width: number; color: string }

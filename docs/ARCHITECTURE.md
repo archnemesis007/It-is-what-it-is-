@@ -56,6 +56,10 @@ Safari has long lacked.
 longest side, never in pixels, so a 1200 px proxy and a 4096 px original look the same. Blurs are worked
 out on a smaller copy. The vignette follows the frame instead, so cropping cannot remove it.
 
+**A look is a name and an intensity.** `settingsOf` in `core/looks.ts` adds it to the photo's own
+adjustments just before drawing, so neither overwrites the other and every renderer gets the same result.
+Drafts store only the name. Once the app has users, do not change a look's numbers; add a new look.
+
 **View settings are not in the document.** Cut lines, snapping and safe zones live in `state/view.ts` and
 localStorage, so they are not undoable and `renderSlice` never sees them.
 
@@ -140,9 +144,6 @@ and in the element's own axes. Only things square to the canvas take part. When 
 the opposite side must be put back where it was.
 
 ## Plans for the harder parts
-
-**Looks (M3).** A `look` is a named set of the same `Adjustments` plus an intensity. It needs no new drawing
-code.
 
 **Video (M5).** Prefer WebCodecs with an MP4 muxer over ffmpeg.wasm, which is a large download, needs
 special headers to use several threads, and carries licence questions. Render video slides frame by

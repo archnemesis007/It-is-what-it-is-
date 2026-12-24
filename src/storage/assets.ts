@@ -5,7 +5,10 @@ import { db, type AssetRecord } from './db'
 const PROXY_EDGE = 1200
 const PALETTE_EDGE = 64
 
-export function drawScaled(source: ImageBitmap, maxEdge: number): HTMLCanvasElement {
+export function drawScaled(
+  source: ImageBitmap | HTMLCanvasElement,
+  maxEdge: number,
+): HTMLCanvasElement {
   const scale = Math.min(1, maxEdge / Math.max(source.width, source.height))
   const canvas = document.createElement('canvas')
   canvas.width = Math.max(1, Math.round(source.width * scale))

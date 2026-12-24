@@ -57,6 +57,9 @@ This repository is public, and so is everything ever committed to it, even after
 `ElementView.tsx`, a case in `core/templates.ts`, an entry in `PANELS_FOR` in `Dock.tsx`, its panel,
 and its keys in `templates.test.ts`. TypeScript points out most of what you miss.
 
+**Add a look.** Add its name to `LookName` in `core/types.ts`, its numbers to `LOOKS` in `core/looks.ts`, and
+its label to `CHOICES` in `LooksPanel.tsx`. Never rename a shipped look; saved drafts depend on it.
+
 **Make a list reorderable.** Use `useReorder` from `src/ui`, as the Layers and Slides panels do.
 
 **Add a font.** Install its Fontsource package, import it and list it in `data/fonts.ts`. Check its

@@ -2,6 +2,7 @@ import type Konva from 'konva'
 import { memo } from 'react'
 import { Ellipse, Group, Image, Rect, Shape, Text, type KonvaNodeEvents } from 'react-konva'
 import { cropSource } from '@/core/crop'
+import { settingsOf } from '@/core/looks'
 import type { BlendMode, Element, Mask, PhotoElement, TextElement } from '@/core/types'
 import type { Photo } from './photo'
 import { backgroundBlocks, textAttributes } from './text'
@@ -64,7 +65,7 @@ function PhotoBody({
   const ratio = photo ? photo.image.width / photo.width : 1
   const image = useAdjusted(
     photo?.image,
-    element.adjustments,
+    settingsOf(element),
     photo &&
       source && {
         x: source.x / photo.width,

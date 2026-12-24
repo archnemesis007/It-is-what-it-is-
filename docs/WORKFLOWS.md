@@ -98,6 +98,13 @@ changes as you drag. Tap a slider's number to put that one back, or **Reset all*
 **Hold to see original** to compare. The original is never altered. Replacing the photo keeps the
 settings.
 
+**Give photos a look.** Tap a photo, then **Looks**. Each thumbnail is that photo in that look. Choose one and
+set its **Intensity**. **Apply to all photos** gives every photo the same look, including frames that
+are still empty, but not locked photos. Each photo keeps its own **Adjust** settings.
+
+**Copy a style.** **Copy style** takes a photo's look and **Adjust** settings together. Choose another photo and
+tap **Paste style**. To paste onto several, select them first; **Paste style** is then in the toolbar.
+
 **Flip and turn.** Both are in **Arrange**. Flipping mirrors the photo and leaves its frame as it is.
 
 **Put colour behind text.** Open **Edit text**, scroll to **Behind the text**, and choose Box, Pill or

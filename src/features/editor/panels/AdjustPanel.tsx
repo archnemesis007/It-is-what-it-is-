@@ -43,14 +43,8 @@ export function AdjustPanel({ element }: { element: PhotoElement }) {
   const { patch, previewPatch, settle } = useEditor.getState()
   const [tab, setTab] = useState<Tab>('light')
   const { id, assetId, adjustments } = element
-  if (!assetId) return <p className="text-sm text-muted">Add a photo to this frame first.</p>
-  if (!canBake()) {
-    return (
-      <p className="text-sm text-muted">
-        This browser cannot adjust photos. Update it, or open this app in Chrome or Safari.
-      </p>
-    )
-  }
+  if (!assetId) return <AddPhotoFirst />
+  if (!canBake()) return <CannotAdjust />
   const adjusted = isAdjusted(adjustments)
   const settings: Setting[] = SETTINGS[tab]
   return (
@@ -84,7 +78,7 @@ export function AdjustPanel({ element }: { element: PhotoElement }) {
         ))}
       </div>
       <div className="flex flex-wrap gap-2">
-        <CompareButton disabled={!adjusted} />
+        <CompareButton disabled={!adjusted && !element.look} />
         <Button disabled={!adjusted} onClick={() => patch(id, { adjustments: NO_ADJUSTMENTS })}>
           Reset all
         </Button>
@@ -92,6 +86,16 @@ export function AdjustPanel({ element }: { element: PhotoElement }) {
     </div>
   )
 }
+
+export const AddPhotoFirst = () => (
+  <p className="text-sm text-muted">Add a photo to this frame first.</p>
+)
+
+export const CannotAdjust = () => (
+  <p className="text-sm text-muted">
+    This browser cannot adjust photos. Update it, or open this app in Chrome or Safari.
+  </p>
+)
 
 /** Shows the photo as it was for as long as this is held. */
 function CompareButton({ disabled }: { disabled: boolean }) {

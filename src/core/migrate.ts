@@ -56,6 +56,12 @@ export function migrateProject(saved: Project): Project {
         : element,
     )
   }
+  if (project.schemaVersion < 7) {
+    // 7: photos can have a look.
+    project = withElements(project, 7, (element) =>
+      element.type === 'photo' ? { ...element, look: null } : element,
+    )
+  }
   return project
 }
 

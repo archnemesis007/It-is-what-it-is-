@@ -13,6 +13,7 @@ import {
   type Rect as Box,
 } from '@/core/geometry'
 import { boundsOf, elementsTouching, moveElements, withGroups } from '@/core/groups'
+import { settingsOf } from '@/core/looks'
 import {
   equalSizes,
   snapBox,
@@ -682,7 +683,7 @@ export function EditorStage({ onPickPhoto, onEditText }: EditorStageProps) {
                 key={element.id}
                 element={
                   comparing && element.type === 'photo' && selection.includes(element)
-                    ? { ...element, adjustments: NO_ADJUSTMENTS }
+                    ? { ...element, adjustments: NO_ADJUSTMENTS, look: null }
                     : (live.get(element.id) ?? element)
                 }
                 photo={photoOf(element)}
@@ -787,7 +788,7 @@ function Outline({ element }: { element: Element }) {
 /** The whole photo, faint, with the framed part at full strength on top. */
 function CropOverlay({ element, photo }: { element: PhotoElement; photo: Photo | undefined }) {
   // The vignette belongs to the framed part, not to the photo as a whole.
-  const image = useAdjusted(photo?.image, { ...element.adjustments, vignette: 0 })
+  const image = useAdjusted(photo?.image, { ...settingsOf(element), vignette: 0 })
   if (!photo || !image) return null
   return (
     <>

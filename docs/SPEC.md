@@ -70,8 +70,8 @@ for; nothing is gated today.
 | P11 | Adjust: exposure, brightness, contrast, highlights, shadows                       | Built                                      |
 | P12 | Adjust: saturation, vibrance, warmth, tint                                        | Built                                      |
 | P13 | Adjust: fade, grain, vignette, sharpen, blur                                      | Built                                      |
-| P14 | One-tap looks with intensity: clean, film, disposable, golden, B&W, moody, faded  | M3                                         |
-| P15 | Apply look to all photos; copy and paste style                                    | M3                                         |
+| P14 | One-tap looks with intensity: clean, film, disposable, golden, B&W, moody, faded  | Built                                      |
+| P15 | Apply look to all photos; copy and paste style                                    | Built                                      |
 | P16 | Blend modes                                                                       | Partial: drawn, no control. M3             |
 | P17 | Cut out the subject, with sticker outline and erase/restore brush (Pro)           | M5                                         |
 | P18 | Main colours pulled from each photo into every colour picker                      | Built                                      |

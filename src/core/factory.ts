@@ -56,6 +56,7 @@ export function createPhoto(init: Placement & Partial<PhotoElement>): PhotoEleme
     flipX: false,
     flipY: false,
     adjustments: NO_ADJUSTMENTS,
+    look: null,
     mask: 'rect',
     cornerRadius: 0,
     border: { width: 0, color: '#ffffff' },
