@@ -3,7 +3,7 @@
 Build in this order, one session at a time. Every step leaves a working app. IDs such as C7 refer to
 [SPEC.md](SPEC.md).
 
-**Next: session 13.** Session 12 also brought step 24, backup, forward. The app already installs on a phone from a link and updates itself; see
+**Next: session 14.** Session 12 also brought step 24, backup, forward. The app already installs on a phone from a link and updates itself; see
 [RELEASES.md](RELEASES.md).
 
 ## The loop
@@ -11,7 +11,7 @@ Build in this order, one session at a time. Every step leaves a working app. IDs
 Repeat these six moves for every session. Set aside about an hour: the AI builds for part of it, and you
 spend the rest trying things and asking for fixes.
 
-1. **Ask.** Tell your AI tool: `Do session 13 of docs/ROADMAP.md. Only that session.` The steps below hold
+1. **Ask.** Tell your AI tool: `Do session 14 of docs/ROADMAP.md. Only that session.` The steps below hold
    the instructions, so there is nothing else to paste.
 2. **Try it.** The app runs at every stage, so you can always open it. Ask your AI tool for the live
    preview, or run `npm run dev`. Do each step's "Check" yourself, on a phone as well as a computer. [PHONE-TEST.txt](PHONE-TEST.txt) lists what to try on a phone.
@@ -110,12 +110,7 @@ Before starting a step, see whether [REFERENCES.md](REFERENCES.md) names a proje
 
 ### Step 15: Text styles (T5, T7). Done
 
-### Step 16: Fonts and curved text (T3, T8)
-
-Add a font browser with groups, recent, favourites and imported font files. Add curved and vertical
-text, and gradient fill.
-
-**Check:** import a font, use it, and reload. The draft still shows it.
+### Step 16: Fonts and curved text (T3, T8). Done
 
 ### Step 17: Colours, shapes and photo tray (B3, B4, S2, P20)
 

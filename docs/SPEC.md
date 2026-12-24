@@ -83,13 +83,13 @@ for; nothing is gated today.
 | ID  | Feature                                                                 | Status |
 | --- | ----------------------------------------------------------------------- | ------ |
 | T1  | Add and edit; double-tap to edit                                        | Built  |
-| T2  | Five fonts: serif, sans, poster, typewriter, script                     | Built  |
-| T3  | Font browser with groups, recent, favourites, and your own font files   | M4     |
+| T2  | 25 fonts: serif, sans, poster, handwriting, typewriter                  | Built  |
+| T3  | Font browser with groups, recent, favourites, and your own font files   | Built  |
 | T4  | Size, alignment, letter spacing, line height, colour                    | Built  |
 | T5  | Bold, italic, underline, strikethrough, justify, upper/lower/title case | Built  |
 | T6  | Background: box, pill, per-line highlight                               | Built  |
 | T7  | Outline and shadow controls                                             | Built  |
-| T8  | Curved and vertical text; gradient fill                                 | M4     |
+| T8  | Curved and vertical text; gradient fill                                 | Built  |
 
 ## 6. Backgrounds, shapes and stickers
 

@@ -1,5 +1,6 @@
 import {
   Bold,
+  ChevronRight,
   CaretsToAxisDashedHorizontal,
   CaretsToAxisDashedVertical,
   Italic,
@@ -7,26 +8,29 @@ import {
   Strikethrough,
   Underline,
 } from 'lucide-react'
-import { useState } from 'react'
-import { fitTextHeight, loadTextFont } from '@/canvas/text'
+import { useEffect, useState } from 'react'
+import { fitText, loadTextFont, naturalWidth } from '@/canvas/text'
 import { flip, moveLayers, quarterTurn, type LayerMove } from '@/core/elements'
 import { canHaveChin, hasCorners } from '@/core/frames'
+import { artboardSize } from '@/core/geometry'
 import { isLight } from '@/core/palette'
-import type {
-  Element,
-  OverlayElement,
-  PhotoElement,
-  ShapeElement,
-  StickerElement,
-  TextBackground,
-  TextElement,
+import {
+  SLIDE_WIDTH,
+  type Element,
+  type OverlayElement,
+  type PhotoElement,
+  type ShapeElement,
+  type StickerElement,
+  type TextBackground,
+  type TextElement,
 } from '@/core/types'
-import { FONTS } from '@/data/fonts'
-import { useEditor } from '@/state/editor'
+import { useDoc, useEditor } from '@/state/editor'
+import { fontName, useFonts } from '@/state/fonts'
 import { Button, IconButton } from '@/ui/Button'
 import { Choice } from '@/ui/Choice'
 import { ColorPicker } from '@/ui/ColorPicker'
 import { Slider } from '@/ui/Slider'
+import { FontLibrary } from '../FontLibrary'
 import { NudgePad } from './NudgePad'
 import { ShapeStrip } from './ShapeStrip'
 import { useElementEdits } from './useElementEdits'
@@ -99,19 +103,24 @@ const STYLES = [
   { key: 'strike', icon: Strikethrough, label: 'Strikethrough' },
 ] as const
 
+/** Stacked letters have nothing to draw a line under or through. */
+const isLine = (key: string) => key === 'underline' || key === 'strike'
+
 export function TextPanel({ element }: { element: TextElement }) {
   const { set, preview, settle } = useElementEdits(element.id)
-  const photoColors = usePhotoColors()
   // Any of these can re-wrap the text, so the height is measured again with every change.
-  const refit = (change: Partial<TextElement>) => fitTextHeight({ ...element, ...change })
+  const refit = (change: Partial<TextElement>) => fitText({ ...element, ...change })
   // The new font has to be loaded before it is measured. By then there may be newer changes to keep.
   const restyle = async (change: Partial<TextElement>) => {
     await loadTextFont({ ...element, ...change })
     const { elements } = useEditor.getState().history.present
     const latest = elements.find(({ id }) => id === element.id)
-    if (latest?.type === 'text') set({ ...fitTextHeight({ ...latest, ...change }) })
+    if (latest?.type === 'text') set({ ...fitText({ ...latest, ...change }) })
   }
   const [fresh] = useState(element.text === 'Your text')
+  const [choosing, setChoosing] = useState(false)
+  const { added, refresh } = useFonts()
+  useEffect(() => void refresh(), [refresh])
   return (
     <div className="grid gap-4">
       <textarea
@@ -125,23 +134,44 @@ export function TextPanel({ element }: { element: TextElement }) {
         // 16px stops iOS from zooming the page when the field is focused.
         className="w-full resize-none rounded-lg border border-line px-3 py-2 text-base"
       />
-      <Choice
-        label="Font"
-        value={element.fontFamily}
-        onChange={(fontFamily) => void restyle({ fontFamily })}
-        options={FONTS.map(({ family, label }) => ({ value: family, label }))}
-      />
+      <button
+        type="button"
+        onClick={() => setChoosing(true)}
+        className="flex min-h-11 items-center gap-3 rounded-lg border border-line px-3 text-left text-sm hover:bg-wash"
+      >
+        Font
+        <span
+          className="min-w-0 flex-1 truncate text-right text-lg"
+          style={{ fontFamily: `"${element.fontFamily}"` }}
+        >
+          {fontName(element.fontFamily, added)}
+        </span>
+        <ChevronRight size={18} aria-hidden className="text-muted" />
+      </button>
+      {choosing && (
+        <FontLibrary
+          value={element.fontFamily}
+          sample={element.text}
+          onClose={() => setChoosing(false)}
+          onPick={(fontFamily) => {
+            setChoosing(false)
+            void restyle({ fontFamily })
+          }}
+        />
+      )}
       <div role="group" aria-label="Style" className="flex gap-2">
-        {STYLES.map(({ key, icon, label }) => (
-          <IconButton
-            key={key}
-            icon={icon}
-            label={label}
-            aria-pressed={element[key]}
-            onClick={() => void restyle({ [key]: !element[key] })}
-            className="border border-line aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white"
-          />
-        ))}
+        {STYLES.filter(({ key }) => element.flow !== 'stacked' || !isLine(key)).map(
+          ({ key, icon, label }) => (
+            <IconButton
+              key={key}
+              icon={icon}
+              label={label}
+              aria-pressed={element[key]}
+              onClick={() => void restyle({ [key]: !element[key] })}
+              className="border border-line aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white"
+            />
+          ),
+        )}
       </div>
       <Choice
         label="Letter case"
@@ -194,14 +224,120 @@ export function TextPanel({ element }: { element: TextElement }) {
         onChange={(lineHeight) => preview({ ...refit({ lineHeight }) })}
         onSettle={settle}
       />
+      <TextColor element={element} />
+      <TextBackgroundControls element={element} refit={refit} />
+    </div>
+  )
+}
+
+function TextColor({ element }: { element: TextElement }) {
+  const { set, preview, settle } = useElementEdits(element.id)
+  const photoColors = usePhotoColors()
+  const { color, gradient } = element
+  const [end, setEnd] = useState<'start' | 'end'>('start')
+  const second = gradient && end === 'end'
+  const change = (next: string) =>
+    second ? { gradient: { ...gradient, color: next } } : { color: next }
+  return (
+    <>
+      <Choice
+        label="Colours"
+        value={gradient ? 'gradient' : 'one'}
+        onChange={(kind) => {
+          if (kind === 'one') set({ gradient: null })
+          // Two dark or two light colours would look like one.
+          else if (!gradient) {
+            set({ gradient: { color: isLight(color) ? '#d1495b' : '#f0a63c', angle: 0 } })
+          }
+        }}
+        options={[
+          { value: 'one', label: 'One colour' },
+          { value: 'gradient', label: 'Gradient' },
+        ]}
+      />
+      {gradient && (
+        <>
+          <Slider
+            label="Direction"
+            value={gradient.angle}
+            min={0}
+            max={345}
+            step={15}
+            format={(angle) => `${angle}°`}
+            onChange={(angle) => preview({ gradient: { ...gradient, angle } })}
+            onSettle={settle}
+          />
+          <Choice
+            label="Which colour to change"
+            value={end}
+            onChange={setEnd}
+            options={[
+              { value: 'start', label: 'From' },
+              { value: 'end', label: 'To' },
+            ]}
+          />
+        </>
+      )}
       <ColorPicker
-        value={element.color}
+        value={second ? gradient.color : color}
         photoColors={photoColors}
-        onPick={(color) => set({ color })}
-        onPreview={(color) => preview({ color })}
+        onPick={(next) => set(change(next))}
+        onPreview={(next) => preview(change(next))}
         onSettle={settle}
       />
-      <TextBackgroundControls element={element} refit={refit} />
+    </>
+  )
+}
+
+/** Text that is not straight stays on the lines it was typed on, so it may have to shrink to fit. */
+function reflow(element: TextElement, flow: TextElement['flow'], board: number): TextElement {
+  if (flow === 'straight') {
+    const straight = { ...element, flow }
+    return fitText({ ...straight, width: Math.min(naturalWidth(straight), SLIDE_WIDTH - 40) })
+  }
+  const next = fitText({ ...element, flow })
+  const room = flow === 'curved' ? Math.max(element.width, SLIDE_WIDTH - 60) / next.width : 1
+  const scale = Math.min(1, room, (board * 0.9) / next.height)
+  if (scale === 1) return next
+  return fitText({
+    ...next,
+    fontSize: next.fontSize * scale,
+    letterSpacing: next.letterSpacing * scale,
+  })
+}
+
+export function CurvePanel({ element }: { element: TextElement }) {
+  const { set, preview, settle } = useElementEdits(element.id)
+  const board = artboardSize(useDoc()).height
+  return (
+    <div className="grid gap-4">
+      <Choice
+        label="Direction of the text"
+        value={element.flow}
+        onChange={(flow) => flow !== element.flow && set({ ...reflow(element, flow, board) })}
+        options={[
+          { value: 'straight', label: 'Straight' },
+          { value: 'curved', label: 'Curved' },
+          { value: 'stacked', label: 'Stacked' },
+        ]}
+      />
+      {element.flow === 'curved' && (
+        <Slider
+          label="Bend"
+          value={element.curve}
+          min={-360}
+          max={360}
+          step={5}
+          format={(curve) => `${curve}°`}
+          onChange={(curve) => preview({ ...fitText({ ...element, curve }) })}
+          onSettle={settle}
+        />
+      )}
+      {element.flow !== 'straight' && (
+        <p className="text-sm text-muted">
+          Press Enter in the text to start a new {element.flow === 'curved' ? 'line' : 'column'}.
+        </p>
+      )}
     </div>
   )
 }

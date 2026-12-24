@@ -46,6 +46,11 @@ member. Slide operations move a group as one (`ownersIn` in `slides.ts`). Copies
 handles and snapping include the colour. Padding is a multiple of the font size, so it scales with the
 text. `backgroundBlocks` in `canvas/text.ts` measures the lines with Konva, as drawing does.
 
+**Curved and stacked text is placed letter by letter.** Konva draws only straight text, so `core/flow.ts`
+works out where each letter goes and `FlowText` draws them. Such text never wraps, and its box is always
+the size of its letters: `fitText` sets the width as well as the height. Scripts whose letters join up,
+such as Arabic, come apart on a curve.
+
 **Adjustments are baked, not filtered.** `bake` in `canvas/bake.ts` turns a photo and its settings into a
 new canvas with one WebGL shader. `useAdjusted` calls it inside `ElementView`, so the editor, preview,
 thumbnails and export all share it; the editor passes a proxy and export passes the original. It redraws
@@ -100,6 +105,14 @@ Use `canvasToBlob`, which stops waiting after 0.3 s.
 
 **Fonts.** Canvas text drawn before its font loads uses a fallback and is never redrawn. Await
 `loadDocFonts` before measuring or drawing.
+
+**Added fonts are files in IndexedDB.** `storage/fonts.ts` keeps them in the `fonts` store. A document holds
+only the family, `added-` and an id. `readyFont` registers one with the page the first time it is needed,
+and `loadDocFonts` and `loadTextFont` call it. Backups include every added font; files without a `fonts`
+list are from before and still open.
+
+**Changing the storage.** Raise the version in `storage/db.ts` and add an `if (from < n)` step. Never edit
+an earlier step: phones have already run it.
 
 **Blend modes.** Each Konva `Layer` is its own `<canvas>`. Background and elements must share one, or
 Multiply and Screen have nothing to blend with. A blend mode on a `Group` works only if the group is

@@ -72,7 +72,7 @@ and drawings applies here too.
 **Make a list reorderable.** Use `useReorder` from `src/ui`, as the Layers and Slides panels do.
 
 **Add a font.** Install its Fontsource package, import it and list it in `data/fonts.ts`. Check its
-licence is OFL or similar. Never rename a shipped `family`; saved drafts depend on it.
+licence is OFL, Apache or similar. Each one makes the app bigger. Never rename a shipped `family`; saved drafts depend on it.
 
 **Borrow an idea from another project.** Follow `docs/REFERENCES.md`: licence first, one feature at a
 time, re-implement rather than paste.

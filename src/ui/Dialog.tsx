@@ -24,6 +24,8 @@ export function Dialog({ title, onClose, children, className = 'max-w-md' }: Dia
       ref={ref}
       aria-label={title}
       onCancel={(event) => {
+        // Leaving a file chooser inside the dialog also ends up here.
+        if (event.target !== ref.current) return
         event.preventDefault()
         onClose()
       }}

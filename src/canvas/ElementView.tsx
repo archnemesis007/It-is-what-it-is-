@@ -3,17 +3,19 @@ import { memo } from 'react'
 import { Ellipse, Group, Image, Rect, Shape, Text, type KonvaNodeEvents } from 'react-konva'
 import { cropWindow, frameOnPhoto } from '@/core/crop'
 import type { Rect as BarRect } from '@/core/geometry'
+import { gradientLine } from '@/core/flow'
 import { bodyColor, phoneCamera, windowOf } from '@/core/frames'
 import { settingsOf } from '@/core/looks'
 import { shadowOffset } from '@/core/shadow'
 import { drawSticker, findSticker } from '@/core/stickers'
 import type { BlendMode, Element, PhotoElement, StickerElement, TextElement } from '@/core/types'
 import { CastShadow } from './CastShadow'
+import { FlowBackdrop, FlowText } from './FlowText'
 import { traceHole, traceInset, traceMask, traceWindow, windowRadius } from './masks'
 import { paintOverlay } from './overlayArt'
 import { paintSticker, traceTaps } from './paintSticker'
 import type { Photo } from './photo'
-import { backgroundBlocks, outlineWidth, strokesOf, textAttributes } from './text'
+import { backgroundBlocks, inkBox, outlineWidth, strokesOf, textAttributes } from './text'
 import { useAdjusted } from './useAdjusted'
 
 /**
@@ -240,6 +242,9 @@ function EmptyMark({ width, height }: { width: number; height: number }) {
 function TextBackdrop({ element }: { element: TextElement }) {
   const { background } = element
   if (!background) return null
+  if (element.flow !== 'straight' && background.style !== 'box') {
+    return <FlowBackdrop element={element} />
+  }
   const blocks = backgroundBlocks(element)
   return (
     <Shape
@@ -259,11 +264,20 @@ function TextBackdrop({ element }: { element: TextElement }) {
 
 /** The letters and the lines under and through them. */
 function Lettering({ element }: { element: TextElement }) {
-  const { color, outline } = element
+  const { color, outline, gradient } = element
   const attributes = { ...textAttributes(element), listening: false }
   const { under, through } = strokesOf(element)
   const reach = outlineWidth(element)
-  const bars = (rows: BarRect[], fill: string, grow = 0) =>
+  const ends = gradient && gradientLine(inkBox(element), gradient.angle)
+  /** For a shape that starts at `x`, `y`, so that one gradient runs across all of them. */
+  const fillFrom = (x: number, y: number) =>
+    ends && {
+      fillPriority: 'linear-gradient',
+      fillLinearGradientStartPoint: { x: ends.start.x - x, y: ends.start.y - y },
+      fillLinearGradientEndPoint: { x: ends.end.x - x, y: ends.end.y - y },
+      fillLinearGradientColorStops: [0, color, 1, gradient.color],
+    }
+  const bars = (rows: BarRect[], fill?: string, grow = 0) =>
     rows.map(({ x, y, width, height }, i) => (
       <Rect
         key={i}
@@ -272,7 +286,8 @@ function Lettering({ element }: { element: TextElement }) {
         width={width + grow * 2}
         height={height + grow * 2}
         cornerRadius={grow}
-        fill={fill}
+        fill={fill ?? color}
+        {...(!fill && fillFrom(x, y))}
         listening={false}
       />
     ))
@@ -291,9 +306,9 @@ function Lettering({ element }: { element: TextElement }) {
           />
         </>
       )}
-      {bars(under, color)}
-      <Text {...attributes} />
-      {bars(through, color)}
+      {bars(under)}
+      <Text {...attributes} {...fillFrom(attributes.x, attributes.y)} />
+      {bars(through)}
     </>
   )
 }
@@ -338,7 +353,11 @@ function Body(props: { element: Element; photo: Photo | undefined; emptyFrames: 
           {/* Lets the whole text box be grabbed, not just the letters. */}
           <Rect {...box} fill="transparent" />
           <TextBackdrop element={element} />
-          <Lettering element={element} />
+          {element.flow === 'straight' ? (
+            <Lettering element={element} />
+          ) : (
+            <FlowText element={element} />
+          )}
         </>
       )
     case 'sticker':

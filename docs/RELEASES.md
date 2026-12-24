@@ -37,7 +37,7 @@ build the backup file (step 24) first.
 
 ## The Android app (APK)
 
-GitHub makes an APK after every push that changes the app, in about 15 to 20 minutes. It appears under
+GitHub makes an APK after every push that changes the app, in about 6 to 7 minutes. It appears under
 **Releases** as "Carousel Studio 0.1.x". Anyone can download it, as this repository is public.
 
 **Install:** open the release on an Android phone (Android 10 or newer), download the APK and open it. Allow

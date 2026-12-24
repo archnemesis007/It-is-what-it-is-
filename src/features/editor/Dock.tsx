@@ -20,6 +20,7 @@ import {
   Palette,
   PenLine,
   Proportions,
+  Rainbow,
   SlidersHorizontal,
   Sparkles,
   Square,
@@ -33,7 +34,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { fitTextHeight } from '@/canvas/text'
+import { fitText } from '@/canvas/text'
 import { emptyFrames, patchElement } from '@/core/elements'
 import { createShape, createText } from '@/core/factory'
 import { artboardSize } from '@/core/geometry'
@@ -46,6 +47,7 @@ import { visibleSlide } from './addPhotos'
 import { AdjustPanel } from './panels/AdjustPanel'
 import {
   ArrangePanel,
+  CurvePanel,
   FramePanel,
   OutlinePanel,
   ShapePanel,
@@ -74,6 +76,7 @@ export type Panel =
   | 'blend'
   | 'text'
   | 'outline'
+  | 'curve'
   | 'shape'
   | 'sticker'
   | 'overlay'
@@ -92,6 +95,7 @@ const TITLES: Record<Panel, string> = {
   blend: 'Blend',
   text: 'Text',
   outline: 'Outline',
+  curve: 'Curve',
   shape: 'Shape',
   sticker: 'Sticker',
   overlay: 'Overlay',
@@ -104,7 +108,7 @@ const TITLES: Record<Panel, string> = {
 const PANELS_FOR: Record<Element['type'] | 'none' | 'several', Panel[]> = {
   none: ['background', 'slides', 'ratio', 'view'],
   photo: ['looks', 'adjust', 'frame', 'shadow', 'blend', 'arrange'],
-  text: ['text', 'outline', 'shadow', 'arrange'],
+  text: ['text', 'curve', 'outline', 'shadow', 'arrange'],
   shape: ['shape', 'shadow', 'arrange'],
   sticker: ['sticker', 'shadow', 'arrange'],
   overlay: ['overlay', 'blend', 'arrange'],
@@ -200,6 +204,9 @@ export function Dock({ panel, setPanel, onPickPhotos, onPickSticker, onPickOverl
             {selected?.type === 'text' && open === 'text' && (
               <TextPanel key={selected.id} element={selected} />
             )}
+            {selected?.type === 'text' && open === 'curve' && (
+              <CurvePanel key={selected.id} element={selected} />
+            )}
             {selected?.type === 'text' && open === 'outline' && (
               <OutlinePanel key={selected.id} element={selected} />
             )}
@@ -266,7 +273,7 @@ export function Dock({ panel, setPanel, onPickPhotos, onPickSticker, onPickOverl
               icon={Type}
               label="Text"
               onClick={() => {
-                add(fitTextHeight(createText({ ...centre(), width: 280, height: 50 })))
+                add(fitText(createText({ ...centre(), width: 280, height: 50 })))
                 setPanel('text')
               }}
             />
@@ -311,6 +318,7 @@ export function Dock({ panel, setPanel, onPickPhotos, onPickSticker, onPickOverl
             {selected.type === 'text' && (
               <>
                 {tool('text', Type, 'Edit text')}
+                {tool('curve', Rainbow)}
                 {tool('outline', PenLine)}
                 {tool('shadow', Eclipse)}
               </>

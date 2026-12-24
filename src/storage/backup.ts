@@ -6,7 +6,7 @@ import { SCHEMA_VERSION } from '@/core/types'
 import { db } from './db'
 import { listDrafts, saveProject, saveThumbnail } from './projects'
 
-/** Every draft with its photos, in one file. */
+/** Every draft with its photos, and every added font, in one file. */
 export async function makeBackup(): Promise<{ file: Blob; drafts: number }> {
   const database = await db()
   const parts: Blob[] = []
@@ -22,7 +22,8 @@ export async function makeBackup(): Promise<{ file: Blob; drafts: number }> {
     if (!asset) continue
     photos.push({ ...asset, original: add(asset.original), proxy: add(asset.proxy) })
   }
-  return { file: packBackup({ drafts, photos }, parts), drafts: drafts.length }
+  const fonts = (await database.getAll('fonts')).map((font) => ({ ...font, data: add(font.data) }))
+  return { file: packBackup({ drafts, photos, fonts }, parts), drafts: drafts.length }
 }
 
 export interface Restored {
@@ -43,6 +44,10 @@ export async function restoreBackup(file: Blob): Promise<Restored> {
   const database = await db()
   const photos = new Map(contents.photos.map((photo) => [photo.id, photo]))
   const result: Restored = { added: 0, same: 0 }
+  for (const font of contents.fonts ?? []) {
+    if ((await database.getKey('fonts', font.family)) !== undefined) continue
+    await database.put('fonts', { ...font, data: await read(font.data) })
+  }
   // Oldest first, so that a restore cut short can be run again without losing the order.
   for (const { project: packed, thumbnail } of contents.drafts.toReversed()) {
     const project = migrateProject(packed)

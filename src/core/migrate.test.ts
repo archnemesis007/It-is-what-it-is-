@@ -17,11 +17,14 @@ const current = createProject(
 )
 
 /** The same project as an earlier version of the app would have saved it. */
-function asVersion(version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 12): Project {
+function asVersion(version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 12 | 13): Project {
   const saved = structuredClone(current)
   saved.schemaVersion = version
   for (const element of saved.doc.elements as unknown as Record<string, unknown>[]) {
     if (element.type === 'text') {
+      for (const key of ['gradient', 'flow', 'curve']) delete element[key]
+    }
+    if (element.type === 'text' && version < 13) {
       for (const key of ['bold', 'italic', 'underline', 'strike', 'letterCase', 'outline']) {
         delete element[key]
       }
@@ -67,6 +70,8 @@ it('opens drafts saved by every earlier version', () => {
   expect(migrateProject(asVersion(9))).toEqual(current)
   // 12: before text styles.
   expect(migrateProject(asVersion(12))).toEqual(current)
+  // 13: before curved text and gradients.
+  expect(migrateProject(asVersion(13))).toEqual(current)
 })
 
 it('opens drafts from before stickers could show a number', () => {

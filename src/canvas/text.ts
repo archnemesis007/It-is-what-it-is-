@@ -1,9 +1,11 @@
 import Konva from 'konva'
+import { bend, letters, stack, type MeasuredLine, type Placed } from '@/core/flow'
 import type { Point, Rect } from '@/core/geometry'
 import { displayText } from '@/core/lettering'
 import { stickerFonts } from '@/core/stickers'
 import type { Doc, Element, TextElement } from '@/core/types'
 import { fontStyle, loadFonts, type FontFace } from '@/data/fonts'
+import { readyFont } from '@/storage/fonts'
 
 /** Room a background needs beside the text, compared with above and below it. */
 const SIDE_PADDING = { box: 1.4, pill: 2, lines: 1 }
@@ -34,12 +36,60 @@ export const textAttributes = (element: TextElement) => {
   }
 }
 
-/** Returns the element with its height set to what its wrapped text needs. */
-export function fitTextHeight(element: TextElement): TextElement {
+let ruler: CanvasRenderingContext2D | undefined
+
+/** Where each letter of curved or stacked text goes, before any padding. Null for straight text. */
+export function placeLetters(element: TextElement): Placed | null {
+  const { flow, curve, fontSize, letterSpacing, lineHeight, align } = element
+  if (flow === 'straight') return null
+  ruler ??= document.createElement('canvas').getContext('2d')!
+  ruler.font = fontOf(element)
+  const width = (text: string) => ruler!.measureText(text).width
+  const lines = displayText(element)
+    .split('\n')
+    .map((line): MeasuredLine => {
+      let before = ''
+      const glyphs = letters(line).map((text, i) => {
+        // Measured from the start of the line, which keeps the font's spacing between pairs of letters.
+        const glyph = { text, x: width(before) + i * letterSpacing, width: width(text) }
+        before += text
+        return glyph
+      })
+      return { glyphs, width: width(line) + glyphs.length * letterSpacing }
+    })
+  const { fontBoundingBoxAscent: ascent, fontBoundingBoxDescent: descent } = ruler.measureText('M')
+  const metrics = {
+    line: fontSize * lineHeight,
+    baseline: (ascent - descent) / 2,
+    letterSpacing,
+    align,
+  }
+  return flow === 'curved' ? bend(lines, curve, metrics) : stack(lines, fontSize, metrics)
+}
+
+export const fontOf = (element: TextElement) =>
+  `${fontStyle(element)} ${element.fontSize}px "${element.fontFamily}"`
+
+/** Returns the element with the size its letters need: its height, or both sides if it is not straight. */
+export function fitText(element: TextElement): TextElement {
+  const placed = placeLetters(element)
+  if (placed) {
+    const y = (element.background?.padding ?? 0) * element.fontSize
+    const x = element.background ? y * SIDE_PADDING[element.background.style] : 0
+    return { ...element, width: placed.width + x * 2, height: placed.height + y * 2 }
+  }
   const node = new Konva.Text(textAttributes(element))
   const height = node.height() + paddingOf(element).y * 2
   node.destroy()
   return { ...element, height }
+}
+
+/** The width straight text needs to stay on the lines it was typed on. */
+export function naturalWidth(element: TextElement): number {
+  const node = new Konva.Text({ ...textAttributes(element), width: undefined })
+  const width = node.width()
+  node.destroy()
+  return width + paddingOf(element).x * 2 + 1
 }
 
 interface Line extends Rect {
@@ -64,6 +114,11 @@ function linesOf(node: Konva.Text, { align, letterSpacing }: TextElement): Line[
 export function backgroundBlocks(element: TextElement): (Rect & { radius: number })[] {
   const { background, fontSize, lineHeight } = element
   if (!background) return []
+  const corner = fontSize * 0.12
+  if (element.flow !== 'straight' && background.style === 'box') {
+    const { width, height } = element
+    return [{ x: -width / 2, y: -height / 2, width, height, radius: corner }]
+  }
   const padding = paddingOf(element)
   const node = new Konva.Text(textAttributes(element))
   const line = fontSize * lineHeight
@@ -75,7 +130,6 @@ export function backgroundBlocks(element: TextElement): (Rect & { radius: number
   }))
   node.destroy()
   if (lines.length === 0) return []
-  const corner = fontSize * 0.12
   if (background.style === 'lines') return lines.map((block) => ({ ...block, radius: corner }))
   const x = Math.min(...lines.map((block) => block.x))
   const right = Math.max(...lines.map((block) => block.x + block.width))
@@ -84,13 +138,29 @@ export function backgroundBlocks(element: TextElement): (Rect & { radius: number
   return [{ x, y: -element.height / 2, width: right - x, height: element.height, radius }]
 }
 
+/** The box around the letters of straight text, which a gradient runs across. */
+export function inkBox(element: TextElement): Rect {
+  const node = new Konva.Text(textAttributes(element))
+  const lines = linesOf(node, element)
+  node.destroy()
+  if (lines.length === 0) return { x: 0, y: 0, width: 0, height: 0 }
+  const x = Math.min(...lines.map((line) => line.x))
+  const y = lines[0]!.y
+  const last = lines.at(-1)!
+  const right = Math.max(...lines.map((line) => line.x + line.width))
+  return { x, y, width: right - x, height: last.y + last.height - y }
+}
+
+/** How thick the lines under and through text are, and how far above its foot. */
+export const LINES = { weight: 0.06, boldWeight: 0.09, under: -0.15 }
+
 /** Drawn here because Konva's own lines cannot be outlined, and overshoot some justified text. */
 export function strokesOf(element: TextElement): { under: Rect[]; through: Rect[] } {
   const { underline, strike, bold, fontSize } = element
   if (!underline && !strike) return { under: [], through: [] }
   const node = new Konva.Text(textAttributes(element))
   const { fontBoundingBoxAscent: ascent, fontBoundingBoxDescent: descent } = node.measureSize('M')
-  const height = fontSize * (bold ? 0.09 : 0.06)
+  const height = fontSize * (bold ? LINES.boldWeight : LINES.weight)
   const at = (above: (text: string) => number) =>
     linesOf(node, element).map(({ text, x, y, width, height: line }) => ({
       x,
@@ -99,7 +169,7 @@ export function strokesOf(element: TextElement): { under: Rect[]; through: Rect[
       height,
     }))
   const rows = {
-    under: underline ? at(() => -fontSize * 0.15) : [],
+    under: underline ? at(() => fontSize * LINES.under) : [],
     // Through the middle of small letters, or of capitals if there is nothing else.
     through: strike
       ? at((text) => {
@@ -122,27 +192,29 @@ export const overhang = (element: Element): number =>
 const faceOf = ({ fontFamily, bold, italic }: TextElement) => ({ family: fontFamily, bold, italic })
 
 /** Await this before measuring or drawing text in a font it has not used yet. */
-export const loadTextFont = (element: TextElement): Promise<void> =>
-  loadFonts([faceOf(element)], displayText(element) || undefined)
+export async function loadTextFont(element: TextElement): Promise<void> {
+  await readyFont(element.fontFamily)
+  await loadFonts([faceOf(element)], displayText(element) || undefined)
+}
 
 const texts = (doc: Doc) => doc.elements.filter((element) => element.type === 'text')
 
-export const loadDocFonts = (doc: Doc): Promise<void> =>
-  loadFonts(
+export async function loadDocFonts(doc: Doc): Promise<void> {
+  await Promise.all(texts(doc).map(({ fontFamily }) => readyFont(fontFamily)))
+  await loadFonts(
     doc.elements.flatMap((element): (FontFace | string)[] => {
       if (element.type === 'text') return [faceOf(element)]
       return element.type === 'sticker' ? stickerFonts(element) : []
     }),
     texts(doc).map(displayText).join('') || undefined,
   )
+}
 
 /** Re-measures every text element. Needed for templates, whose heights are estimates. */
 export async function fitDocText(doc: Doc): Promise<Doc> {
   await loadDocFonts(doc)
   return {
     ...doc,
-    elements: doc.elements.map((element) =>
-      element.type === 'text' ? fitTextHeight(element) : element,
-    ),
+    elements: doc.elements.map((element) => (element.type === 'text' ? fitText(element) : element)),
   }
 }

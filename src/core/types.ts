@@ -7,7 +7,7 @@
  */
 
 /** Bump when the shape changes, and add a step to core/migrate.ts. */
-export const SCHEMA_VERSION = 13
+export const SCHEMA_VERSION = 14
 
 /** Every slide is this wide in logical px, whatever its ratio. Export multiplies by EXPORT_SCALE. */
 export const SLIDE_WIDTH = 360
@@ -192,6 +192,13 @@ export interface TextOutline {
   width: number
 }
 
+/** A second colour that the text's own colour runs into. */
+export interface TextGradient {
+  color: string
+  /** 0 runs left to right, 90 top to bottom. */
+  angle: number
+}
+
 export interface TextElement extends ElementBase {
   type: 'text'
   text: string
@@ -210,6 +217,11 @@ export interface TextElement extends ElementBase {
   lineHeight: number
   background: TextBackground | null
   outline: TextOutline | null
+  gradient: TextGradient | null
+  /** Curved and stacked text only breaks where it was typed to, and its box fits the letters. */
+  flow: 'straight' | 'curved' | 'stacked'
+  /** In degrees, from -360 to 360. Above 0 arches up. Kept when `flow` is not curved. */
+  curve: number
 }
 
 export interface ShapeElement extends ElementBase {

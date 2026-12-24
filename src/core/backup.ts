@@ -24,6 +24,8 @@ export interface Contents {
     original: number
     proxy: number
   }[]
+  /** Missing in backups from before fonts could be added. */
+  fonts?: { family: string; name: string; createdAt: number; data: number }[]
   parts: { type: string; size: number }[]
 }
 

@@ -98,6 +98,9 @@ export function createText(init: Placement & Partial<TextElement>): TextElement 
     lineHeight: 1.1,
     background: null,
     outline: null,
+    gradient: null,
+    flow: 'straight',
+    curve: 120,
     ...init,
   }
 }

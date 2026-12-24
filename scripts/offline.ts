@@ -16,8 +16,7 @@ export function offline(): Plugin {
         const hash = createHash('sha256')
         const files: string[] = []
         const add = (name: string, content: string | Uint8Array) => {
-          // Every browser that can install the app reads woff2, so skip the older format.
-          if (/\.(woff|map)$/.test(name)) return
+          if (name.endsWith('.map')) return
           files.push(name)
           hash.update(name).update(content)
         }

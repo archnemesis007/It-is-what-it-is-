@@ -114,6 +114,14 @@ export function migrateProject(saved: Project): Project {
         : element,
     )
   }
+  if (project.schemaVersion < 14) {
+    // 14: text can be curved, stacked or a gradient.
+    project = withElements(project, 14, (element) =>
+      element.type === 'text'
+        ? { ...element, gradient: null, flow: 'straight', curve: 120 }
+        : element,
+    )
+  }
   return project
 }
 

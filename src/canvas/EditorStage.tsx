@@ -35,7 +35,7 @@ import { BackgroundView } from './BackgroundView'
 import { ElementView } from './ElementView'
 import { CutLines, SafeZones, SnapGuides } from './Guides'
 import type { Photo } from './photo'
-import { fitTextHeight } from './text'
+import { fitText } from './text'
 import { useAdjusted } from './useAdjusted'
 
 // Lets a second finger turn a drag into a pinch without lifting the first.
@@ -62,7 +62,7 @@ const THIN = 64
 function resize(element: Element, scaleX: number, scaleY: number, fromSide: boolean): Element {
   const width = element.width * scaleX
   if (element.type !== 'text') return { ...element, width, height: element.height * scaleY }
-  return fitTextHeight(
+  return fitText(
     fromSide
       ? { ...element, width }
       : {
@@ -770,18 +770,21 @@ export function EditorStage({ onPickPhoto, onEditText }: EditorStageProps) {
             enabledAnchors={
               several
                 ? ['top-left', 'top-right', 'bottom-left', 'bottom-right']
-                : selected?.type === 'text'
-                  ? [
-                      'top-left',
-                      'top-right',
-                      'bottom-left',
-                      'bottom-right',
-                      'middle-left',
-                      'middle-right',
-                    ]
-                  : selected && isThin(selected) && selected.height * viewport.scale < THIN
-                    ? ['middle-left', 'middle-right']
-                    : undefined
+                : selected?.type === 'text' && selected.flow !== 'straight'
+                  ? // Its box fits the letters, so there is nothing for the sides to change.
+                    ['top-left', 'top-right', 'bottom-left', 'bottom-right']
+                  : selected?.type === 'text'
+                    ? [
+                        'top-left',
+                        'top-right',
+                        'bottom-left',
+                        'bottom-right',
+                        'middle-left',
+                        'middle-right',
+                      ]
+                    : selected && isThin(selected) && selected.height * viewport.scale < THIN
+                      ? ['middle-left', 'middle-right']
+                      : undefined
             }
             rotationSnaps={snapping ? ROTATION_DETENTS : []}
             rotationSnapTolerance={4}
