@@ -14,7 +14,7 @@ spend the rest trying things and asking for fixes.
 1. **Ask.** Tell your AI tool: `Do session 13 of docs/ROADMAP.md. Only that session.` The steps below hold
    the instructions, so there is nothing else to paste.
 2. **Try it.** The app runs at every stage, so you can always open it. Ask your AI tool for the live
-   preview, or run `npm run dev`. Do each step's "Check" yourself, on a phone as well as a computer.
+   preview, or run `npm run dev`. Do each step's "Check" yourself, on a phone as well as a computer. [PHONE-TEST.txt](PHONE-TEST.txt) lists what to try on a phone.
 3. **Fix.** Say what you did, what you expected and what happened. Finish this before moving on.
 4. **Save.** Say `Commit this and push it to this branch`. The work stays on the branch; nothing has to be
    merged.
