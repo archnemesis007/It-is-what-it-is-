@@ -1,0 +1,146 @@
+{
+  "id": "one-year-of-us",
+  "name": "One year of us",
+  "category": "Love",
+  "ratio": "4:5",
+  "slideCount": 5,
+  "background": {
+    "type": "gradient",
+    "stops": ["#ffe3d3", "#f9c6cf", "#d9c8f0"],
+    "angle": 0
+  },
+  "tags": ["anniversary", "couple", "recap", "seasons", "pastel", "gradient", "timeline"],
+  "layers": [
+    {
+      "type": "text",
+      "x": 181,
+      "y": 162.9,
+      "width": 310,
+      "height": 85.8,
+      "text": "365\ndays of us",
+      "fontFamily": "Unbounded Variable",
+      "fontSize": 39,
+      "color": "#5b2a57",
+      "bold": true,
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "x": 153,
+      "y": 250.5,
+      "width": 250,
+      "height": 21,
+      "text": "and I would do them all again",
+      "fontFamily": "Schibsted Grotesk Variable",
+      "fontSize": 15,
+      "color": "#7d4c78",
+      "lineHeight": 1.4,
+      "align": "left"
+    },
+    {
+      "type": "shape",
+      "x": 900,
+      "y": 430.5,
+      "width": 1820,
+      "height": 5,
+      "fill": "#5b2a57",
+      "shape": "line-dotted"
+    },
+    {
+      "type": "photo",
+      "x": 400,
+      "y": 185,
+      "width": 200,
+      "height": 250,
+      "placeholder": "#e79aa6",
+      "cornerRadius": 24
+    },
+    {
+      "type": "text",
+      "x": 400,
+      "y": 330.8,
+      "width": 200,
+      "height": 17.6,
+      "text": "spring",
+      "fontFamily": "Unbounded Variable",
+      "fontSize": 16,
+      "color": "#5b2a57"
+    },
+    {
+      "type": "photo",
+      "x": 660,
+      "y": 255,
+      "width": 260,
+      "height": 250,
+      "placeholder": "#f0b79a",
+      "cornerRadius": 24
+    },
+    {
+      "type": "text",
+      "x": 660,
+      "y": 104.8,
+      "width": 260,
+      "height": 17.6,
+      "text": "summer",
+      "fontFamily": "Unbounded Variable",
+      "fontSize": 16,
+      "color": "#5b2a57"
+    },
+    {
+      "type": "photo",
+      "x": 960,
+      "y": 195,
+      "width": 280,
+      "height": 290,
+      "placeholder": "#c98a6d",
+      "cornerRadius": 24
+    },
+    {
+      "type": "text",
+      "x": 960,
+      "y": 360.8,
+      "width": 280,
+      "height": 17.6,
+      "text": "autumn",
+      "fontFamily": "Unbounded Variable",
+      "fontSize": 16,
+      "color": "#5b2a57"
+    },
+    {
+      "type": "photo",
+      "x": 1270,
+      "y": 255,
+      "width": 280,
+      "height": 250,
+      "placeholder": "#9fa6d6",
+      "cornerRadius": 24
+    },
+    {
+      "type": "text",
+      "x": 1270,
+      "y": 104.8,
+      "width": 280,
+      "height": 17.6,
+      "text": "winter",
+      "fontFamily": "Unbounded Variable",
+      "fontSize": 16,
+      "color": "#5b2a57"
+    },
+    {
+      "type": "photo",
+      "x": 1605,
+      "y": 215,
+      "width": 330,
+      "height": 330,
+      "placeholder": "#b483b8",
+      "cornerRadius": 24
+    },
+    {
+      "type": "sticker",
+      "sticker": "doodle-sparkles",
+      "x": 1430,
+      "y": 70,
+      "colors": ["#ffffff"]
+    }
+  ]
+}

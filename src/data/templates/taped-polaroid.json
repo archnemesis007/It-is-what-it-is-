@@ -1,0 +1,67 @@
+{
+  "id": "taped-polaroid",
+  "name": "Taped polaroid",
+  "category": "Stories",
+  "ratio": "9:16",
+  "slideCount": 1,
+  "pick": true,
+  "background": {
+    "type": "solid",
+    "color": "#a9c6b4",
+    "texture": {
+      "name": "paper",
+      "strength": 50
+    }
+  },
+  "tags": ["single", "instant", "photo", "green", "one", "simple"],
+  "layers": [
+    {
+      "type": "photo",
+      "x": 180,
+      "y": 300,
+      "width": 270,
+      "height": 335,
+      "placeholder": "#6d8d7c",
+      "rotation": -3,
+      "border": {
+        "width": 13.5,
+        "color": "#ffffff",
+        "chin": 48.6
+      },
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.28,
+        "blur": 14,
+        "distance": 6,
+        "angle": 90
+      }
+    },
+    {
+      "type": "sticker",
+      "sticker": "tape-stripes",
+      "x": 180,
+      "y": 134,
+      "rotation": -6,
+      "width": 140,
+      "height": 30
+    },
+    {
+      "type": "text",
+      "x": 180,
+      "y": 513.1,
+      "width": 240,
+      "height": 46.2,
+      "text": "a very good day",
+      "fontFamily": "Caveat",
+      "fontSize": 42,
+      "color": "#1f3a2e"
+    },
+    {
+      "type": "sticker",
+      "sticker": "doodle-underline",
+      "x": 180,
+      "y": 550,
+      "colors": ["#1f3a2e"]
+    }
+  ]
+}

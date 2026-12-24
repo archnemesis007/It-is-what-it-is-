@@ -1,0 +1,99 @@
+{
+  "id": "red-thread",
+  "name": "Red thread",
+  "category": "Minimal",
+  "ratio": "4:5",
+  "slideCount": 5,
+  "background": {
+    "type": "solid",
+    "color": "#fafafa"
+  },
+  "tags": ["white", "clean", "line", "story", "simple", "gallery"],
+  "layers": [
+    {
+      "type": "shape",
+      "x": 900,
+      "y": 225,
+      "width": 1820,
+      "height": 26,
+      "fill": "#d7263d",
+      "shape": "line-wave"
+    },
+    {
+      "type": "photo",
+      "x": 180,
+      "y": 210,
+      "width": 220,
+      "height": 300,
+      "placeholder": "#c9ced3"
+    },
+    {
+      "type": "photo",
+      "x": 540,
+      "y": 285,
+      "width": 240,
+      "height": 190,
+      "placeholder": "#8f9aa3"
+    },
+    {
+      "type": "photo",
+      "x": 910,
+      "y": 170,
+      "width": 300,
+      "height": 220,
+      "placeholder": "#dfe2e4"
+    },
+    {
+      "type": "photo",
+      "x": 1235,
+      "y": 260,
+      "width": 210,
+      "height": 280,
+      "placeholder": "#a7b0b7"
+    },
+    {
+      "type": "photo",
+      "x": 1600,
+      "y": 230,
+      "width": 260,
+      "height": 320,
+      "placeholder": "#6c7780"
+    },
+    {
+      "type": "text",
+      "x": 540,
+      "y": 158.7,
+      "width": 240,
+      "height": 37.4,
+      "text": "one thing",
+      "fontFamily": "Instrument Serif",
+      "fontSize": 34,
+      "color": "#1b1d1f",
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "x": 910,
+      "y": 318.7,
+      "width": 300,
+      "height": 37.4,
+      "text": "leads to another",
+      "fontFamily": "Instrument Serif",
+      "fontSize": 34,
+      "color": "#1b1d1f",
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "x": 1600,
+      "y": 417.2,
+      "width": 260,
+      "height": 26.4,
+      "text": "and here we are.",
+      "fontFamily": "Instrument Serif",
+      "fontSize": 24,
+      "color": "#1b1d1f",
+      "align": "right"
+    }
+  ]
+}

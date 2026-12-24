@@ -1,0 +1,138 @@
+{
+  "id": "now-showing",
+  "name": "Now showing",
+  "category": "Film",
+  "ratio": "1:1",
+  "slideCount": 4,
+  "background": {
+    "type": "solid",
+    "color": "#b3231f",
+    "texture": {
+      "name": "paper",
+      "strength": 40
+    }
+  },
+  "tags": ["cinema", "movie", "red", "retro", "poster", "square"],
+  "layers": [
+    {
+      "type": "sticker",
+      "sticker": "film-strip",
+      "x": 360,
+      "y": 276,
+      "width": 760,
+      "height": 150,
+      "rotation": -3,
+      "colors": ["#1b1714", "#f4e4c1"]
+    },
+    {
+      "type": "photo",
+      "x": 180,
+      "y": 170,
+      "width": 280,
+      "height": 190,
+      "placeholder": "#e6cfa1",
+      "border": {
+        "width": 7,
+        "color": "#f4e4c1"
+      },
+      "rotation": -2,
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.35,
+        "blur": 14,
+        "distance": 6,
+        "angle": 90
+      }
+    },
+    {
+      "type": "photo",
+      "x": 560,
+      "y": 150,
+      "width": 260,
+      "height": 180,
+      "placeholder": "#2f4858",
+      "border": {
+        "width": 7,
+        "color": "#f4e4c1"
+      },
+      "rotation": 3,
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.35,
+        "blur": 14,
+        "distance": 6,
+        "angle": 90
+      }
+    },
+    {
+      "type": "photo",
+      "x": 910,
+      "y": 180,
+      "width": 300,
+      "height": 300,
+      "placeholder": "#cf8a5b",
+      "border": {
+        "width": 7,
+        "color": "#f4e4c1"
+      },
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.35,
+        "blur": 14,
+        "distance": 6,
+        "angle": 90
+      }
+    },
+    {
+      "type": "photo",
+      "x": 1250,
+      "y": 140,
+      "width": 320,
+      "height": 220,
+      "placeholder": "#3a3f45",
+      "border": {
+        "width": 7,
+        "color": "#f4e4c1"
+      },
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.35,
+        "blur": 14,
+        "distance": 6,
+        "angle": 90
+      }
+    },
+    {
+      "type": "text",
+      "x": 1250,
+      "y": 298,
+      "width": 320,
+      "height": 72,
+      "text": "NOW SHOWING",
+      "fontFamily": "League Gothic",
+      "fontSize": 72,
+      "color": "#f4e4c1",
+      "lineHeight": 1
+    },
+    {
+      "type": "sticker",
+      "sticker": "film-countdown",
+      "x": 724,
+      "y": 298,
+      "number": 3,
+      "rotation": -6
+    },
+    {
+      "type": "text",
+      "x": 240,
+      "y": 40.5,
+      "width": 420,
+      "height": 33,
+      "text": "a film by us",
+      "fontFamily": "Shrikhand",
+      "fontSize": 30,
+      "color": "#f4e4c1",
+      "align": "left"
+    }
+  ]
+}

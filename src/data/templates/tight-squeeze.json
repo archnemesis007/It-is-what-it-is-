@@ -1,0 +1,131 @@
+{
+  "id": "tight-squeeze",
+  "name": "Tight squeeze",
+  "category": "Photo dump",
+  "ratio": "4:5",
+  "slideCount": 4,
+  "background": {
+    "type": "solid",
+    "color": "#f4f1ea"
+  },
+  "tags": ["mosaic", "collage", "many", "photos", "grid", "rounded", "clean"],
+  "layers": [
+    {
+      "type": "photo",
+      "x": 120,
+      "y": 135,
+      "width": 234,
+      "height": 264,
+      "placeholder": "#3e5c50",
+      "cornerRadius": 10
+    },
+    {
+      "type": "photo",
+      "x": 120,
+      "y": 360,
+      "width": 234,
+      "height": 174,
+      "placeholder": "#d9a273",
+      "cornerRadius": 10
+    },
+    {
+      "type": "photo",
+      "x": 360,
+      "y": 75,
+      "width": 234,
+      "height": 144,
+      "placeholder": "#c8d3c5",
+      "cornerRadius": 10
+    },
+    {
+      "type": "photo",
+      "x": 360,
+      "y": 300,
+      "width": 234,
+      "height": 294,
+      "placeholder": "#8b5e4b",
+      "cornerRadius": 10
+    },
+    {
+      "type": "photo",
+      "x": 630,
+      "y": 130,
+      "width": 294,
+      "height": 254,
+      "placeholder": "#e9dcc6",
+      "cornerRadius": 10
+    },
+    {
+      "type": "photo",
+      "x": 550,
+      "y": 355,
+      "width": 134,
+      "height": 184,
+      "placeholder": "#6f8f84",
+      "cornerRadius": 10
+    },
+    {
+      "type": "photo",
+      "x": 700,
+      "y": 355,
+      "width": 154,
+      "height": 184,
+      "placeholder": "#b7c4a8",
+      "cornerRadius": 10
+    },
+    {
+      "type": "photo",
+      "x": 880,
+      "y": 100,
+      "width": 194,
+      "height": 194,
+      "placeholder": "#2c3b36",
+      "cornerRadius": 10
+    },
+    {
+      "type": "photo",
+      "x": 880,
+      "y": 325,
+      "width": 194,
+      "height": 244,
+      "placeholder": "#caa489",
+      "cornerRadius": 10
+    },
+    {
+      "type": "photo",
+      "x": 1120,
+      "y": 150,
+      "width": 274,
+      "height": 294,
+      "placeholder": "#d9a273",
+      "cornerRadius": 10
+    },
+    {
+      "type": "photo",
+      "x": 1120,
+      "y": 375,
+      "width": 274,
+      "height": 144,
+      "placeholder": "#c8d3c5",
+      "cornerRadius": 10
+    },
+    {
+      "type": "photo",
+      "x": 1350,
+      "y": 112.5,
+      "width": 174,
+      "height": 219,
+      "placeholder": "#8b5e4b",
+      "cornerRadius": 10
+    },
+    {
+      "type": "photo",
+      "x": 1350,
+      "y": 337.5,
+      "width": 174,
+      "height": 219,
+      "placeholder": "#3e5c50",
+      "cornerRadius": 10
+    }
+  ]
+}

@@ -15,6 +15,7 @@ import {
   ImagePlus,
   Images,
   LayoutPanelLeft,
+  LayoutTemplate,
   Lock,
   LockOpen,
   PaintBucket,
@@ -126,6 +127,7 @@ interface DockProps {
   onPickPhotos: (targetId: string | null) => void
   /** Photos added before, on this device. */
   onOpenTray: (targetId: string | null) => void
+  onOpenTemplates: () => void
   onPickSticker: () => void
   onPickOverlay: () => void
 }
@@ -136,6 +138,7 @@ export function Dock({
   setPanel,
   onPickPhotos,
   onOpenTray,
+  onOpenTemplates,
   onPickSticker,
   onPickOverlay,
 }: DockProps) {
@@ -298,6 +301,7 @@ export function Dock({
             />
             <Tool icon={Sticker} label="Stickers" onClick={onPickSticker} />
             <Tool icon={SunMedium} label="Overlays" onClick={onPickOverlay} />
+            <Tool icon={LayoutTemplate} label="Templates" onClick={onOpenTemplates} />
             {tool('background', PaintBucket)}
             {doc.mode === 'carousel' && tool('slides', LayoutPanelLeft)}
             {doc.mode === 'carousel' && tool('ratio', Proportions, 'Ratio')}

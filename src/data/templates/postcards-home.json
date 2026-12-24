@@ -1,0 +1,148 @@
+{
+  "id": "postcards-home",
+  "name": "Postcards home",
+  "category": "Travel",
+  "ratio": "4:5",
+  "slideCount": 4,
+  "pick": true,
+  "background": {
+    "type": "solid",
+    "color": "#2d6f8e",
+    "texture": {
+      "name": "paper",
+      "strength": 45
+    }
+  },
+  "tags": ["holiday", "trip", "vacation", "summer", "sea", "stamps", "mail"],
+  "layers": [
+    {
+      "type": "photo",
+      "x": 200,
+      "y": 160,
+      "width": 330,
+      "height": 230,
+      "placeholder": "#f2c48d",
+      "rotation": -4,
+      "border": {
+        "width": 9,
+        "color": "#fdf6e8"
+      },
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.35,
+        "blur": 14,
+        "distance": 6,
+        "angle": 90
+      }
+    },
+    {
+      "type": "photo",
+      "x": 500,
+      "y": 290,
+      "width": 340,
+      "height": 240,
+      "placeholder": "#7fb7c2",
+      "rotation": 3,
+      "border": {
+        "width": 9,
+        "color": "#fdf6e8"
+      },
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.35,
+        "blur": 14,
+        "distance": 6,
+        "angle": 90
+      }
+    },
+    {
+      "type": "sticker",
+      "sticker": "date-postmark",
+      "x": 345,
+      "y": 110,
+      "rotation": -10,
+      "colors": ["#fdf6e8"]
+    },
+    {
+      "type": "text",
+      "x": 175,
+      "y": 362,
+      "width": 290,
+      "height": 92,
+      "text": "wish you\nwere here",
+      "fontFamily": "Shrikhand",
+      "fontSize": 46,
+      "color": "#ffd37a",
+      "lineHeight": 1,
+      "rotation": -4,
+      "align": "left"
+    },
+    {
+      "type": "photo",
+      "x": 820,
+      "y": 170,
+      "width": 320,
+      "height": 250,
+      "placeholder": "#e58f6c",
+      "rotation": -3,
+      "border": {
+        "width": 9,
+        "color": "#fdf6e8"
+      },
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.35,
+        "blur": 14,
+        "distance": 6,
+        "angle": 90
+      }
+    },
+    {
+      "type": "photo",
+      "x": 920,
+      "y": 360,
+      "width": 120,
+      "height": 140,
+      "placeholder": "#f5dca8",
+      "mask": "stamp",
+      "rotation": 9
+    },
+    {
+      "type": "photo",
+      "x": 1120,
+      "y": 260,
+      "width": 260,
+      "height": 340,
+      "placeholder": "#9ac0a4",
+      "rotation": 4,
+      "border": {
+        "width": 9,
+        "color": "#fdf6e8"
+      },
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.35,
+        "blur": 14,
+        "distance": 6,
+        "angle": 90
+      }
+    },
+    {
+      "type": "photo",
+      "x": 1345,
+      "y": 130,
+      "width": 120,
+      "height": 140,
+      "placeholder": "#e58f6c",
+      "mask": "stamp",
+      "rotation": -7
+    },
+    {
+      "type": "sticker",
+      "sticker": "camera-pin",
+      "x": 1340,
+      "y": 320,
+      "colors": ["#ffd37a", "#2d6f8e"]
+    }
+  ]
+}

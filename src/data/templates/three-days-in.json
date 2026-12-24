@@ -1,0 +1,126 @@
+{
+  "id": "three-days-in",
+  "name": "Three days in",
+  "category": "Travel",
+  "ratio": "9:16",
+  "slideCount": 3,
+  "background": {
+    "type": "solid",
+    "color": "#123a34"
+  },
+  "tags": ["guide", "itinerary", "city", "story", "green", "panorama"],
+  "layers": [
+    {
+      "type": "photo",
+      "x": 540,
+      "y": 165,
+      "width": 1080,
+      "height": 330,
+      "placeholder": "#5f9486"
+    },
+    {
+      "type": "text",
+      "x": 540,
+      "y": 316,
+      "width": 1040,
+      "height": 132,
+      "text": "three days in",
+      "fontFamily": "DM Serif Display",
+      "fontSize": 132,
+      "color": "#ffe9c9",
+      "lineHeight": 1
+    },
+    {
+      "type": "sticker",
+      "sticker": "number-disc",
+      "x": 70,
+      "y": 430,
+      "number": 1,
+      "colors": ["#ff8a5c", "#123a34"]
+    },
+    {
+      "type": "text",
+      "x": 228,
+      "y": 423.2,
+      "width": 220,
+      "height": 26.4,
+      "text": "Arrive, eat, sleep",
+      "fontFamily": "DM Serif Display",
+      "fontSize": 24,
+      "color": "#ffe9c9",
+      "align": "left"
+    },
+    {
+      "type": "photo",
+      "x": 180,
+      "y": 545,
+      "width": 300,
+      "height": 130,
+      "placeholder": "#d99f6b"
+    },
+    {
+      "type": "sticker",
+      "sticker": "number-disc",
+      "x": 430,
+      "y": 430,
+      "number": 2,
+      "colors": ["#ff8a5c", "#123a34"]
+    },
+    {
+      "type": "text",
+      "x": 588,
+      "y": 423.2,
+      "width": 220,
+      "height": 26.4,
+      "text": "Get properly lost",
+      "fontFamily": "DM Serif Display",
+      "fontSize": 24,
+      "color": "#ffe9c9",
+      "align": "left"
+    },
+    {
+      "type": "photo",
+      "x": 460,
+      "y": 545,
+      "width": 140,
+      "height": 130,
+      "placeholder": "#7fae9a"
+    },
+    {
+      "type": "photo",
+      "x": 615,
+      "y": 545,
+      "width": 150,
+      "height": 130,
+      "placeholder": "#e7c79a"
+    },
+    {
+      "type": "sticker",
+      "sticker": "number-disc",
+      "x": 790,
+      "y": 430,
+      "number": 3,
+      "colors": ["#ff8a5c", "#123a34"]
+    },
+    {
+      "type": "text",
+      "x": 948,
+      "y": 423.2,
+      "width": 220,
+      "height": 26.4,
+      "text": "Not want to leave",
+      "fontFamily": "DM Serif Display",
+      "fontSize": 24,
+      "color": "#ffe9c9",
+      "align": "left"
+    },
+    {
+      "type": "photo",
+      "x": 900,
+      "y": 545,
+      "width": 300,
+      "height": 130,
+      "placeholder": "#a56a4d"
+    }
+  ]
+}

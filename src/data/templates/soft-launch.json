@@ -1,0 +1,63 @@
+{
+  "id": "soft-launch",
+  "name": "Soft launch",
+  "category": "Stories",
+  "ratio": "9:16",
+  "slideCount": 2,
+  "background": {
+    "type": "solid",
+    "color": "#dcd3f2"
+  },
+  "tags": ["purple", "arch", "announcement", "new", "reveal", "couple"],
+  "layers": [
+    {
+      "type": "photo",
+      "x": 180,
+      "y": 285,
+      "width": 260,
+      "height": 390,
+      "placeholder": "#a591d1",
+      "mask": "arch"
+    },
+    {
+      "type": "photo",
+      "x": 535,
+      "y": 365,
+      "width": 270,
+      "height": 390,
+      "placeholder": "#8671b8",
+      "mask": "arch"
+    },
+    {
+      "type": "sticker",
+      "sticker": "doodle-sparkles",
+      "x": 330,
+      "y": 130,
+      "colors": ["#5a3fa0"]
+    },
+    {
+      "type": "text",
+      "x": 180,
+      "y": 539,
+      "width": 320,
+      "height": 66,
+      "text": "soft launch",
+      "fontFamily": "Pinyon Script",
+      "fontSize": 66,
+      "color": "#4a2f8a",
+      "lineHeight": 1
+    },
+    {
+      "type": "text",
+      "x": 535,
+      "y": 120,
+      "width": 270,
+      "height": 48,
+      "text": "more soon",
+      "fontFamily": "Pinyon Script",
+      "fontSize": 48,
+      "color": "#4a2f8a",
+      "lineHeight": 1
+    }
+  ]
+}

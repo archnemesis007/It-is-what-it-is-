@@ -1,0 +1,177 @@
+{
+  "id": "dear-diary",
+  "name": "Dear diary",
+  "category": "Scrapbook",
+  "ratio": "3:4",
+  "slideCount": 4,
+  "background": {
+    "type": "solid",
+    "color": "#fbfaf5",
+    "texture": {
+      "name": "notebook",
+      "strength": 80
+    }
+  },
+  "tags": ["handwritten", "journal", "school", "notes", "blue", "notebook"],
+  "layers": [
+    {
+      "type": "text",
+      "x": 190,
+      "y": 56.5,
+      "width": 300,
+      "height": 45,
+      "text": "dear diary,",
+      "fontFamily": "Homemade Apple",
+      "fontSize": 30,
+      "color": "#2c3f73",
+      "lineHeight": 1.5,
+      "align": "left"
+    },
+    {
+      "type": "photo",
+      "x": 180,
+      "y": 270,
+      "width": 240,
+      "height": 280,
+      "placeholder": "#b9c7dd",
+      "rotation": -3,
+      "border": {
+        "width": 8,
+        "color": "#ffffff"
+      },
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.28,
+        "blur": 14,
+        "distance": 6,
+        "angle": 90
+      }
+    },
+    {
+      "type": "sticker",
+      "sticker": "tape-clear",
+      "x": 180,
+      "y": 126,
+      "rotation": -5
+    },
+    {
+      "type": "text",
+      "x": 440,
+      "y": 155.2,
+      "width": 220,
+      "height": 70.4,
+      "text": "today was one of\nthe good ones",
+      "fontFamily": "Caveat",
+      "fontSize": 32,
+      "color": "#2c3f73",
+      "rotation": -3
+    },
+    {
+      "type": "photo",
+      "x": 500,
+      "y": 310,
+      "width": 250,
+      "height": 220,
+      "placeholder": "#e6b9a5",
+      "rotation": 4,
+      "border": {
+        "width": 8,
+        "color": "#ffffff"
+      },
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.28,
+        "blur": 14,
+        "distance": 6,
+        "angle": 90
+      }
+    },
+    {
+      "type": "sticker",
+      "sticker": "paper-note",
+      "x": 735,
+      "y": 130,
+      "rotation": 6,
+      "colors": ["#bfe3d0"]
+    },
+    {
+      "type": "text",
+      "x": 736,
+      "y": 105.2,
+      "width": 104,
+      "height": 26.4,
+      "text": "don’t forget this bit",
+      "fontFamily": "Caveat",
+      "fontSize": 24,
+      "color": "#22503f",
+      "rotation": 6
+    },
+    {
+      "type": "photo",
+      "x": 830,
+      "y": 320,
+      "width": 260,
+      "height": 250,
+      "placeholder": "#8ca9a0",
+      "rotation": -4,
+      "border": {
+        "width": 8,
+        "color": "#ffffff"
+      },
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.28,
+        "blur": 14,
+        "distance": 6,
+        "angle": 90
+      }
+    },
+    {
+      "type": "sticker",
+      "sticker": "doodle-circle",
+      "x": 1090,
+      "y": 96,
+      "width": 200,
+      "height": 90,
+      "colors": ["#d8455a"]
+    },
+    {
+      "type": "text",
+      "x": 1090,
+      "y": 94.9,
+      "width": 180,
+      "height": 41.8,
+      "text": "best part",
+      "fontFamily": "Caveat",
+      "fontSize": 38,
+      "color": "#2c3f73"
+    },
+    {
+      "type": "photo",
+      "x": 1220,
+      "y": 290,
+      "width": 260,
+      "height": 310,
+      "placeholder": "#ddc48f",
+      "rotation": 3,
+      "border": {
+        "width": 8,
+        "color": "#ffffff"
+      },
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.28,
+        "blur": 14,
+        "distance": 6,
+        "angle": 90
+      }
+    },
+    {
+      "type": "sticker",
+      "sticker": "date-written",
+      "x": 1360,
+      "y": 60,
+      "colors": ["#2c3f73"]
+    }
+  ]
+}

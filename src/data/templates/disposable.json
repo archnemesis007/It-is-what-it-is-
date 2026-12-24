@@ -1,0 +1,122 @@
+{
+  "id": "disposable",
+  "name": "Disposable",
+  "category": "Film",
+  "ratio": "4:5",
+  "slideCount": 5,
+  "background": {
+    "type": "solid",
+    "color": "#111312"
+  },
+  "tags": ["flash", "party", "night", "90s", "date", "stamp", "camera"],
+  "layers": [
+    {
+      "type": "photo",
+      "x": 170,
+      "y": 225,
+      "width": 300,
+      "height": 370,
+      "placeholder": "#4c6a57"
+    },
+    {
+      "type": "photo",
+      "x": 560,
+      "y": 190,
+      "width": 440,
+      "height": 300,
+      "placeholder": "#8a4a3f"
+    },
+    {
+      "type": "photo",
+      "x": 935,
+      "y": 260,
+      "width": 270,
+      "height": 300,
+      "placeholder": "#345a74"
+    },
+    {
+      "type": "photo",
+      "x": 1255,
+      "y": 225,
+      "width": 330,
+      "height": 370,
+      "placeholder": "#a98443"
+    },
+    {
+      "type": "photo",
+      "x": 1610,
+      "y": 190,
+      "width": 340,
+      "height": 300,
+      "placeholder": "#5d5a7a"
+    },
+    {
+      "type": "sticker",
+      "sticker": "date-camera",
+      "x": 246,
+      "y": 385,
+      "date": "2026-08-14"
+    },
+    {
+      "type": "sticker",
+      "sticker": "date-camera",
+      "x": 700,
+      "y": 316,
+      "date": "2026-08-14"
+    },
+    {
+      "type": "sticker",
+      "sticker": "date-camera",
+      "x": 996,
+      "y": 386,
+      "date": "2026-08-15"
+    },
+    {
+      "type": "sticker",
+      "sticker": "date-camera",
+      "x": 1346,
+      "y": 386,
+      "date": "2026-08-15"
+    },
+    {
+      "type": "sticker",
+      "sticker": "date-camera",
+      "x": 1706,
+      "y": 316,
+      "date": "2026-08-16"
+    },
+    {
+      "type": "overlay",
+      "overlay": "dust-grain",
+      "x": 900,
+      "y": 225,
+      "width": 1800,
+      "height": 450,
+      "opacity": 0.5
+    },
+    {
+      "type": "text",
+      "x": 560,
+      "y": 368.5,
+      "width": 440,
+      "height": 33,
+      "text": "27 exposures, 5 good ones",
+      "fontFamily": "VT323",
+      "fontSize": 30,
+      "color": "#ff8b2e",
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "x": 1610,
+      "y": 368.5,
+      "width": 340,
+      "height": 33,
+      "text": "roll no. 4",
+      "fontFamily": "VT323",
+      "fontSize": 30,
+      "color": "#ff8b2e",
+      "align": "right"
+    }
+  ]
+}

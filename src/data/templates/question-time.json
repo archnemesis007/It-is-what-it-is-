@@ -1,0 +1,69 @@
+{
+  "id": "question-time",
+  "name": "Question time",
+  "category": "Stories",
+  "ratio": "9:16",
+  "slideCount": 1,
+  "background": {
+    "type": "gradient",
+    "stops": ["#ff8f5a", "#ff4f7b", "#8a3ffc"],
+    "angle": 60
+  },
+  "tags": ["q&a", "question", "box", "gradient", "bright", "profile"],
+  "layers": [
+    {
+      "type": "photo",
+      "x": 180,
+      "y": 262,
+      "width": 250,
+      "height": 250,
+      "placeholder": "#ffc3a5",
+      "mask": "ellipse",
+      "border": {
+        "width": 8,
+        "color": "#ffffff"
+      },
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.25,
+        "blur": 14,
+        "distance": 6,
+        "angle": 90
+      }
+    },
+    {
+      "type": "text",
+      "x": 180,
+      "y": 104.5,
+      "width": 300,
+      "height": 45,
+      "text": "ask me anything",
+      "fontFamily": "Bagel Fat One",
+      "fontSize": 45,
+      "color": "#ffffff",
+      "lineHeight": 1,
+      "flow": "curved",
+      "curve": 130
+    },
+    {
+      "type": "shape",
+      "x": 180,
+      "y": 466,
+      "width": 280,
+      "height": 96,
+      "fill": "#ffffff",
+      "cornerRadius": 22
+    },
+    {
+      "type": "text",
+      "x": 180,
+      "y": 461.9,
+      "width": 240,
+      "height": 19.8,
+      "text": "type something…",
+      "fontFamily": "Schibsted Grotesk Variable",
+      "fontSize": 18,
+      "color": "#8b8f99"
+    }
+  ]
+}

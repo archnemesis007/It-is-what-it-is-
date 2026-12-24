@@ -26,6 +26,13 @@ export function Strip({ doc, image, className }: StripProps) {
           style={{ left: `${((i + 1) / columns) * 100}%` }}
         />
       ))}
+      {Array.from({ length: doc.rows - 1 }, (_, i) => (
+        <span
+          key={i}
+          className="absolute inset-x-0 h-px bg-[repeating-linear-gradient(90deg,var(--color-accent)_0_4px,white_4px_8px)]"
+          style={{ top: `${((i + 1) / doc.rows) * 100}%` }}
+        />
+      ))}
     </span>
   )
 }

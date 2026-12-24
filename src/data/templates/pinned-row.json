@@ -1,0 +1,85 @@
+{
+  "id": "pinned-row",
+  "name": "Pinned row",
+  "category": "Profile grid",
+  "ratio": "3:4",
+  "slideCount": 3,
+  "rows": 1,
+  "pick": true,
+  "background": {
+    "type": "solid",
+    "color": "#f6c9b8"
+  },
+  "tags": ["pinned", "posts", "highlights", "about", "business", "peach", "three"],
+  "layers": [
+    {
+      "type": "shape",
+      "x": 540,
+      "y": 235.5,
+      "width": 1100,
+      "height": 7,
+      "fill": "#7a2a1a",
+      "shape": "line-dotted"
+    },
+    {
+      "type": "photo",
+      "x": 185,
+      "y": 235,
+      "width": 250,
+      "height": 330,
+      "placeholder": "#d98468",
+      "mask": "arch"
+    },
+    {
+      "type": "photo",
+      "x": 540,
+      "y": 235,
+      "width": 300,
+      "height": 300,
+      "placeholder": "#b9563f",
+      "mask": "flower"
+    },
+    {
+      "type": "photo",
+      "x": 895,
+      "y": 235,
+      "width": 250,
+      "height": 330,
+      "placeholder": "#e7a48c",
+      "mask": "arch"
+    },
+    {
+      "type": "text",
+      "x": 185,
+      "y": 432.5,
+      "width": 250,
+      "height": 33,
+      "text": "about",
+      "fontFamily": "DM Serif Display",
+      "fontSize": 30,
+      "color": "#7a2a1a"
+    },
+    {
+      "type": "text",
+      "x": 540,
+      "y": 432.5,
+      "width": 250,
+      "height": 33,
+      "text": "work",
+      "fontFamily": "DM Serif Display",
+      "fontSize": 30,
+      "color": "#7a2a1a"
+    },
+    {
+      "type": "text",
+      "x": 895,
+      "y": 432.5,
+      "width": 250,
+      "height": 33,
+      "text": "say hi",
+      "fontFamily": "DM Serif Display",
+      "fontSize": 30,
+      "color": "#7a2a1a"
+    }
+  ]
+}

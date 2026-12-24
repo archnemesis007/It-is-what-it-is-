@@ -29,12 +29,14 @@ interface Schema extends DBSchema {
   /** Draft previews, keyed by project id. */
   thumbnails: { key: string; value: Blob }
   fonts: { key: string; value: FontRecord }
+  /** Designs someone saved to use again. Their previews are in `thumbnails` too. */
+  templates: { key: string; value: Project }
 }
 
 let connection: ReturnType<typeof openDB<Schema>> | undefined
 
 export function db() {
-  connection ??= openDB<Schema>('carousel-studio', 2, {
+  connection ??= openDB<Schema>('carousel-studio', 3, {
     // Never change what an earlier version made: people's work is in it. Only add a step.
     upgrade(database, from) {
       if (from < 1) {
@@ -43,6 +45,7 @@ export function db() {
         database.createObjectStore('thumbnails')
       }
       if (from < 2) database.createObjectStore('fonts', { keyPath: 'family' })
+      if (from < 3) database.createObjectStore('templates', { keyPath: 'id' })
     },
     // Another tab has a newer version of the app, which cannot start until this one lets go.
     blocking(_current, _wanted, event) {

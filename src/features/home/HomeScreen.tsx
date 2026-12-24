@@ -1,19 +1,12 @@
-import { Copy, Plus, Trash2 } from 'lucide-react'
+import { BookmarkPlus, Copy, Plus, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { fitDocText } from '@/canvas/text'
 import { APP_NAME, APP_VERSION } from '@/config/app'
 import { createProject } from '@/core/factory'
-import {
-  instantiateTemplate,
-  photoCount,
-  TEMPLATE_CATEGORIES,
-  type Template,
-  type TemplateCategory,
-} from '@/core/templates'
 import type { Doc, Project } from '@/core/types'
-import { templates } from '@/data/templates'
 import { renderThumbnail } from '@/export/exportSlides'
+import { useTemplates } from '@/state/templates'
 import {
   deleteProject,
   duplicateProject,
@@ -25,12 +18,13 @@ import {
   type Draft,
 } from '@/storage/projects'
 import { Button, IconButton } from '@/ui/Button'
-import { Choice } from '@/ui/Choice'
 import { Dialog } from '@/ui/Dialog'
 import { BackupDialog, RestoreButton } from './Backup'
 import { CreateDialog } from './CreateDialog'
 import { InstallButton, UpdateNotice } from './AppShell'
-import { Strip } from './Strip'
+import { SaveTemplateForm } from '../templates/SaveTemplateForm'
+import { Strip } from '../templates/Strip'
+import { TemplateBrowser } from '../templates/TemplateBrowser'
 
 const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`
 
@@ -42,7 +36,8 @@ export function HomeScreen() {
   const [creating, setCreating] = useState(false)
   const [backingUp, setBackingUp] = useState(false)
   const [deleting, setDeleting] = useState<Project | null>(null)
-  const [category, setCategory] = useState<TemplateCategory | 'All'>('All')
+  const [keeping, setKeeping] = useState<Project | null>(null)
+  const hasTemplates = useTemplates(({ saved }) => saved.length > 0)
   const [error, setError] = useState<string | null>(null)
 
   const refresh = useCallback(
@@ -72,8 +67,6 @@ export function HomeScreen() {
   const change = (action: Promise<void>) =>
     void action.then(refresh, () => setError('That change couldn’t be saved. Try again.'))
 
-  const shown = templates.filter((item) => category === 'All' || item.category === category)
-
   return (
     <div className="mx-auto min-h-full max-w-6xl px-4 pb-16 sm:px-6">
       <header className="flex items-center justify-between gap-2 py-4">
@@ -100,8 +93,15 @@ export function HomeScreen() {
           <h2 id="drafts" className="mr-auto text-2xl font-semibold">
             Drafts
           </h2>
-          {drafts.length > 0 && <Button onClick={() => setBackingUp(true)}>Back up</Button>}
-          <RestoreButton onRestored={() => void refresh()} />
+          {(drafts.length > 0 || hasTemplates) && (
+            <Button onClick={() => setBackingUp(true)}>Back up</Button>
+          )}
+          <RestoreButton
+            onRestored={() => {
+              void refresh()
+              void useTemplates.getState().refresh()
+            }}
+          />
         </div>
         {drafts.length === 0 ? (
           <p className="text-sm text-muted">
@@ -141,6 +141,11 @@ export function HomeScreen() {
                     </p>
                   </div>
                   <IconButton
+                    icon={BookmarkPlus}
+                    label={`Save ${project.name} as a template`}
+                    onClick={() => setKeeping(project)}
+                  />
+                  <IconButton
                     icon={Copy}
                     label={`Duplicate ${project.name}`}
                     onClick={() => change(duplicateProject(project.id))}
@@ -158,29 +163,14 @@ export function HomeScreen() {
       </section>
 
       <section aria-labelledby="templates">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <h2 id="templates" className="text-2xl font-semibold">
-            Templates
-          </h2>
-          <Choice
-            label="Template category"
-            value={category}
-            onChange={setCategory}
-            options={(['All', ...TEMPLATE_CATEGORIES] as const).map((value) => ({
-              value,
-              label: value,
-            }))}
-          />
-        </div>
-        <ul className="grid grid-cols-[minmax(0,1fr)] gap-10">
-          {shown.map((template) => (
-            <TemplateRow
-              key={template.id}
-              template={template}
-              onUse={() => void start(template.name, instantiateTemplate(template))}
-            />
-          ))}
-        </ul>
+        <h2 id="templates" className="mb-3 text-2xl font-semibold">
+          Templates
+        </h2>
+        <TemplateBrowser
+          action="Use"
+          size="h-52 sm:h-64"
+          onUse={(name, doc) => void start(name, doc)}
+        />
       </section>
 
       <footer className="mt-16 text-xs text-muted">Version {APP_VERSION}</footer>
@@ -192,6 +182,15 @@ export function HomeScreen() {
         />
       )}
       {backingUp && <BackupDialog onClose={() => setBackingUp(false)} />}
+      {keeping && (
+        <Dialog title="Save as a template" onClose={() => setKeeping(null)}>
+          <SaveTemplateForm
+            name={keeping.name}
+            doc={keeping.doc}
+            onSaved={() => setKeeping(null)}
+          />
+        </Dialog>
+      )}
       {deleting && (
         <Dialog title={`Delete “${deleting.name}”?`} onClose={() => setDeleting(null)}>
           <p className="mb-5 text-sm">
@@ -212,45 +211,5 @@ export function HomeScreen() {
         </Dialog>
       )}
     </div>
-  )
-}
-
-function TemplateRow({ template, onUse }: { template: Template; onUse: () => void }) {
-  const [doc] = useState(() => instantiateTemplate(template))
-  const [image, setImage] = useState<Blob>()
-  useEffect(() => {
-    let current = true
-    void fitDocText(doc)
-      .then((fitted) => renderThumbnail(fitted))
-      .then((blob) => {
-        if (current) setImage(blob)
-      })
-    return () => {
-      current = false
-    }
-  }, [doc])
-
-  return (
-    <li>
-      <div
-        className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0"
-        role="region"
-        aria-label={`${template.name} preview`}
-        tabIndex={0}
-      >
-        <Strip doc={doc} image={image} className="h-56 w-max max-w-none sm:h-64" />
-      </div>
-      <div className="mt-3 flex items-center justify-between gap-4">
-        <div>
-          <h3 className="font-semibold">{template.name}</h3>
-          <p className="text-sm text-muted">
-            {plural(template.slideCount, 'slide')}, {plural(photoCount(template), 'photo')}
-          </p>
-        </div>
-        <Button onClick={onUse} aria-label={`Use ${template.name}`}>
-          Use template
-        </Button>
-      </div>
-    </li>
   )
 }

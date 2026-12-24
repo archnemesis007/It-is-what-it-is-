@@ -23,12 +23,12 @@ export const withStops = (gradient: GradientBackground, stops: Stop[]): Gradient
 
 const channels = (color: string) => [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16))
 
-/** The colour halfway between two. */
-export function mix(a: string, b: string): string {
+/** A colour between two, by default halfway. */
+export function mix(a: string, b: string, part = 0.5): string {
   const other = channels(b)
   return `#${channels(a)
     .map((value, i) =>
-      Math.round((value + other[i]!) / 2)
+      Math.round(value + (other[i]! - value) * part)
         .toString(16)
         .padStart(2, '0'),
     )
@@ -64,6 +64,41 @@ export function setStop(
   const high = stops[index + 1]?.at ?? 100
   next.at = Math.min(Math.max(next.at, low), high)
   return withStops(gradient, stops.with(index, next))
+}
+
+/** The part of a straight gradient that one slide shows, so that slides still join up. */
+export function gradientSlice(
+  gradient: GradientBackground,
+  index: number,
+  count: number,
+  size: { width: number; height: number },
+): GradientBackground {
+  if (gradient.radial || count === 1) return gradient
+  const angle = (gradient.angle * Math.PI) / 180
+  const [cos, down] = [Math.cos(angle), Math.abs(size.height * Math.sin(angle))]
+  const whole = Math.abs(size.width * count * cos) + down
+  const middle = 50 + (((index + 0.5 - count / 2) * size.width * cos) / whole) * 100
+  const reach = ((Math.abs(size.width * cos) + down) / whole) * 50
+  // Places outside 0 to 100 cannot be drawn, so work out the colour at each end.
+  const [from, to] = [middle - reach, middle + reach]
+  const stops = stopsOf(gradient)
+  const inside = stops.filter(({ at }) => at > from && at < to)
+  return withStops(
+    gradient,
+    [
+      { color: colorAt(stops, from), at: from },
+      ...inside,
+      { color: colorAt(stops, to), at: to },
+    ].map(({ color, at }) => ({ color, at: ((at - from) / (to - from)) * 100 })),
+  )
+}
+
+function colorAt(stops: Stop[], at: number): string {
+  const next = stops.findIndex((stop) => stop.at >= at)
+  if (next === -1) return stops.at(-1)!.color
+  if (next === 0) return stops[0]!.color
+  const [a, b] = [stops[next - 1]!, stops[next]!]
+  return mix(a.color, b.color, (at - a.at) / (b.at - a.at))
 }
 
 export function cssGradient(gradient: GradientBackground): string {

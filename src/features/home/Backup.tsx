@@ -10,6 +10,7 @@ import { Button } from '@/ui/Button'
 import { Dialog } from '@/ui/Dialog'
 
 const drafts = (count: number) => (count === 1 ? '1 draft' : `${count} drafts`)
+const saved = (count: number) => (count === 1 ? '1 saved template' : `${count} saved templates`)
 
 const size = (bytes: number) =>
   bytes < 2 ** 20 ? 'under 1 MB' : `${Math.round(bytes / 2 ** 20).toLocaleString()} MB`
@@ -75,7 +76,8 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
         ) : (
           <>
             <p>
-              One file with {backup ? drafts(backup.drafts) : 'all your drafts'} and the full-size
+              One file with {backup ? drafts(backup.drafts) : 'all your drafts'}
+              {backup && backup.templates > 0 && `, ${saved(backup.templates)}`} and the full-size
               photos in them{backup && `, ${size(backup.file.size)}`}. To get them back, choose
               Restore on any device.
             </p>
@@ -129,10 +131,14 @@ export function RestoreButton({ onRestored }: { onRestored: () => void }) {
     setBusy(true)
     setMessage(undefined)
     try {
-      const { added, same } = await restoreBackup(file)
+      const { added, same, templates } = await restoreBackup(file)
       const already = `${drafts(same)} ${same === 1 ? 'was' : 'were'} already here.`
       setMessage({
-        text: [added > 0 && `Restored ${drafts(added)}.`, (same > 0 || added === 0) && already]
+        text: [
+          added > 0 && `Restored ${drafts(added)}.`,
+          templates > 0 && `Restored ${saved(templates)}.`,
+          (same > 0 || added + templates === 0) && already,
+        ]
           .filter(Boolean)
           .join(' '),
       })

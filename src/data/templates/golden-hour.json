@@ -1,0 +1,101 @@
+{
+  "id": "golden-hour",
+  "name": "Golden hour",
+  "category": "Film",
+  "ratio": "4:5",
+  "slideCount": 4,
+  "pick": true,
+  "background": {
+    "type": "gradient",
+    "stops": ["#20130f", "#4a1f16", "#20130f"],
+    "angle": 0
+  },
+  "tags": ["sunset", "warm", "analog", "35mm", "light", "leak", "orange", "dark"],
+  "layers": [
+    {
+      "type": "photo",
+      "x": 200,
+      "y": 225,
+      "width": 330,
+      "height": 250,
+      "placeholder": "#a8653c",
+      "mask": "film",
+      "rotation": -3
+    },
+    {
+      "type": "photo",
+      "x": 560,
+      "y": 235,
+      "width": 340,
+      "height": 260,
+      "placeholder": "#d99a5a",
+      "mask": "film",
+      "rotation": 2
+    },
+    {
+      "type": "photo",
+      "x": 920,
+      "y": 215,
+      "width": 330,
+      "height": 250,
+      "placeholder": "#7c4431",
+      "mask": "film",
+      "rotation": -2
+    },
+    {
+      "type": "photo",
+      "x": 1265,
+      "y": 230,
+      "width": 330,
+      "height": 255,
+      "placeholder": "#e3b27a",
+      "mask": "film",
+      "rotation": 3
+    },
+    {
+      "type": "overlay",
+      "overlay": "leak-warm",
+      "x": 720,
+      "y": 225,
+      "width": 1440,
+      "height": 450,
+      "opacity": 0.7
+    },
+    {
+      "type": "overlay",
+      "overlay": "leak-streak",
+      "x": 720,
+      "y": 225,
+      "width": 1440,
+      "height": 450,
+      "opacity": 0.6
+    },
+    {
+      "type": "overlay",
+      "overlay": "dust-specks",
+      "x": 720,
+      "y": 225,
+      "width": 1440,
+      "height": 450,
+      "opacity": 0.5
+    },
+    {
+      "type": "sticker",
+      "sticker": "date-camera",
+      "x": 1320,
+      "y": 410
+    },
+    {
+      "type": "text",
+      "x": 270,
+      "y": 43,
+      "width": 460,
+      "height": 22,
+      "text": "golden hour, all of it",
+      "fontFamily": "Courier Prime",
+      "fontSize": 20,
+      "color": "#ffcf9a",
+      "align": "left"
+    }
+  ]
+}

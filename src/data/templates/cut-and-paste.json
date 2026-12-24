@@ -1,0 +1,207 @@
+{
+  "id": "cut-and-paste",
+  "name": "Cut and paste",
+  "category": "Scrapbook",
+  "ratio": "4:5",
+  "slideCount": 5,
+  "background": {
+    "type": "solid",
+    "color": "#ff9ec4",
+    "texture": {
+      "name": "notebook",
+      "strength": 45
+    }
+  },
+  "tags": ["pink", "y2k", "cute", "stickers", "fun", "kawaii", "colourful", "birthday"],
+  "layers": [
+    {
+      "type": "photo",
+      "x": 180,
+      "y": 235,
+      "width": 270,
+      "height": 300,
+      "placeholder": "#7ad0c4",
+      "mask": "blob",
+      "border": {
+        "width": 9,
+        "color": "#ffffff"
+      },
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.2,
+        "blur": 14,
+        "distance": 6,
+        "angle": 90
+      }
+    },
+    {
+      "type": "photo",
+      "x": 430,
+      "y": 160,
+      "width": 210,
+      "height": 200,
+      "placeholder": "#ffd84d",
+      "mask": "star",
+      "border": {
+        "width": 7,
+        "color": "#ffffff"
+      },
+      "rotation": -8,
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.2,
+        "blur": 14,
+        "distance": 6,
+        "angle": 90
+      }
+    },
+    {
+      "type": "text",
+      "x": 465,
+      "y": 351.3,
+      "width": 330,
+      "height": 102.6,
+      "text": "cute stuff\nonly",
+      "fontFamily": "Bagel Fat One",
+      "fontSize": 54,
+      "color": "#e4245f",
+      "lineHeight": 0.95,
+      "rotation": -5,
+      "outline": {
+        "color": "#ffffff",
+        "width": 0.12
+      }
+    },
+    {
+      "type": "photo",
+      "x": 740,
+      "y": 220,
+      "width": 270,
+      "height": 270,
+      "placeholder": "#6c8bff",
+      "mask": "flower",
+      "border": {
+        "width": 9,
+        "color": "#ffffff"
+      },
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.2,
+        "blur": 14,
+        "distance": 6,
+        "angle": 90
+      }
+    },
+    {
+      "type": "sticker",
+      "sticker": "tape-dots",
+      "x": 900,
+      "y": 70,
+      "rotation": -14
+    },
+    {
+      "type": "photo",
+      "x": 990,
+      "y": 250,
+      "width": 230,
+      "height": 320,
+      "placeholder": "#ffb26b",
+      "rotation": 4,
+      "border": {
+        "width": 9,
+        "color": "#ffffff"
+      },
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.2,
+        "blur": 14,
+        "distance": 6,
+        "angle": 90
+      }
+    },
+    {
+      "type": "photo",
+      "x": 1250,
+      "y": 190,
+      "width": 250,
+      "height": 220,
+      "placeholder": "#b58bff",
+      "mask": "heart",
+      "border": {
+        "width": 8,
+        "color": "#ffffff"
+      },
+      "rotation": 6,
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.2,
+        "blur": 14,
+        "distance": 6,
+        "angle": 90
+      }
+    },
+    {
+      "type": "sticker",
+      "sticker": "number-burst",
+      "x": 1130,
+      "y": 390,
+      "number": 10,
+      "rotation": -10
+    },
+    {
+      "type": "photo",
+      "x": 1420,
+      "y": 330,
+      "width": 220,
+      "height": 180,
+      "placeholder": "#7ad0c4",
+      "mask": "cloud",
+      "border": {
+        "width": 8,
+        "color": "#ffffff"
+      },
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.2,
+        "blur": 14,
+        "distance": 6,
+        "angle": 90
+      }
+    },
+    {
+      "type": "photo",
+      "x": 1640,
+      "y": 215,
+      "width": 240,
+      "height": 330,
+      "placeholder": "#ffd84d",
+      "rotation": -4,
+      "border": {
+        "width": 9,
+        "color": "#ffffff"
+      },
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.2,
+        "blur": 14,
+        "distance": 6,
+        "angle": 90
+      }
+    },
+    {
+      "type": "sticker",
+      "sticker": "doodle-sparkles",
+      "x": 586,
+      "y": 70,
+      "colors": ["#ffffff"]
+    },
+    {
+      "type": "sticker",
+      "sticker": "doodle-heart",
+      "x": 1520,
+      "y": 80,
+      "colors": ["#e4245f"],
+      "rotation": 12
+    }
+  ]
+}

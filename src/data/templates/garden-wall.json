@@ -1,0 +1,110 @@
+{
+  "id": "garden-wall",
+  "name": "Garden wall",
+  "category": "Profile grid",
+  "ratio": "3:4",
+  "slideCount": 3,
+  "rows": 3,
+  "background": {
+    "type": "solid",
+    "color": "#f3f0df",
+    "texture": {
+      "name": "paper",
+      "strength": 40
+    }
+  },
+  "tags": ["nine", "tiles", "collage", "nature", "green", "puzzle", "feed", "3x3"],
+  "layers": [
+    {
+      "type": "photo",
+      "x": 270,
+      "y": 220,
+      "width": 500,
+      "height": 400,
+      "placeholder": "#7f9c7a"
+    },
+    {
+      "type": "photo",
+      "x": 810,
+      "y": 240,
+      "width": 500,
+      "height": 360,
+      "placeholder": "#d8b56a"
+    },
+    {
+      "type": "photo",
+      "x": 200,
+      "y": 720,
+      "width": 280,
+      "height": 400,
+      "placeholder": "#3f5f4a"
+    },
+    {
+      "type": "photo",
+      "x": 545,
+      "y": 690,
+      "width": 290,
+      "height": 460,
+      "placeholder": "#c7d1a8"
+    },
+    {
+      "type": "photo",
+      "x": 910,
+      "y": 720,
+      "width": 340,
+      "height": 400,
+      "placeholder": "#a8653f"
+    },
+    {
+      "type": "photo",
+      "x": 280,
+      "y": 1200,
+      "width": 560,
+      "height": 440,
+      "placeholder": "#e2d3a4"
+    },
+    {
+      "type": "photo",
+      "x": 825,
+      "y": 1170,
+      "width": 430,
+      "height": 380,
+      "placeholder": "#56785f"
+    },
+    {
+      "type": "sticker",
+      "sticker": "tape-plain",
+      "x": 540,
+      "y": 190,
+      "rotation": 7,
+      "colors": ["#f2e6b8"]
+    },
+    {
+      "type": "sticker",
+      "sticker": "tape-plain",
+      "x": 370,
+      "y": 850,
+      "rotation": -8,
+      "colors": ["#f2e6b8"]
+    },
+    {
+      "type": "text",
+      "x": 800,
+      "y": 1401.5,
+      "width": 480,
+      "height": 51,
+      "text": "everything grows",
+      "fontFamily": "Homemade Apple",
+      "fontSize": 34,
+      "color": "#2c4434",
+      "lineHeight": 1.5
+    },
+    {
+      "type": "sticker",
+      "sticker": "doodle-star",
+      "x": 700,
+      "y": 470,
+      "colors": ["#2c4434"]
+    }
+  ]
+}

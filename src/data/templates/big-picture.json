@@ -1,0 +1,53 @@
+{
+  "id": "big-picture",
+  "name": "Big picture",
+  "category": "Profile grid",
+  "ratio": "3:4",
+  "slideCount": 3,
+  "rows": 2,
+  "background": {
+    "type": "solid",
+    "color": "#e8ecef"
+  },
+  "tags": ["one", "photo", "split", "six", "tiles", "panorama", "clean", "3x2"],
+  "layers": [
+    {
+      "type": "photo",
+      "x": 540,
+      "y": 480,
+      "width": 1080,
+      "height": 960,
+      "placeholder": "#8aa0ae"
+    },
+    {
+      "type": "shape",
+      "x": 540,
+      "y": 720,
+      "width": 290,
+      "height": 410,
+      "fill": "#ffffff",
+      "opacity": 0.92
+    },
+    {
+      "type": "text",
+      "x": 540,
+      "y": 721,
+      "width": 250,
+      "height": 162,
+      "text": "your\nname\nhere",
+      "fontFamily": "Instrument Serif",
+      "fontSize": 54,
+      "color": "#22303a",
+      "lineHeight": 1
+    },
+    {
+      "type": "shape",
+      "x": 540,
+      "y": 841.5,
+      "width": 40,
+      "height": 3,
+      "fill": "#22303a",
+      "shape": "line"
+    }
+  ]
+}

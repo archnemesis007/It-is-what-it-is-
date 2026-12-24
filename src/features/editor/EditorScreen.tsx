@@ -2,18 +2,20 @@ import { ArrowLeft, Eye, Layers, Maximize, Redo2, Undo2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { EditorStage } from '@/canvas/EditorStage'
-import { loadDocFonts } from '@/canvas/text'
+import { fitDocText, loadDocFonts } from '@/canvas/text'
 import { assetIdsIn } from '@/core/elements'
 import { artboardSize } from '@/core/geometry'
-import { SLIDE_WIDTH } from '@/core/types'
+import { SLIDE_WIDTH, type Doc } from '@/core/types'
 import { fitRegion } from '@/core/viewport'
 import { useBackButton } from '@/platform/back'
 import { useDoc, useEditor } from '@/state/editor'
 import { usePhotos } from '@/state/photos'
+import { appendDoc } from '@/core/templates'
 import { loadProject } from '@/storage/projects'
 import { Button, IconButton } from '@/ui/Button'
 import { ExportDialog } from '../export/ExportDialog'
 import { PreviewDialog } from '../preview/PreviewDialog'
+import { TemplatesDialog } from '../templates/TemplatesDialog'
 import { addPhotos, placePhotos, visibleSlide } from './addPhotos'
 import { Dock, type Panel } from './Dock'
 import { LayersPanel } from './LayersPanel'
@@ -36,12 +38,13 @@ export function EditorScreen() {
   const navigate = useNavigate()
   const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading')
   const [dialog, setDialog] = useState<
-    'preview' | 'export' | 'stickers' | 'overlays' | 'tray' | null
+    'preview' | 'export' | 'stickers' | 'overlays' | 'tray' | 'templates' | null
   >(null)
   const [panel, setPanel] = useState<Panel | null>(null)
   const [layersOpen, setLayersOpen] = useState(false)
   const [notice, setNotice] = useState<{ text: string; busy?: boolean } | null>(null)
   const project = useEditor((editor) => editor.project)
+  const doc = useDoc()
   const { status, flush } = useAutosave()
   useShortcuts()
 
@@ -94,6 +97,17 @@ export function EditorScreen() {
     else if (selectedIds.length > 0) select(null)
     else leave()
   })
+
+  const addTemplate = async (added: Doc) => {
+    const { apply, history, screen, setViewport } = useEditor.getState()
+    const first = history.present.elements.length > 0 ? history.present.slides.length : 0
+    await usePhotos.getState().ensure(assetIdsIn(added))
+    const fitted = await fitDocText(added)
+    apply((current) => appendDoc(current, fitted))
+    const { height } = artboardSize(useEditor.getState().history.present)
+    // Otherwise nothing seems to have happened.
+    setViewport(fitRegion({ x: first * SLIDE_WIDTH, y: 0, width: SLIDE_WIDTH, height }, screen, 32))
+  }
 
   const receiveFiles = async (files: File[]) => {
     if (files.length === 0) return
@@ -182,6 +196,7 @@ export function EditorScreen() {
           setTrayTarget(targetId)
           setDialog('tray')
         }}
+        onOpenTemplates={() => setDialog('templates')}
         onPickSticker={() => setDialog('stickers')}
         onPickOverlay={() => setDialog('overlays')}
       />
@@ -201,6 +216,21 @@ export function EditorScreen() {
       />
 
       {dialog === 'preview' && <PreviewDialog onClose={() => setDialog(null)} />}
+      {dialog === 'templates' && project && (
+        <TemplatesDialog
+          name={project.name}
+          doc={doc}
+          onClose={() => setDialog(null)}
+          onAdd={(added) => {
+            setDialog(null)
+            void addTemplate(added)
+          }}
+          onSaved={() => {
+            setDialog(null)
+            setNotice({ text: 'Saved. It’s with the other templates, under Yours.' })
+          }}
+        />
+      )}
       {dialog === 'tray' && (
         <PhotoTray
           single={trayTarget !== null}

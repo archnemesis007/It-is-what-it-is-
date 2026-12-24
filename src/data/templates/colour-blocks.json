@@ -1,0 +1,94 @@
+{
+  "id": "colour-blocks",
+  "name": "Colour blocks",
+  "category": "Profile grid",
+  "ratio": "3:4",
+  "slideCount": 3,
+  "rows": 2,
+  "background": {
+    "type": "solid",
+    "color": "#ffffff"
+  },
+  "tags": ["bright", "brand", "bold", "shapes", "shop", "six", "tiles", "3x2"],
+  "layers": [
+    {
+      "type": "shape",
+      "x": 180,
+      "y": 240,
+      "width": 360,
+      "height": 480,
+      "fill": "#ff6b4a"
+    },
+    {
+      "type": "shape",
+      "x": 900,
+      "y": 240,
+      "width": 360,
+      "height": 480,
+      "fill": "#ffc93c"
+    },
+    {
+      "type": "shape",
+      "x": 540,
+      "y": 720,
+      "width": 360,
+      "height": 480,
+      "fill": "#2b59c3"
+    },
+    {
+      "type": "photo",
+      "x": 540,
+      "y": 240,
+      "width": 720,
+      "height": 300,
+      "placeholder": "#a9b4c6",
+      "cornerRadius": 150
+    },
+    {
+      "type": "photo",
+      "x": 180,
+      "y": 720,
+      "width": 360,
+      "height": 480,
+      "placeholder": "#d5b9a8"
+    },
+    {
+      "type": "photo",
+      "x": 900,
+      "y": 720,
+      "width": 360,
+      "height": 480,
+      "placeholder": "#7f8fa9"
+    },
+    {
+      "type": "text",
+      "x": 540,
+      "y": 660.8,
+      "width": 320,
+      "height": 201.6,
+      "text": "HELLO\nTHERE",
+      "fontFamily": "Anton",
+      "fontSize": 96,
+      "color": "#ffffff",
+      "lineHeight": 1.05
+    },
+    {
+      "type": "shape",
+      "x": 75,
+      "y": 415,
+      "width": 70,
+      "height": 70,
+      "fill": "#ffffff",
+      "shape": "burst"
+    },
+    {
+      "type": "shape",
+      "x": 1000,
+      "y": 70,
+      "width": 80,
+      "height": 80,
+      "fill": "#2b59c3",
+      "shape": "flower"
+    }
+  ]
+}

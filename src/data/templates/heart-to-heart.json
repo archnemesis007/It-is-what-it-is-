@@ -1,0 +1,106 @@
+{
+  "id": "heart-to-heart",
+  "name": "Heart to heart",
+  "category": "Love",
+  "ratio": "4:5",
+  "slideCount": 4,
+  "pick": true,
+  "background": {
+    "type": "solid",
+    "color": "#fbd9dc"
+  },
+  "tags": ["valentine", "couple", "anniversary", "pink", "romantic"],
+  "layers": [
+    {
+      "type": "photo",
+      "x": 180,
+      "y": 220,
+      "width": 280,
+      "height": 270,
+      "placeholder": "#e2808d",
+      "mask": "heart"
+    },
+    {
+      "type": "photo",
+      "x": 540,
+      "y": 225,
+      "width": 300,
+      "height": 390,
+      "placeholder": "#c2566a",
+      "cornerRadius": 150
+    },
+    {
+      "type": "photo",
+      "x": 850,
+      "y": 150,
+      "width": 200,
+      "height": 190,
+      "placeholder": "#f0a6a9",
+      "mask": "heart",
+      "rotation": -8
+    },
+    {
+      "type": "photo",
+      "x": 900,
+      "y": 345,
+      "width": 220,
+      "height": 160,
+      "placeholder": "#a83e57",
+      "cornerRadius": 80
+    },
+    {
+      "type": "photo",
+      "x": 1220,
+      "y": 248,
+      "width": 340,
+      "height": 330,
+      "placeholder": "#d66b7d",
+      "mask": "heart"
+    },
+    {
+      "type": "text",
+      "x": 185,
+      "y": 401,
+      "width": 290,
+      "height": 58,
+      "text": "you & me",
+      "fontFamily": "Dancing Script Variable",
+      "fontSize": 58,
+      "color": "#9c1f3d",
+      "lineHeight": 1,
+      "bold": true
+    },
+    {
+      "type": "text",
+      "x": 1220,
+      "y": 45,
+      "width": 300,
+      "height": 34,
+      "text": "still my favourite",
+      "fontFamily": "Dancing Script Variable",
+      "fontSize": 34,
+      "color": "#9c1f3d",
+      "lineHeight": 1
+    },
+    {
+      "type": "sticker",
+      "sticker": "doodle-heart",
+      "x": 360,
+      "y": 80,
+      "colors": ["#9c1f3d"],
+      "width": 60,
+      "height": 54,
+      "rotation": -12
+    },
+    {
+      "type": "sticker",
+      "sticker": "doodle-heart",
+      "x": 730,
+      "y": 390,
+      "colors": ["#9c1f3d"],
+      "width": 50,
+      "height": 45,
+      "rotation": 14
+    }
+  ]
+}

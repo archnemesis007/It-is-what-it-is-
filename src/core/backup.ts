@@ -24,6 +24,8 @@ export interface Contents {
     original: number
     proxy: number
   }[]
+  /** Missing in backups from before designs could be saved as templates. */
+  templates?: { project: Project; thumbnail: number | null }[]
   /** Missing in backups from before fonts could be added. */
   fonts?: { family: string; name: string; createdAt: number; data: number }[]
   parts: { type: string; size: number }[]

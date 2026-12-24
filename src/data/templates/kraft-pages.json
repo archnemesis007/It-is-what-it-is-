@@ -1,0 +1,206 @@
+{
+  "id": "kraft-pages",
+  "name": "Kraft pages",
+  "category": "Scrapbook",
+  "ratio": "4:5",
+  "slideCount": 4,
+  "pick": true,
+  "background": {
+    "type": "solid",
+    "color": "#c9a57a",
+    "texture": {
+      "name": "crumpled",
+      "strength": 35
+    }
+  },
+  "tags": ["paper", "journal", "brown", "tape", "vintage", "memories", "craft"],
+  "layers": [
+    {
+      "type": "sticker",
+      "sticker": "paper-torn",
+      "x": 330,
+      "y": 300,
+      "width": 420,
+      "height": 240,
+      "rotation": -3,
+      "colors": ["#f6eedf"]
+    },
+    {
+      "type": "photo",
+      "x": 150,
+      "y": 190,
+      "width": 200,
+      "height": 240,
+      "placeholder": "#8d7a62",
+      "rotation": -6,
+      "border": {
+        "width": 10,
+        "color": "#ffffff",
+        "chin": 36
+      },
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.28,
+        "blur": 14,
+        "distance": 6,
+        "angle": 90
+      }
+    },
+    {
+      "type": "photo",
+      "x": 370,
+      "y": 240,
+      "width": 200,
+      "height": 240,
+      "placeholder": "#5f7a80",
+      "rotation": 4,
+      "border": {
+        "width": 10,
+        "color": "#ffffff",
+        "chin": 36
+      },
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.28,
+        "blur": 14,
+        "distance": 6,
+        "angle": 90
+      }
+    },
+    {
+      "type": "sticker",
+      "sticker": "tape-check",
+      "x": 152,
+      "y": 72,
+      "rotation": -8
+    },
+    {
+      "type": "sticker",
+      "sticker": "paper-grid",
+      "x": 640,
+      "y": 170,
+      "width": 230,
+      "height": 230,
+      "rotation": 5
+    },
+    {
+      "type": "text",
+      "x": 641,
+      "y": 175,
+      "width": 170,
+      "height": 114,
+      "text": "things we\nfound on\nthe way",
+      "fontFamily": "Reenie Beanie",
+      "fontSize": 40,
+      "color": "#3a2f24",
+      "lineHeight": 0.95,
+      "rotation": 5
+    },
+    {
+      "type": "photo",
+      "x": 720,
+      "y": 335,
+      "width": 250,
+      "height": 170,
+      "placeholder": "#a5583f",
+      "rotation": -3,
+      "border": {
+        "width": 7,
+        "color": "#ffffff"
+      },
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.28,
+        "blur": 14,
+        "distance": 6,
+        "angle": 90
+      }
+    },
+    {
+      "type": "sticker",
+      "sticker": "tape-stripes",
+      "x": 830,
+      "y": 268,
+      "rotation": 28
+    },
+    {
+      "type": "photo",
+      "x": 960,
+      "y": 190,
+      "width": 240,
+      "height": 300,
+      "placeholder": "#d8c39f",
+      "rotation": 3,
+      "mask": "torn",
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.28,
+        "blur": 14,
+        "distance": 6,
+        "angle": 90
+      }
+    },
+    {
+      "type": "sticker",
+      "sticker": "paper-ticket",
+      "x": 1010,
+      "y": 385,
+      "rotation": -8,
+      "colors": ["#d8614c"]
+    },
+    {
+      "type": "photo",
+      "x": 1200,
+      "y": 200,
+      "width": 220,
+      "height": 264,
+      "placeholder": "#7f8f6a",
+      "rotation": -4,
+      "border": {
+        "width": 11,
+        "color": "#ffffff",
+        "chin": 39.6
+      },
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.28,
+        "blur": 14,
+        "distance": 6,
+        "angle": 90
+      }
+    },
+    {
+      "type": "photo",
+      "x": 1355,
+      "y": 345,
+      "width": 160,
+      "height": 170,
+      "placeholder": "#c98b6b",
+      "mask": "stamp",
+      "rotation": 7,
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.2,
+        "blur": 8,
+        "distance": 4,
+        "angle": 90
+      }
+    },
+    {
+      "type": "sticker",
+      "sticker": "doodle-star",
+      "x": 1060,
+      "y": 56,
+      "colors": ["#7a2e1d"],
+      "width": 60,
+      "height": 59
+    },
+    {
+      "type": "sticker",
+      "sticker": "arrow-loop",
+      "x": 480,
+      "y": 400,
+      "rotation": -10
+    }
+  ]
+}

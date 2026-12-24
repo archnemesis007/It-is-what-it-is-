@@ -1,0 +1,89 @@
+{
+  "id": "story-in-three",
+  "name": "Story in three",
+  "category": "Stories",
+  "ratio": "9:16",
+  "slideCount": 3,
+  "background": {
+    "type": "solid",
+    "color": "#f1ede4"
+  },
+  "tags": ["day", "vlog", "instagram", "story", "neutral", "minimal"],
+  "layers": [
+    {
+      "type": "photo",
+      "x": 180,
+      "y": 270,
+      "width": 300,
+      "height": 360,
+      "placeholder": "#b7a48c"
+    },
+    {
+      "type": "photo",
+      "x": 420,
+      "y": 425,
+      "width": 300,
+      "height": 250,
+      "placeholder": "#7a8c84",
+      "border": {
+        "width": 8,
+        "color": "#f1ede4"
+      }
+    },
+    {
+      "type": "photo",
+      "x": 830,
+      "y": 240,
+      "width": 440,
+      "height": 300,
+      "placeholder": "#d2b69c"
+    },
+    {
+      "type": "photo",
+      "x": 925,
+      "y": 505,
+      "width": 250,
+      "height": 170,
+      "placeholder": "#59665f"
+    },
+    {
+      "type": "text",
+      "x": 140,
+      "y": 493.1,
+      "width": 220,
+      "height": 46.2,
+      "text": "morning",
+      "fontFamily": "Playfair Display Variable",
+      "fontSize": 42,
+      "color": "#2e2a24",
+      "italic": true,
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "x": 490,
+      "y": 213.1,
+      "width": 200,
+      "height": 46.2,
+      "text": "noon",
+      "fontFamily": "Playfair Display Variable",
+      "fontSize": 42,
+      "color": "#2e2a24",
+      "italic": true,
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "x": 700,
+      "y": 453.1,
+      "width": 180,
+      "height": 46.2,
+      "text": "night",
+      "fontFamily": "Playfair Display Variable",
+      "fontSize": 42,
+      "color": "#2e2a24",
+      "italic": true,
+      "align": "left"
+    }
+  ]
+}

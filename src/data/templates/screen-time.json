@@ -1,0 +1,151 @@
+{
+  "id": "screen-time",
+  "name": "Screen time",
+  "category": "Photo dump",
+  "ratio": "4:5",
+  "slideCount": 4,
+  "background": {
+    "type": "gradient",
+    "stops": ["#b9c7f5", "#e6c4ec", "#ffd3c2"],
+    "angle": 0
+  },
+  "tags": ["phone", "screenshots", "gradient", "pastel", "chat", "message"],
+  "layers": [
+    {
+      "type": "photo",
+      "x": 130,
+      "y": 235,
+      "width": 190,
+      "height": 370,
+      "placeholder": "#cfd6e6",
+      "mask": "phone",
+      "rotation": -6,
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.3,
+        "blur": 18,
+        "distance": 10,
+        "angle": 90
+      }
+    },
+    {
+      "type": "photo",
+      "x": 365,
+      "y": 225,
+      "width": 195,
+      "height": 380,
+      "placeholder": "#7f8fb5",
+      "mask": "phone",
+      "rotation": 5,
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.3,
+        "blur": 18,
+        "distance": 10,
+        "angle": 90
+      }
+    },
+    {
+      "type": "photo",
+      "x": 620,
+      "y": 240,
+      "width": 190,
+      "height": 370,
+      "placeholder": "#e8c3b0",
+      "mask": "phone",
+      "rotation": -3,
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.3,
+        "blur": 18,
+        "distance": 10,
+        "angle": 90
+      }
+    },
+    {
+      "type": "photo",
+      "x": 900,
+      "y": 225,
+      "width": 400,
+      "height": 205,
+      "placeholder": "#a9c1b0",
+      "mask": "phone",
+      "rotation": 4,
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.3,
+        "blur": 18,
+        "distance": 10,
+        "angle": 90
+      }
+    },
+    {
+      "type": "photo",
+      "x": 1290,
+      "y": 232,
+      "width": 200,
+      "height": 390,
+      "placeholder": "#d9d2c0",
+      "mask": "phone",
+      "rotation": -4,
+      "shadow": {
+        "color": "#15181a",
+        "opacity": 0.3,
+        "blur": 18,
+        "distance": 10,
+        "angle": 90
+      }
+    },
+    {
+      "type": "sticker",
+      "sticker": "camera-chat",
+      "x": 856,
+      "y": 62,
+      "width": 190,
+      "height": 74,
+      "colors": ["#ffffff"]
+    },
+    {
+      "type": "text",
+      "x": 856,
+      "y": 51.35,
+      "width": 160,
+      "height": 18.7,
+      "text": "send me these!!",
+      "fontFamily": "Schibsted Grotesk Variable",
+      "fontSize": 17,
+      "color": "#2b2f45",
+      "bold": true
+    },
+    {
+      "type": "sticker",
+      "sticker": "camera-chat",
+      "x": 1010,
+      "y": 392,
+      "width": 200,
+      "height": 66,
+      "colors": ["#5b62e8"],
+      "flipX": true
+    },
+    {
+      "type": "text",
+      "x": 1010,
+      "y": 380.8,
+      "width": 172,
+      "height": 17.6,
+      "text": "the last one, omg",
+      "fontFamily": "Schibsted Grotesk Variable",
+      "fontSize": 16,
+      "color": "#ffffff",
+      "bold": true
+    },
+    {
+      "type": "sticker",
+      "sticker": "doodle-heart",
+      "x": 498,
+      "y": 64,
+      "rotation": -10,
+      "colors": ["#ff6f91"]
+    }
+  ]
+}

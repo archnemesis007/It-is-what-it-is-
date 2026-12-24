@@ -1,0 +1,72 @@
+{
+  "id": "double-feature",
+  "name": "Double feature",
+  "category": "Stories",
+  "ratio": "9:16",
+  "slideCount": 2,
+  "background": {
+    "type": "solid",
+    "color": "#0e0f12"
+  },
+  "tags": ["split", "dark", "bold", "full", "screen", "two"],
+  "layers": [
+    {
+      "type": "photo",
+      "x": 180,
+      "y": 158,
+      "width": 360,
+      "height": 316,
+      "placeholder": "#42506a"
+    },
+    {
+      "type": "photo",
+      "x": 180,
+      "y": 482,
+      "width": 360,
+      "height": 316,
+      "placeholder": "#8c5a4a"
+    },
+    {
+      "type": "photo",
+      "x": 544,
+      "y": 320,
+      "width": 352,
+      "height": 640,
+      "placeholder": "#6b7565"
+    },
+    {
+      "type": "text",
+      "x": 360,
+      "y": 324,
+      "width": 420,
+      "height": 124,
+      "text": "DOUBLE",
+      "fontFamily": "League Gothic",
+      "fontSize": 124,
+      "color": "#ffffff",
+      "lineHeight": 1
+    },
+    {
+      "type": "text",
+      "x": 539,
+      "y": 482.15,
+      "width": 310,
+      "height": 24.3,
+      "text": "Two moments, then one that needed the whole screen.",
+      "fontFamily": "Space Grotesk Variable",
+      "fontSize": 18,
+      "color": "#ffffff",
+      "lineHeight": 1.35,
+      "align": "left"
+    },
+    {
+      "type": "overlay",
+      "overlay": "dust-grain",
+      "x": 360,
+      "y": 320,
+      "width": 720,
+      "height": 640,
+      "opacity": 0.4
+    }
+  ]
+}

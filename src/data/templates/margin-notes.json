@@ -1,0 +1,75 @@
+{
+  "id": "margin-notes",
+  "name": "Margin notes",
+  "category": "Minimal",
+  "ratio": "3:4",
+  "slideCount": 3,
+  "background": {
+    "type": "solid",
+    "color": "#15171a"
+  },
+  "tags": ["dark", "black", "modern", "gallery", "night"],
+  "layers": [
+    {
+      "type": "photo",
+      "x": 180,
+      "y": 220,
+      "width": 280,
+      "height": 360,
+      "placeholder": "#3a4047"
+    },
+    {
+      "type": "photo",
+      "x": 620,
+      "y": 190,
+      "width": 440,
+      "height": 300,
+      "placeholder": "#5a626b"
+    },
+    {
+      "type": "photo",
+      "x": 965,
+      "y": 280,
+      "width": 150,
+      "height": 320,
+      "placeholder": "#2b3036"
+    },
+    {
+      "type": "text",
+      "x": 180,
+      "y": 421.15,
+      "width": 280,
+      "height": 14.3,
+      "text": "01",
+      "fontFamily": "Space Mono",
+      "fontSize": 13,
+      "color": "#9aa3ab",
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "x": 620,
+      "y": 390,
+      "width": 440,
+      "height": 60,
+      "text": "Nothing much happened,\nand it was perfect.",
+      "fontFamily": "Space Grotesk Variable",
+      "fontSize": 25,
+      "color": "#f2f4f5",
+      "lineHeight": 1.2,
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "x": 975,
+      "y": 73.75,
+      "width": 170,
+      "height": 27.5,
+      "text": "fin.",
+      "fontFamily": "Space Grotesk Variable",
+      "fontSize": 25,
+      "color": "#f2f4f5",
+      "align": "left"
+    }
+  ]
+}

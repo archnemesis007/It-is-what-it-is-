@@ -1,0 +1,129 @@
+{
+  "id": "gate-24",
+  "name": "Gate 24",
+  "category": "Travel",
+  "ratio": "4:5",
+  "slideCount": 4,
+  "background": {
+    "type": "solid",
+    "color": "#f2f4f3"
+  },
+  "tags": ["airport", "flight", "plane", "boarding", "pass", "yellow", "city"],
+  "layers": [
+    {
+      "type": "shape",
+      "x": 720,
+      "y": 32,
+      "width": 1440,
+      "height": 64,
+      "fill": "#ffcf24"
+    },
+    {
+      "type": "text",
+      "x": 720,
+      "y": 30.3,
+      "width": 1400,
+      "height": 28.6,
+      "text": "DEPARTURES      GATE 24      BOARDING NOW      WINDOW SEAT      ON TIME",
+      "fontFamily": "Space Mono",
+      "fontSize": 26,
+      "color": "#141414",
+      "bold": true,
+      "letterSpacing": 2,
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "x": 184,
+      "y": 161,
+      "width": 320,
+      "height": 150,
+      "text": "LIS",
+      "fontFamily": "League Gothic",
+      "fontSize": 150,
+      "color": "#141414",
+      "lineHeight": 1,
+      "align": "left"
+    },
+    {
+      "type": "sticker",
+      "sticker": "arrow-straight",
+      "x": 256,
+      "y": 150
+    },
+    {
+      "type": "text",
+      "x": 480,
+      "y": 161,
+      "width": 300,
+      "height": 150,
+      "text": "OSL",
+      "fontFamily": "League Gothic",
+      "fontSize": 150,
+      "color": "#141414",
+      "lineHeight": 1,
+      "align": "left"
+    },
+    {
+      "type": "photo",
+      "x": 264,
+      "y": 340,
+      "width": 480,
+      "height": 180,
+      "placeholder": "#7ba2b4"
+    },
+    {
+      "type": "photo",
+      "x": 625,
+      "y": 340,
+      "width": 190,
+      "height": 180,
+      "placeholder": "#e1b58f"
+    },
+    {
+      "type": "photo",
+      "x": 770,
+      "y": 159,
+      "width": 300,
+      "height": 150,
+      "placeholder": "#48606c"
+    },
+    {
+      "type": "photo",
+      "x": 910,
+      "y": 350,
+      "width": 340,
+      "height": 200,
+      "placeholder": "#9fb7ab"
+    },
+    {
+      "type": "photo",
+      "x": 1070,
+      "y": 159,
+      "width": 240,
+      "height": 150,
+      "placeholder": "#d98a5f"
+    },
+    {
+      "type": "photo",
+      "x": 1260,
+      "y": 340,
+      "width": 300,
+      "height": 180,
+      "placeholder": "#2f464f"
+    },
+    {
+      "type": "text",
+      "x": 1315,
+      "y": 98.8,
+      "width": 210,
+      "height": 21.6,
+      "text": "Change the codes to where you went.",
+      "fontFamily": "Space Mono",
+      "fontSize": 16,
+      "color": "#141414",
+      "lineHeight": 1.35,
+      "align": "left"
+    }
+  ]
+}

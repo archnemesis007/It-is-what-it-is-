@@ -22,9 +22,25 @@ export async function saveThumbnail(projectId: string, image: Blob): Promise<voi
   await (await db()).put('thumbnails', image, projectId)
 }
 
-export async function listDrafts(): Promise<Draft[]> {
+export const listDrafts = () => list('projects')
+
+/** Designs saved to use again, in the same form as drafts. */
+export const listSavedTemplates = () => list('templates')
+
+export async function saveTemplate(template: Project, thumbnail: Blob): Promise<void> {
+  await (await db()).put('templates', template)
+  await saveThumbnail(template.id, thumbnail)
+}
+
+export async function deleteTemplate(id: string): Promise<void> {
   const database = await db()
-  const projects = await database.getAll('projects')
+  await Promise.all([database.delete('templates', id), database.delete('thumbnails', id)])
+  await removeUnusedAssets()
+}
+
+async function list(store: 'projects' | 'templates'): Promise<Draft[]> {
+  const database = await db()
+  const projects = await database.getAll(store)
   projects.sort((a, b) => b.updatedAt - a.updatedAt)
   return Promise.all(
     projects.map(async (project) => ({
@@ -66,13 +82,13 @@ export async function deleteProject(id: string): Promise<void> {
 const DAY = 24 * 60 * 60 * 1000
 
 /**
- * Deletes photos no draft uses. Photos are shared between duplicated drafts, so they can only be
+ * Deletes photos no draft or saved template uses. Photos are shared between duplicated drafts, so they can only be
  * removed by checking every project. Recent ones are kept because an editor open in another tab may
  * still hold them in its undo history.
  */
 export async function removeUnusedAssets(): Promise<void> {
   const database = await db()
-  const projects = await database.getAll('projects')
+  const projects = [...(await database.getAll('projects')), ...(await database.getAll('templates'))]
   const used = new Set(projects.flatMap((project) => assetIdsIn(project.doc)))
   for (const id of await database.getAllKeys('assets')) {
     if (used.has(id)) continue

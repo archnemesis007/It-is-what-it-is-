@@ -1,0 +1,93 @@
+{
+  "id": "loud-type",
+  "name": "Loud type",
+  "category": "Editorial",
+  "ratio": "4:5",
+  "slideCount": 4,
+  "background": {
+    "type": "solid",
+    "color": "#1f3bff"
+  },
+  "tags": ["blue", "neon", "poster", "music", "concert", "bold", "big"],
+  "layers": [
+    {
+      "type": "text",
+      "x": 720,
+      "y": 112,
+      "width": 1440,
+      "height": 196,
+      "text": "MAKE SOME NOISE",
+      "fontFamily": "Anton",
+      "fontSize": 196,
+      "color": "#d8ff3e",
+      "lineHeight": 1,
+      "letterSpacing": 2
+    },
+    {
+      "type": "photo",
+      "x": 185,
+      "y": 350,
+      "width": 250,
+      "height": 200,
+      "placeholder": "#8795ff"
+    },
+    {
+      "type": "photo",
+      "x": 435,
+      "y": 305,
+      "width": 210,
+      "height": 190,
+      "placeholder": "#c4ccff"
+    },
+    {
+      "type": "photo",
+      "x": 780,
+      "y": 320,
+      "width": 320,
+      "height": 260,
+      "placeholder": "#0f1f99"
+    },
+    {
+      "type": "photo",
+      "x": 1080,
+      "y": 340,
+      "width": 200,
+      "height": 220,
+      "placeholder": "#aab5ff"
+    },
+    {
+      "type": "photo",
+      "x": 1300,
+      "y": 285,
+      "width": 200,
+      "height": 210,
+      "placeholder": "#6f7fff"
+    },
+    {
+      "type": "text",
+      "x": 435,
+      "y": 419.7,
+      "width": 210,
+      "height": 15.4,
+      "text": "VOL. 01",
+      "fontFamily": "Space Mono",
+      "fontSize": 14,
+      "color": "#ffffff",
+      "bold": true,
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "x": 1300,
+      "y": 409.7,
+      "width": 200,
+      "height": 15.4,
+      "text": "PLAY IT AGAIN",
+      "fontFamily": "Space Mono",
+      "fontSize": 14,
+      "color": "#ffffff",
+      "bold": true,
+      "align": "right"
+    }
+  ]
+}

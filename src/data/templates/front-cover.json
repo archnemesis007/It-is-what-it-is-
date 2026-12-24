@@ -1,0 +1,117 @@
+{
+  "id": "front-cover",
+  "name": "Front cover",
+  "category": "Editorial",
+  "ratio": "4:5",
+  "slideCount": 4,
+  "pick": true,
+  "background": {
+    "type": "solid",
+    "color": "#e9e4f0"
+  },
+  "tags": ["magazine", "fashion", "cover", "vogue", "purple", "portrait"],
+  "layers": [
+    {
+      "type": "photo",
+      "x": 180,
+      "y": 225,
+      "width": 360,
+      "height": 450,
+      "placeholder": "#a594b8"
+    },
+    {
+      "type": "text",
+      "x": 180,
+      "y": 73,
+      "width": 332,
+      "height": 118,
+      "text": "MUSE",
+      "fontFamily": "Bodoni Moda Variable",
+      "fontSize": 118,
+      "color": "#ffffff",
+      "lineHeight": 1
+    },
+    {
+      "type": "text",
+      "x": 120,
+      "y": 401.9,
+      "width": 200,
+      "height": 19.8,
+      "text": "The quiet issue",
+      "fontFamily": "Bodoni Moda Variable",
+      "fontSize": 18,
+      "color": "#ffffff",
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "x": 540,
+      "y": 84.1,
+      "width": 260,
+      "height": 88.2,
+      "text": "Dressed for\nnobody else",
+      "fontFamily": "Bodoni Moda Variable",
+      "fontSize": 42,
+      "color": "#2a2233",
+      "lineHeight": 1.05,
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "x": 535,
+      "y": 159.43,
+      "width": 250,
+      "height": 18.85,
+      "text": "Say who, where and why here. Two or three short lines are plenty.",
+      "fontFamily": "Schibsted Grotesk Variable",
+      "fontSize": 13,
+      "color": "#5a5066",
+      "lineHeight": 1.45,
+      "align": "left"
+    },
+    {
+      "type": "photo",
+      "x": 485,
+      "y": 350,
+      "width": 150,
+      "height": 200,
+      "placeholder": "#cbbfd8"
+    },
+    {
+      "type": "photo",
+      "x": 760,
+      "y": 320,
+      "width": 340,
+      "height": 260,
+      "placeholder": "#7d6c94"
+    },
+    {
+      "type": "text",
+      "x": 880,
+      "y": 67,
+      "width": 360,
+      "height": 54,
+      "text": "“wear it twice”",
+      "fontFamily": "Pinyon Script",
+      "fontSize": 54,
+      "color": "#7a2f5d",
+      "lineHeight": 1
+    },
+    {
+      "type": "photo",
+      "x": 1080,
+      "y": 260,
+      "width": 240,
+      "height": 300,
+      "placeholder": "#d9c7c0"
+    },
+    {
+      "type": "photo",
+      "x": 1335,
+      "y": 245,
+      "width": 210,
+      "height": 410,
+      "placeholder": "#5b4d6e"
+    }
+  ]
+}

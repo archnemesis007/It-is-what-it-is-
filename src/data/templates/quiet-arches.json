@@ -1,0 +1,96 @@
+{
+  "id": "quiet-arches",
+  "name": "Quiet arches",
+  "category": "Minimal",
+  "ratio": "4:5",
+  "slideCount": 4,
+  "pick": true,
+  "background": {
+    "type": "solid",
+    "color": "#e4e8e1"
+  },
+  "tags": ["calm", "green", "soft", "shapes", "interior", "wedding"],
+  "layers": [
+    {
+      "type": "photo",
+      "x": 180,
+      "y": 230,
+      "width": 240,
+      "height": 320,
+      "placeholder": "#93a392",
+      "mask": "arch"
+    },
+    {
+      "type": "photo",
+      "x": 415,
+      "y": 270,
+      "width": 170,
+      "height": 240,
+      "placeholder": "#c7b7a3",
+      "mask": "arch"
+    },
+    {
+      "type": "photo",
+      "x": 650,
+      "y": 230,
+      "width": 240,
+      "height": 320,
+      "placeholder": "#6f8277",
+      "mask": "arch"
+    },
+    {
+      "type": "photo",
+      "x": 1130,
+      "y": 230,
+      "width": 240,
+      "height": 320,
+      "placeholder": "#b9a08c",
+      "mask": "arch"
+    },
+    {
+      "type": "photo",
+      "x": 1335,
+      "y": 305,
+      "width": 110,
+      "height": 170,
+      "placeholder": "#7d9187",
+      "mask": "arch"
+    },
+    {
+      "type": "text",
+      "x": 890,
+      "y": 192,
+      "width": 180,
+      "height": 84,
+      "text": "slow\nmornings",
+      "fontFamily": "Cormorant Garamond Variable",
+      "fontSize": 42,
+      "color": "#2f3a33",
+      "lineHeight": 1,
+      "italic": true,
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "x": 887,
+      "y": 270.4,
+      "width": 170,
+      "height": 16.8,
+      "text": "Notes from a week with nowhere to be.",
+      "fontFamily": "Schibsted Grotesk Variable",
+      "fontSize": 12,
+      "color": "#5d6a61",
+      "lineHeight": 1.4,
+      "align": "left"
+    },
+    {
+      "type": "shape",
+      "x": 720,
+      "y": 405.75,
+      "width": 1440,
+      "height": 1.5,
+      "fill": "#2f3a33",
+      "shape": "line"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { Minus, Plus } from 'lucide-react'
+import { Minus, Plus, Smartphone, Square } from 'lucide-react'
 import { useState } from 'react'
 import { createDoc } from '@/core/factory'
 import { MAX_SLIDES, type Doc, type Ratio } from '@/core/types'
@@ -26,6 +26,16 @@ export function CreateDialog({ onCreate, onClose }: CreateDialogProps) {
   return (
     <Dialog title="New blank project" onClose={onClose}>
       <div className="grid gap-5">
+        <div className="grid grid-cols-2 gap-2">
+          <Button onClick={() => onCreate('Untitled post', createDoc({ slideCount: 1 }))}>
+            <Square size={18} aria-hidden /> Single post
+          </Button>
+          <Button
+            onClick={() => onCreate('Untitled story', createDoc({ ratio: '9:16', slideCount: 1 }))}
+          >
+            <Smartphone size={18} aria-hidden /> Story
+          </Button>
+        </div>
         <Choice
           label="Type"
           value={mode}

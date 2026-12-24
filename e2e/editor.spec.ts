@@ -76,7 +76,7 @@ test('a file that is not an image is reported, and the rest are still added', as
 test('the home screen never scrolls sideways', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
-  await expect(page.getByRole('button', { name: 'Use Camera roll' })).toBeInViewport()
+  await expect(page.getByRole('button', { name: 'Use Kraft pages' })).toBeInViewport()
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   )

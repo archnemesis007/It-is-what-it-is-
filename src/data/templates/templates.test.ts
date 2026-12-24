@@ -26,7 +26,7 @@ const LAYER_KEYS: Record<string, string[]> = {
     'flow',
     'curve',
   ],
-  shape: ['shape', 'fill', 'cornerRadius'],
+  shape: ['shape', 'fill', 'cornerRadius', 'border'],
   sticker: ['sticker', 'colors', 'flipX', 'flipY', 'date', 'number'],
   overlay: ['overlay', 'colors', 'flipX', 'flipY'],
 }
@@ -47,6 +47,22 @@ const SHARED_KEYS = [
 it('registers every template file under a unique id', () => {
   const files = readdirSync(new URL('.', import.meta.url)).filter((name) => name.endsWith('.json'))
   expect(templates.map(({ id }) => `${id}.json`).toSorted()).toEqual(files.toSorted())
+})
+
+it('has several in every category', () => {
+  for (const category of TEMPLATE_CATEGORIES) {
+    expect(
+      templates.filter((template) => template.category === category).length,
+      category,
+    ).toBeGreaterThanOrEqual(3)
+  }
+})
+
+it('says what a profile grid is', () => {
+  for (const { rows, category, ratio, slideCount } of templates) {
+    expect(rows !== undefined).toBe(category === 'Profile grid')
+    if (rows) expect([ratio, slideCount]).toEqual(['3:4', 3])
+  }
 })
 
 const fonts = readFileSync(new URL('../fonts.ts', import.meta.url), 'utf8')
@@ -74,7 +90,7 @@ describe.each(templates.map((template) => [template.name, template] as const))(
         x: 0,
         y: 0,
         width: template.slideCount * SLIDE_WIDTH,
-        height: SLIDE_HEIGHT[template.ratio],
+        height: SLIDE_HEIGHT[template.ratio] * (template.rows ?? 1),
       }
       for (const element of instantiateTemplate(template).elements) {
         expect(intersects(boundingBox(element), board)).toBe(true)
@@ -82,7 +98,8 @@ describe.each(templates.map((template) => [template.name, template] as const))(
       }
     })
 
-    it('has something crossing a cut line', () => {
+    // A story of one slide has no cut line.
+    it.skipIf(template.slideCount === 1)('has something crossing a cut line', () => {
       const crosses = instantiateTemplate(template).elements.some((element) => {
         const box = boundingBox(element)
         const last = Math.floor((box.x + box.width - 1) / SLIDE_WIDTH)
