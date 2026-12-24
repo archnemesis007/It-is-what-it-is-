@@ -165,6 +165,10 @@ slides to `SlidesPlugin.java`. The service worker is off there: its files are in
 would hide an update. The phone's Back button arrives as a `nativeback` event; anything that opens over the
 editor uses `useBackButton`, which `Dialog` already does.
 
+**Backups.** `core/backup.ts` describes the file: a list, then the photos end to end. It is not a ZIP, because
+reading or writing one takes all the photos into memory at once. Old backups must always open, so a change to
+its layout needs a new `BACKUP_VERSION` and code for both. Drafts inside go through `migrate.ts` like any other.
+
 **Updates.** `scripts/sw.js` keeps the whole app on the device. A new version downloads in the background
 and waits until someone taps Update on the home screen, or closes the app. It never interrupts the
 editor. Service workers are off in `npm run dev`, so test updates with `e2e/updates.spec.ts`.

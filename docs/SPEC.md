@@ -86,9 +86,9 @@ for; nothing is gated today.
 | T2  | Five fonts: serif, sans, poster, typewriter, script                     | Built  |
 | T3  | Font browser with groups, recent, favourites, and your own font files   | M4     |
 | T4  | Size, alignment, letter spacing, line height, colour                    | Built  |
-| T5  | Bold, italic, underline, strikethrough, justify, upper/lower/title case | M4     |
+| T5  | Bold, italic, underline, strikethrough, justify, upper/lower/title case | Built  |
 | T6  | Background: box, pill, per-line highlight                               | Built  |
-| T7  | Outline and shadow controls                                             | M4     |
+| T7  | Outline and shadow controls                                             | Built  |
 | T8  | Curved and vertical text; gradient fill                                 | M4     |
 
 ## 6. Backgrounds, shapes and stickers
@@ -153,7 +153,7 @@ All M5, and a natural Pro feature.
 | R3  | Old drafts keep opening after updates                                | Built                                |
 | R4  | Clear message for files that cannot be read, or when storage is full | Built                                |
 | R5  | Installs from a link, works offline, updates itself                  | Built, not yet tried on a real phone |
-| R6  | Export and import a project file as a backup                         | M6                                   |
+| R6  | Export and import a project file as a backup                         | Built                                |
 | R7  | Accounts and cloud sync                                              | Undecided                            |
 
 ## Not copying

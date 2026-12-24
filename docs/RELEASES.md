@@ -56,15 +56,15 @@ uninstall first. If you do uninstall, tick **Keep app data** when Android offers
 - **The version code** always goes up.
 - **The update test.** Before publishing, `scripts/android/test-update.mjs` installs the newest published
   version on an emulator, makes a draft with a photo, installs the new version over it, and compares
-  everything stored. If anything differs, nothing is published.
+  everything stored. Then it makes a backup, removes the app, installs it again and restores the backup. If anything differs, nothing is published.
 
 An older version cannot go over a newer one, so fix a bad version with a newer one.
 
 ### What it cannot do
 
 It has no internet permission, so it cannot send photos anywhere, and it cannot tell you about new versions.
-Look at Releases for those. Drafts made in the browser do not move into the app: that needs the backup file
-(step 24).
+Look at Releases for those. Drafts made in the browser do not move into the app by themselves: use **Back
+up** there, then **Restore** in the app.
 
 ## App Store and Play Store, later
 

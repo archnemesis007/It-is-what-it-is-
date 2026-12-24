@@ -21,11 +21,13 @@ import {
   renameProject,
   requestPersistence,
   saveProject,
+  saveThumbnail,
   type Draft,
 } from '@/storage/projects'
 import { Button, IconButton } from '@/ui/Button'
 import { Choice } from '@/ui/Choice'
 import { Dialog } from '@/ui/Dialog'
+import { BackupDialog, RestoreButton } from './Backup'
 import { CreateDialog } from './CreateDialog'
 import { InstallButton, UpdateNotice } from './AppShell'
 import { Strip } from './Strip'
@@ -38,6 +40,7 @@ export function HomeScreen() {
   const navigate = useNavigate()
   const [drafts, setDrafts] = useState<Draft[]>([])
   const [creating, setCreating] = useState(false)
+  const [backingUp, setBackingUp] = useState(false)
   const [deleting, setDeleting] = useState<Project | null>(null)
   const [category, setCategory] = useState<TemplateCategory | 'All'>('All')
   const [error, setError] = useState<string | null>(null)
@@ -57,6 +60,8 @@ export function HomeScreen() {
     try {
       const project = createProject(name, await fitDocText(doc))
       await saveProject(project)
+      // The editor makes one only after an edit.
+      void renderThumbnail(project.doc).then((image) => saveThumbnail(project.id, image))
       void requestPersistence()
       await navigate(`/edit/${project.id}`)
     } catch {
@@ -89,11 +94,20 @@ export function HomeScreen() {
         </p>
       )}
 
-      {drafts.length > 0 && (
-        <section aria-labelledby="drafts" className="mb-12">
-          <h2 id="drafts" className="mb-3 text-2xl font-semibold">
+      {/* Before the templates, as someone on a new phone looks for their work first. */}
+      <section aria-labelledby="drafts" className="mb-12">
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <h2 id="drafts" className="mr-auto text-2xl font-semibold">
             Drafts
           </h2>
+          {drafts.length > 0 && <Button onClick={() => setBackingUp(true)}>Back up</Button>}
+          <RestoreButton onRestored={() => void refresh()} />
+        </div>
+        {drafts.length === 0 ? (
+          <p className="text-sm text-muted">
+            None yet. Start with New blank or a template, or restore a backup.
+          </p>
+        ) : (
           <ul className="flex gap-5 overflow-x-auto pb-3">
             {drafts.map(({ project, thumbnail }) => (
               <li key={project.id} className="w-max max-w-[85vw] shrink-0 sm:max-w-md">
@@ -140,8 +154,8 @@ export function HomeScreen() {
               </li>
             ))}
           </ul>
-        </section>
-      )}
+        )}
+      </section>
 
       <section aria-labelledby="templates">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -177,6 +191,7 @@ export function HomeScreen() {
           onCreate={(name, doc) => void start(name, doc)}
         />
       )}
+      {backingUp && <BackupDialog onClose={() => setBackingUp(false)} />}
       {deleting && (
         <Dialog title={`Delete “${deleting.name}”?`} onClose={() => setDeleting(null)}>
           <p className="mb-5 text-sm">

@@ -2,4 +2,5 @@
 <resources>
     <string name="app_name">Carousel Studio</string>
     <string name="share_slides">Share slides</string>
+    <string name="share_backup">Send a copy of the backup</string>
 </resources>

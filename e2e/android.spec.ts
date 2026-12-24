@@ -3,7 +3,14 @@ import { createBlank } from './helpers'
 
 interface Call {
   method: string
-  options: { name?: string; type?: string; uri?: string; files?: string[]; first?: boolean }
+  options: {
+    name?: string
+    type?: string
+    uri?: string
+    files?: string[]
+    first?: boolean
+    data?: string
+  }
 }
 declare global {
   interface Window {
@@ -17,14 +24,21 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     window.calls = []
     window.failOn = ''
-    const methods = ['save', 'remove', 'stage', 'share'].map((name) => ({ name, rtype: 'promise' }))
+    const plugin = (name: string, methods: string[]) => ({
+      name,
+      methods: methods.map((method) => ({ name: method, rtype: 'promise' })),
+    })
     Object.assign(window, {
       androidBridge: { postMessage() {} },
       Capacitor: {
-        PluginHeaders: [{ name: 'Slides', methods }],
+        PluginHeaders: [
+          plugin('Slides', ['save', 'remove', 'stage', 'share']),
+          plugin('Backup', ['open', 'write', 'close', 'cancel', 'share']),
+        ],
         nativePromise: async (_plugin: string, method: string, options: Call['options']) => {
           window.calls.push({ method, options })
           if (window.failOn && options.name?.includes(window.failOn)) throw new Error('full')
+          if (method === 'close') return { uri: 'saved:backup' }
           return method === 'stage' ? { file: options.name } : { uri: `saved:${options.name}` }
         },
       },
@@ -85,4 +99,19 @@ test('Back closes one thing at a time, then goes home, then leaves the app', asy
     .toBe(true)
   await expect(page.getByRole('button', { name: 'Open Untitled carousel' })).toBeVisible()
   expect(await page.evaluate(back)).toBe(true)
+})
+
+test('the app writes a backup to Downloads in pieces', async ({ page }) => {
+  await createBlank(page, 1)
+  await page.getByRole('button', { name: 'Shape', exact: true }).click()
+  await page.waitForTimeout(1500)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Back up' }).click()
+  await page.getByRole('button', { name: 'Save backup' }).click()
+  await expect(page.getByText('to your Downloads folder')).toBeVisible()
+  await page.getByRole('button', { name: 'Send a copy' }).click()
+  const calls = await page.evaluate(() => window.calls)
+  expect(calls.map(({ method }) => method)).toEqual(['open', 'write', 'close', 'share'])
+  expect(Buffer.from(calls[1]!.options.data!, 'base64').toString('latin1')).toMatch(/^CAROUSEL/)
+  expect(calls[3]!.options).toEqual({ uri: 'saved:backup' })
 })

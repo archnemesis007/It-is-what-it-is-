@@ -1,4 +1,5 @@
 import { Capacitor, registerPlugin } from '@capacitor/core'
+import { toBase64 } from './base64'
 
 /** Whether this is the Android app, not a web page. */
 export const isApp = Capacitor.isNativePlatform()
@@ -14,19 +15,11 @@ interface SlidesPlugin {
 interface Picture {
   name: string
   type: string
-  /** Base64, the only way to pass bytes to Android. */
+  /** Base64. */
   data: string
 }
 
 const Slides = registerPlugin<SlidesPlugin>('Slides')
-
-const toBase64 = (file: File) =>
-  new Promise<string>((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve((reader.result as string).split(',')[1]!)
-    reader.onerror = () => reject(reader.error ?? new Error('The slide could not be read.'))
-    reader.readAsDataURL(file)
-  })
 
 /**
  * Saves all the slides to the gallery, or none. The last goes in first: galleries and Instagram put the

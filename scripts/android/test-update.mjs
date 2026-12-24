@@ -83,6 +83,54 @@ const stored = (page) =>
     return { address: location.origin, projects, photos }
   })
 
+/** Taps something outside the app, by the text on it. False if it does not appear. */
+async function tap(pattern, tries = 10) {
+  for (let i = 0; i < tries; i++) {
+    adb('shell', 'uiautomator', 'dump', '/sdcard/window.xml')
+    const window = adb('shell', 'cat', '/sdcard/window.xml')
+    for (const [node] of window.matchAll(/<node [^>]*>/g)) {
+      const label = /text="([^"]*)"/.exec(node)[1] || /content-desc="([^"]*)"/.exec(node)[1]
+      if (!pattern.test(label)) continue
+      const [left, top, right, bottom] = /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/
+        .exec(node)
+        .slice(1)
+        .map(Number)
+      adb('shell', 'input', 'tap', `${(left + right) / 2}`, `${(top + bottom) / 2}`)
+      return true
+    }
+    await pause(1500)
+  }
+  return false
+}
+
+/** What someone does who loses the app: saves a backup, starts again with nothing, and picks the file. */
+async function backUpAndRestore(app) {
+  await app.page.getByRole('button', { name: 'Back to drafts' }).click()
+  await app.button('Back up').click()
+  await app.button('Save backup').click()
+  await app.page.getByText('to your Downloads folder').waitFor()
+  screen('7-backed-up')
+  await app.device.close()
+
+  adb('uninstall', APP)
+  adb('install', newer)
+  app = await start()
+  assert.deepEqual((await stored(app.page)).projects, [])
+  await app.button('Restore').click()
+  const backup = /^Carousel-Studio-.*\.carousel$/
+  if (!(await tap(backup, 5))) {
+    await tap(/^Show roots$/)
+    await tap(/^Downloads$/)
+    assert(await tap(backup), 'The backup is not in the file picker')
+  }
+  await app.page.getByText('Restored 1 draft.').waitFor()
+  await previews(app.page)
+  screen('8-restored')
+  const restored = await stored(app.page)
+  await app.device.close()
+  return restored
+}
+
 async function run() {
   adb('install', older)
   const before = version()
@@ -173,10 +221,17 @@ async function run() {
   await app.button('Export').click()
   await app.button('Save to gallery').isEnabled()
   await app.page.getByText('All 3 slides').waitFor()
-  await app.device.close()
+  await app.button('Close').click()
+  const restored = await backUpAndRestore(app)
+  assert.deepEqual(restored.photos, drafts.photos)
+  // The newer version may have upgraded the draft's format, so only what never changes is compared.
+  const essence = ({ projects }) =>
+    projects.map(({ id, name, updatedAt, doc }) => [id, name, updatedAt, doc.elements.length])
+  assert.deepEqual(essence(restored), essence(drafts))
   console.log(
     `::notice title=Update tested::${before.name} (${before.code}) to ${after.name} (${after.code}): ` +
       `${drafts.projects.length} draft and ${drafts.photos.length} photo unchanged. ` +
+      `Then backed up, uninstalled, reinstalled and restored, also unchanged. ` +
       `Saved to the gallery: ${saved.map(({ name, size }) => `${name} ${size}`).join(', ')}. ` +
       `Home previews of drafts and templates: ${home}, after the update ${again}`,
   )
