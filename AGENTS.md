@@ -60,6 +60,10 @@ and its keys in `templates.test.ts`. TypeScript points out most of what you miss
 **Add a look.** Add its name to `LookName` in `core/types.ts`, its numbers to `LOOKS` in `core/looks.ts`, and
 its label to `CHOICES` in `LooksPanel.tsx`. Never rename a shipped look; saved drafts depend on it.
 
+**Add a sticker.** Add it to `STICKERS` in `core/stickerArt.ts`; the library, search and tests pick it up.
+Draw it ourselves or check its licence. Never rename the `id` of a shipped sticker or change its
+drawing; saved drafts store only the `id`.
+
 **Make a list reorderable.** Use `useReorder` from `src/ui`, as the Layers and Slides panels do.
 
 **Add a font.** Install its Fontsource package, import it and list it in `data/fonts.ts`. Check its

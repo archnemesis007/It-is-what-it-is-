@@ -1,5 +1,8 @@
 import { NO_ADJUSTMENTS } from './adjustments'
 import { DEFAULT_CROP } from './crop'
+import { DEFAULT_SHADOW } from './shadow'
+import type { Sticker } from './stickerArt'
+import { today } from './stickers'
 import {
   SCHEMA_VERSION,
   type Border,
@@ -9,6 +12,7 @@ import {
   type Project,
   type ShapeElement,
   type Slide,
+  type StickerElement,
   type TextElement,
 } from './types'
 
@@ -93,3 +97,21 @@ export function createText(init: Placement & Partial<TextElement>): TextElement 
 export function createShape(init: Placement & Partial<ShapeElement>): ShapeElement {
   return { ...base(), type: 'shape', shape: 'rect', fill: '#15181a', cornerRadius: 0, ...init }
 }
+
+/** A sticker as it comes from the library, at the size it was drawn. */
+export const createSticker = (
+  { id, width, height, colors, dated, raised }: Sticker,
+  init: Pick<Placement, 'x' | 'y'> & Partial<StickerElement>,
+): StickerElement => ({
+  ...base(),
+  type: 'sticker',
+  sticker: id,
+  width,
+  height,
+  colors,
+  flipX: false,
+  flipY: false,
+  date: dated ? today() : null,
+  ...(raised && { shadow: { ...DEFAULT_SHADOW, opacity: 0.25, blur: 10, distance: 4 } }),
+  ...init,
+})

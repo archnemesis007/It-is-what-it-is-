@@ -1,10 +1,18 @@
 import { CaretsToAxisDashedHorizontal, CaretsToAxisDashedVertical, RotateCw } from 'lucide-react'
 import { useState } from 'react'
 import { fitTextHeight } from '@/canvas/text'
-import { flipPhoto, moveLayers, quarterTurn, type LayerMove } from '@/core/elements'
+import { flip, moveLayers, quarterTurn, type LayerMove } from '@/core/elements'
 import { canHaveChin, hasCorners } from '@/core/frames'
 import { isLight } from '@/core/palette'
-import type { Element, PhotoElement, ShapeElement, TextBackground, TextElement } from '@/core/types'
+import { findSticker } from '@/core/stickers'
+import type {
+  Element,
+  PhotoElement,
+  ShapeElement,
+  StickerElement,
+  TextBackground,
+  TextElement,
+} from '@/core/types'
 import { FONTS, loadFonts } from '@/data/fonts'
 import { useEditor } from '@/state/editor'
 import { Button } from '@/ui/Button'
@@ -265,6 +273,11 @@ const MOVES: { move: LayerMove; label: string }[] = [
   { move: 'back', label: 'To back' },
 ]
 
+/** Empty frames have nothing to mirror, and a mirrored date could not be read. */
+const canFlip = (element: Element): element is PhotoElement | StickerElement =>
+  (element.type === 'photo' && !!element.assetId) ||
+  (element.type === 'sticker' && !findSticker(element.sticker)?.dated)
+
 export function ArrangePanel({ element }: { element: Element }) {
   const { set, preview, settle } = useElementEdits(element.id)
   const { apply } = useEditor.getState()
@@ -279,12 +292,12 @@ export function ArrangePanel({ element }: { element: Element }) {
         ))}
       </div>
       <div className="flex flex-wrap gap-2">
-        {element.type === 'photo' && element.assetId && (
+        {canFlip(element) && (
           <>
-            <Button onClick={() => set(flipPhoto(element, true))}>
+            <Button onClick={() => set(flip(element, true))}>
               <CaretsToAxisDashedVertical size={18} aria-hidden /> Flip across
             </Button>
-            <Button onClick={() => set(flipPhoto(element, false))}>
+            <Button onClick={() => set(flip(element, false))}>
               <CaretsToAxisDashedHorizontal size={18} aria-hidden /> Flip down
             </Button>
           </>

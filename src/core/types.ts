@@ -7,7 +7,7 @@
  */
 
 /** Bump when the shape changes, and add a step to core/migrate.ts. */
-export const SCHEMA_VERSION = 9
+export const SCHEMA_VERSION = 10
 
 /** Every slide is this wide in logical px, whatever its ratio. Export multiplies by EXPORT_SCALE. */
 export const SLIDE_WIDTH = 360
@@ -181,7 +181,20 @@ export interface ShapeElement extends ElementBase {
   cornerRadius: number
 }
 
-export type Element = PhotoElement | TextElement | ShapeElement
+export interface StickerElement extends ElementBase {
+  type: 'sticker'
+  /** The id of a drawing in stickerArt.ts. */
+  sticker: string
+  /** One colour, or two for drawings with a pattern. */
+  colors: string[]
+  /** Mirrors the drawing inside its box. */
+  flipX: boolean
+  flipY: boolean
+  /** "2026-12-05", for stickers that show a date. */
+  date: string | null
+}
+
+export type Element = PhotoElement | TextElement | ShapeElement | StickerElement
 
 export interface Slide {
   id: string

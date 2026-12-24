@@ -142,6 +142,14 @@ shadows show through see-through elements and blend along with them, so `CastSha
 separately, from the element's real outline, and only outside it. A shadow keeps its direction on the slide
 when its element turns.
 
+**A sticker is a function, not a picture.** Each one in `core/stickerArt.ts` returns paths and text for a
+given size, so tape gets longer without stretching its stripes. `stretch` says which side sets the size of
+the pattern; without it the sticker keeps its proportions. Parts are painted `main` or `second`, which the
+person can recolour, or `dark` or `light`, for shading. `canvas/paintSticker.ts` draws them for the canvas,
+the export and the library. Sticker shadows always go through `CastShadow`, as a sticker can have
+see-through parts. A `hollow` one, such as the viewfinder, lets taps through to what is inside it. Date
+stickers use fonts, so `loadDocFonts` loads those too.
+
 **Updates.** `scripts/sw.js` keeps the whole app on the device. A new version downloads in the background
 and waits until someone taps Update on the home screen, or closes the app. It never interrupts the
 editor. Service workers are off in `npm run dev`, so test updates with `e2e/updates.spec.ts`.

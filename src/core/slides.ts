@@ -1,3 +1,4 @@
+import { stretchesFreely } from './stickers'
 import { createSlide, newId } from './factory'
 import { slideHeight, slideIndexAt } from './geometry'
 import { boundsOf, regroupCopies } from './groups'
@@ -34,6 +35,8 @@ function ownersIn(doc: Doc): (element: Element) => number {
 function spanOf(element: Element): { left: number; right: number } | null {
   // Text wraps to its width, so stretching it would reflow the words.
   if (element.type === 'text') return null
+  // An arrow would be pulled out of shape. Tape only gets longer.
+  if (element.type === 'sticker' && !stretchesFreely(element)) return null
   const cos = Math.abs(Math.cos((element.rotation * Math.PI) / 180))
   // Turned further than about 30 degrees, it crosses the slides rather than running along them.
   if (cos < 0.86) return null
@@ -81,7 +84,7 @@ function makeRoom(doc: Doc, index: number, continuePhotos: boolean): Element[] {
       const inside = span.left < at - 0.5 && span.right > at + 0.5
       // A strip that runs to the last edge carries on. A photo there is a finished picture, and
       // stretching would crop it differently, so a slide added after it is left empty.
-      const carriesOn = element.type === 'shape' || continuePhotos
+      const carriesOn = element.type !== 'photo' || continuePhotos
       if (atEnd ? carriesOn && span.right > at - 0.5 : inside) {
         const after = Math.max(0, span.right - at) / (span.right - span.left)
         return stretch(element, span.left, span.right + SLIDE_WIDTH, SLIDE_WIDTH, after)

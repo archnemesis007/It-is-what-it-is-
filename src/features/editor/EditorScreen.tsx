@@ -16,6 +16,7 @@ import { PreviewDialog } from '../preview/PreviewDialog'
 import { addPhotos, visibleSlide } from './addPhotos'
 import { Dock, type Panel } from './Dock'
 import { LayersPanel } from './LayersPanel'
+import { StickerLibrary } from './StickerLibrary'
 import { useAutosave, type SaveStatus } from './useAutosave'
 import { useShortcuts } from './useShortcuts'
 
@@ -31,7 +32,7 @@ export function EditorScreen() {
   const { projectId } = useParams()
   const navigate = useNavigate()
   const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading')
-  const [dialog, setDialog] = useState<'preview' | 'export' | null>(null)
+  const [dialog, setDialog] = useState<'preview' | 'export' | 'stickers' | null>(null)
   const [panel, setPanel] = useState<Panel | null>(null)
   const [layersOpen, setLayersOpen] = useState(false)
   const [notice, setNotice] = useState<{ text: string; busy?: boolean } | null>(null)
@@ -160,7 +161,12 @@ export function EditorScreen() {
         {layersOpen && state === 'ready' && <LayersPanel onClose={() => setLayersOpen(false)} />}
       </div>
 
-      <Dock panel={panel} setPanel={openPanel} onPickPhotos={pickPhotos} />
+      <Dock
+        panel={panel}
+        setPanel={openPanel}
+        onPickPhotos={pickPhotos}
+        onPickSticker={() => setDialog('stickers')}
+      />
 
       <input
         ref={fileInput}
@@ -177,6 +183,15 @@ export function EditorScreen() {
       />
 
       {dialog === 'preview' && <PreviewDialog onClose={() => setDialog(null)} />}
+      {dialog === 'stickers' && (
+        <StickerLibrary
+          onClose={() => setDialog(null)}
+          onAdded={() => {
+            setDialog(null)
+            openPanel('sticker')
+          }}
+        />
+      )}
       {dialog === 'export' && <ExportDialog onClose={() => setDialog(null)} />}
     </div>
   )

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { assetIdsIn, autoFill, flipPhoto, moveLayers, moveLayerTo, quarterTurn } from './elements'
+import { assetIdsIn, autoFill, flip, moveLayers, moveLayerTo, quarterTurn } from './elements'
 import { createDoc, createPhoto } from './factory'
 
 const frame = (id: string, x: number, y: number) => createPhoto({ id, x, y, width: 50, height: 50 })
@@ -60,11 +60,11 @@ describe('moveLayers', () => {
 it('flips a photo the way it looks, even on its side', () => {
   const photo = createPhoto({ x: 0, y: 0, width: 40, height: 20 })
   const leaning = createPhoto({ ...photo, crop: { angle: 7 } })
-  expect(flipPhoto(leaning, true)).toMatchObject({ flipX: true, crop: { angle: -7 } })
-  expect(flipPhoto(photo, true)).toEqual({ flipX: true })
-  expect(flipPhoto({ ...photo, flipX: true, rotation: 8 }, true)).toEqual({ flipX: false })
-  expect(flipPhoto({ ...photo, rotation: -90 }, true)).toEqual({ flipY: true })
-  expect(flipPhoto({ ...photo, rotation: 90 }, false)).toEqual({ flipX: true })
+  expect(flip(leaning, true)).toMatchObject({ flipX: true, crop: { angle: -7 } })
+  expect(flip(photo, true)).toEqual({ flipX: true })
+  expect(flip({ ...photo, flipX: true, rotation: 8 }, true)).toEqual({ flipX: false })
+  expect(flip({ ...photo, rotation: -90 }, true)).toEqual({ flipY: true })
+  expect(flip({ ...photo, rotation: 90 }, false)).toEqual({ flipX: true })
 })
 
 it('comes back to the start after four quarter turns', () => {

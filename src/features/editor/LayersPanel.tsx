@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import type { Photo } from '@/canvas/photo'
 import { moveLayerTo, removeElements } from '@/core/elements'
 import { slideIndexAt } from '@/core/geometry'
+import { findSticker } from '@/core/stickers'
 import type { Doc, Element } from '@/core/types'
 import { renderElement } from '@/export/renderSlice'
 import { useDoc, useEditor } from '@/state/editor'
@@ -19,6 +20,8 @@ function nameOf(element: Element): string {
       return element.assetId ? 'Photo' : 'Empty frame'
     case 'text':
       return element.text.trim().replace(/\s+/g, ' ') || 'Empty text'
+    case 'sticker':
+      return findSticker(element.sticker)?.name ?? 'Sticker'
     case 'shape':
       return element.shape === 'rect' ? 'Rectangle' : 'Oval'
   }
@@ -70,7 +73,7 @@ export function LayersPanel({ onClose }: { onClose: () => void }) {
       </div>
       {layers.length === 0 && (
         <p className="px-4 py-2 text-sm text-muted">
-          Nothing here yet. Photos, text and shapes you add will be listed front to back.
+          Nothing here yet. Photos, text, shapes and stickers you add will be listed front to back.
         </p>
       )}
       <ul ref={list} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain">

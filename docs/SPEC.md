@@ -93,19 +93,19 @@ for; nothing is gated today.
 
 ## 6. Backgrounds, shapes and stickers
 
-| ID  | Feature                                                                    | Status |
-| --- | -------------------------------------------------------------------------- | ------ |
-| B1  | Solid colour, for all slides or just one                                   | Built  |
-| B2  | Gradient presets                                                           | Built  |
-| B3  | Gradient editor: stops, angle, radial (Pro)                                | M4     |
-| B4  | Eyedropper that samples any point on the canvas                            | M4     |
-| B5  | Photo background with blur and dim                                         | M4     |
-| B6  | Textures: paper, linen, concrete, grain, notebook                          | M4     |
-| S1  | Rectangles and ovals: colour, corners, opacity                             | Built  |
-| S2  | More shapes, lines, outlines; turn any shape into a photo frame            | M4     |
-| S3  | Stickers: tape, paper, film, dates and numbers, doodles, interface bits    | M4     |
-| S4  | Overlays: light leaks, dust, scratches (Screen); shadows, paper (Multiply) | M4     |
-| S5  | Recolour and flip stickers                                                 | M4     |
+| ID  | Feature                                                                                                                                      | Status |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| B1  | Solid colour, for all slides or just one                                                                                                     | Built  |
+| B2  | Gradient presets                                                                                                                             | Built  |
+| B3  | Gradient editor: stops, angle, radial (Pro)                                                                                                  | M4     |
+| B4  | Eyedropper that samples any point on the canvas                                                                                              | M4     |
+| B5  | Photo background with blur and dim                                                                                                           | M4     |
+| B6  | Textures: paper, linen, concrete, grain, notebook                                                                                            | M4     |
+| S1  | Rectangles and ovals: colour, corners, opacity                                                                                               | Built  |
+| S2  | More shapes, lines, outlines; turn any shape into a photo frame                                                                              | M4     |
+| S3  | Stickers: tape, paper, dates, arrows, doodles, camera and interface bits. A first set of 31; film strips and plain numbers are not drawn yet | Built  |
+| S4  | Overlays: light leaks, dust, scratches (Screen); shadows, paper (Multiply)                                                                   | M4     |
+| S5  | Recolour and flip stickers                                                                                                                   | Built  |
 
 ## 7. Templates
 

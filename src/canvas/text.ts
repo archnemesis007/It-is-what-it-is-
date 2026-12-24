@@ -1,6 +1,7 @@
 import Konva from 'konva'
 import type { Point, Rect } from '@/core/geometry'
 import type { Doc, TextElement } from '@/core/types'
+import { stickerFonts } from '@/core/stickers'
 import { loadFonts } from '@/data/fonts'
 
 /** Room a background needs beside the text, compared with above and below it. */
@@ -74,7 +75,13 @@ const texts = (doc: Doc) => doc.elements.filter((element) => element.type === 't
 
 export const loadDocFonts = (doc: Doc): Promise<void> =>
   loadFonts(
-    texts(doc).map((element) => element.fontFamily),
+    doc.elements.flatMap((element) =>
+      element.type === 'text'
+        ? element.fontFamily
+        : element.type === 'sticker'
+          ? stickerFonts(element)
+          : [],
+    ),
     texts(doc)
       .map((element) => element.text)
       .join('') || undefined,

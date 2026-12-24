@@ -5,6 +5,7 @@ import { Group, Image, Layer, Line, Rect, Stage, Transformer } from 'react-konva
 import { NO_ADJUSTMENTS } from '@/core/adjustments'
 import { clampCrop, panCrop, photoPlacement } from '@/core/crop'
 import { windowOf } from '@/core/frames'
+import { isTape, stretchesFreely } from '@/core/stickers'
 import {
   artboardSize,
   boundingBox,
@@ -52,6 +53,9 @@ const hasMouse = window.matchMedia('(pointer: fine)').matches
 const editor = () => useEditor.getState()
 const findElement = (id: string) =>
   editor().history.present.elements.find((element) => element.id === id)
+
+/** Below this height on screen, handles on tape would overlap and leave nowhere to grab it. */
+const THIN = 64
 
 /** Turns the scale the handles applied into real dimensions, so borders and text stay crisp. */
 function resize(element: Element, scaleX: number, scaleY: number, fromSide: boolean): Element {
@@ -131,8 +135,8 @@ function snapResize<T extends Box & { rotation: number }>(
       turned ? { width: height, height: width } : { width, height },
     ),
     sides,
-    // Shapes stretch freely, unless Shift is held.
-    isCorner && (element.type !== 'shape' || sameShape < 1e-6),
+    // Shapes and tape stretch freely, unless Shift is held.
+    isCorner && (!stretchesFreely(element) || sameShape < 1e-6),
     SNAP_DISTANCE / scale,
   )
   const width = size.width * scale
@@ -722,7 +726,7 @@ export function EditorStage({ onPickPhoto, onEditText }: EditorStageProps) {
             onDblTap={events.onDblTap}
             ignoreStroke
             flipEnabled={false}
-            keepRatio={selected?.type !== 'shape'}
+            keepRatio={!selected || !stretchesFreely(selected)}
             enabledAnchors={
               several
                 ? ['top-left', 'top-right', 'bottom-left', 'bottom-right']
@@ -735,7 +739,9 @@ export function EditorStage({ onPickPhoto, onEditText }: EditorStageProps) {
                       'middle-left',
                       'middle-right',
                     ]
-                  : undefined
+                  : selected && isTape(selected) && selected.height * viewport.scale < THIN
+                    ? ['middle-left', 'middle-right']
+                    : undefined
             }
             rotationSnaps={snapping ? ROTATION_DETENTS : []}
             rotationSnapTolerance={4}

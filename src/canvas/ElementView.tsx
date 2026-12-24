@@ -5,9 +5,11 @@ import { cropWindow, frameOnPhoto } from '@/core/crop'
 import { bodyColor, phoneCamera, windowOf } from '@/core/frames'
 import { settingsOf } from '@/core/looks'
 import { shadowOffset } from '@/core/shadow'
-import type { BlendMode, Element, PhotoElement, TextElement } from '@/core/types'
+import { drawSticker, findSticker } from '@/core/stickers'
+import type { BlendMode, Element, PhotoElement, StickerElement, TextElement } from '@/core/types'
 import { CastShadow } from './CastShadow'
 import { traceHole, traceInset, traceMask, traceWindow, windowRadius } from './masks'
+import { paintSticker, traceTaps } from './paintSticker'
 import type { Photo } from './photo'
 import { backgroundBlocks, textAttributes } from './text'
 import { useAdjusted } from './useAdjusted'
@@ -38,7 +40,7 @@ const isLoose = (element: Element) =>
   !bodyColor(element)
 
 const castsApart = (element: Element) =>
-  !!element.shadow && (isLayered(element) || isLoose(element))
+  !!element.shadow && (element.type === 'sticker' || isLayered(element) || isLoose(element))
 
 /** For solid elements, whose shadow can be drawn along with them. */
 const shadowAttributes = (element: Element) => {
@@ -253,6 +255,30 @@ function TextBackdrop({ element }: { element: TextElement }) {
   )
 }
 
+function StickerBody({ element }: { element: StickerElement }) {
+  const { width, height, flipX, flipY } = element
+  return (
+    <Shape
+      width={width}
+      height={height}
+      offsetX={width / 2}
+      offsetY={height / 2}
+      scaleX={flipX ? -1 : 1}
+      scaleY={flipY ? -1 : 1}
+      sceneFunc={({ _context: context }) => {
+        const drawing = drawSticker(element)
+        if (drawing) paintSticker(context, drawing, element.colors)
+      }}
+      hitFunc={({ _context: context }, { colorKey }) => {
+        if (findSticker(element.sticker)?.hollow) return traceTaps(context, element, colorKey)
+        // The whole box, as a thin arrow is hard to hit.
+        context.fillStyle = colorKey
+        context.fillRect(0, 0, width, height)
+      }}
+    />
+  )
+}
+
 function Body(props: { element: Element; photo: Photo | undefined; emptyFrames: EmptyFrames }) {
   const { element } = props
   const { width, height } = element
@@ -276,6 +302,8 @@ function Body(props: { element: Element; photo: Photo | undefined; emptyFrames: 
           />
         </>
       )
+    case 'sticker':
+      return <StickerBody element={element} />
     case 'shape':
       return element.shape === 'ellipse' ? (
         <Ellipse {...paint} radiusX={width / 2} radiusY={height / 2} fill={element.fill} />

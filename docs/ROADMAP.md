@@ -3,7 +3,7 @@
 Build in this order, one session at a time. Every step leaves a working app. IDs such as C7 refer to
 [SPEC.md](SPEC.md).
 
-**Next: session 10.** The app already installs on a phone from a link and updates itself; see
+**Next: session 11.** The app already installs on a phone from a link and updates itself; see
 [RELEASES.md](RELEASES.md).
 
 ## The loop
@@ -11,7 +11,7 @@ Build in this order, one session at a time. Every step leaves a working app. IDs
 Repeat these six moves for every session. Set aside about an hour: the AI builds for part of it, and you
 spend the rest trying things and asking for fixes.
 
-1. **Ask.** Tell your AI tool: `Do session 10 of docs/ROADMAP.md. Only that session.` The steps below hold
+1. **Ask.** Tell your AI tool: `Do session 11 of docs/ROADMAP.md. Only that session.` The steps below hold
    the instructions, so there is nothing else to paste.
 2. **Try it.** The app runs at every stage, so you can always open it. Ask your AI tool for the live
    preview, or run `npm run dev`. Do each step's "Check" yourself, on a phone as well as a computer.
@@ -104,12 +104,7 @@ Before starting a step, see whether [REFERENCES.md](REFERENCES.md) names a proje
 
 ## M4 Creative library
 
-### Step 13: Stickers (S3, S5)
-
-Add a sticker element type using the recipe in AGENTS.md, and a library with categories and search.
-Start with 20 bundled SVGs: tape, paper, arrows, dates. Support recolouring and flipping.
-
-**Check:** put tape across a cut line, recolour it, and export. Both halves line up.
+### Step 13: Stickers (S3, S5). Done
 
 ### Step 14: Overlays and textured backgrounds (S4, B6, B5)
 
@@ -233,7 +228,7 @@ One `can()` check for every Pro feature, store billing with restore, a watermark
 
 | Question                              | Needed by | Suggestion                                                 |
 | ------------------------------------- | --------- | ---------------------------------------------------------- |
-| Who makes the templates and stickers? | Step 13   | Budget for a designer. Code cannot replace this            |
+| Who makes the templates and stickers? | Step 18   | Budget for a designer. Code cannot replace this            |
 | Name and brand                        | Step 25   | Check app stores and trademarks. Do not reference SCRL     |
 | Accounts and sync (R7), or device?    | Step 24   | Device only, with a backup file, until people ask          |
 | What is free?                         | Step 29   | Full photo carousels free; video, cut-outs and 2160 px Pro |

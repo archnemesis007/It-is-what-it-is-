@@ -16,10 +16,11 @@ const current = createProject(
 )
 
 /** The same project as an earlier version of the app would have saved it. */
-function asVersion(version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8): Project {
+function asVersion(version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9): Project {
   const saved = structuredClone(current)
   saved.schemaVersion = version
   for (const element of saved.doc.elements as unknown as Record<string, unknown>[]) {
+    if (version === 9) continue
     if (element.shadow) element.shadow = { color: '#15181a', opacity: 0.3, blur: 14, x: 0, y: 6 }
     if (version === 8) continue
     for (const part of [element.crop, element.border] as Record<string, unknown>[]) {
@@ -56,6 +57,8 @@ it('opens drafts saved by every earlier version', () => {
   expect(migrateProject(asVersion(7))).toEqual(current)
   // 8: when shadows kept how far they fell across and down.
   expect(migrateProject(asVersion(8))).toEqual(current)
+  // 9: before stickers.
+  expect(migrateProject(asVersion(9))).toEqual(current)
 })
 
 it('leaves current drafts alone and refuses newer ones', () => {

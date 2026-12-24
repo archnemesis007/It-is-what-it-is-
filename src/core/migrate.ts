@@ -84,6 +84,10 @@ export function migrateProject(saved: Project): Project {
       return { ...element, shadow: { ...shadow, distance, angle } }
     })
   }
+  if (project.schemaVersion < 10) {
+    // 10: stickers. Nothing to change, but older versions of the app cannot draw them.
+    project = { ...project, schemaVersion: 10 }
+  }
   return project
 }
 

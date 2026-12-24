@@ -2,7 +2,7 @@ import { DEFAULT_CROP } from './crop'
 import { newId } from './factory'
 import { slideIndexAt } from './geometry'
 import { regroupCopies } from './groups'
-import type { Doc, Element, PhotoElement } from './types'
+import type { Doc, Element, PhotoElement, StickerElement } from './types'
 
 export type ElementPatch = Partial<Omit<Element, 'id' | 'type'>> & Record<string, unknown>
 export type LayerMove = 'forward' | 'backward' | 'front' | 'back'
@@ -14,15 +14,16 @@ export function quarterTurn({ rotation }: Element): number {
 }
 
 /**
- * Mirrors a photo the way it looks on screen: across swaps left and right. Once a photo is on its
+ * Mirrors a photo or sticker the way it looks on screen: across swaps left and right. Once it is on its
  * side, its own left and right have become top and bottom.
  */
-export function flipPhoto(photo: PhotoElement, across: boolean) {
-  const onItsSide = Math.abs(Math.round(photo.rotation / 90)) % 2 === 1
+export function flip(element: PhotoElement | StickerElement, across: boolean) {
+  const onItsSide = Math.abs(Math.round(element.rotation / 90)) % 2 === 1
   return {
-    ...(across === onItsSide ? { flipY: !photo.flipY } : { flipX: !photo.flipX }),
+    ...(across === onItsSide ? { flipY: !element.flipY } : { flipX: !element.flipX }),
     // In a mirror, a photo that leaned to the left leans to the right.
-    ...(photo.crop.angle !== 0 && { crop: { ...photo.crop, angle: -photo.crop.angle } }),
+    ...(element.type === 'photo' &&
+      element.crop.angle !== 0 && { crop: { ...element.crop, angle: -element.crop.angle } }),
   }
 }
 

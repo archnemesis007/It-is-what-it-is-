@@ -23,6 +23,7 @@ import {
   Sparkles,
   Square,
   SquareDashedMousePointer,
+  Sticker,
   Trash2,
   Type,
   Ungroup,
@@ -49,6 +50,7 @@ import { CropPanel } from './panels/CropPanel'
 import { LooksPanel } from './panels/LooksPanel'
 import { ShadowPanel } from './panels/ShadowPanel'
 import { SlidesPanel } from './panels/SlidesPanel'
+import { StickerPanel } from './panels/StickerPanel'
 import { ViewPanel } from './panels/ViewPanel'
 
 export type Panel =
@@ -62,6 +64,7 @@ export type Panel =
   | 'blend'
   | 'text'
   | 'shape'
+  | 'sticker'
   | 'arrange'
   | 'align'
   | 'view'
@@ -77,6 +80,7 @@ const TITLES: Record<Panel, string> = {
   blend: 'Blend',
   text: 'Text',
   shape: 'Shape',
+  sticker: 'Sticker',
   arrange: 'Arrange',
   align: 'Align',
   view: 'View',
@@ -88,6 +92,7 @@ const PANELS_FOR: Record<Element['type'] | 'none' | 'several', Panel[]> = {
   photo: ['looks', 'adjust', 'frame', 'shadow', 'blend', 'arrange'],
   text: ['text', 'arrange'],
   shape: ['shape', 'shadow', 'arrange'],
+  sticker: ['sticker', 'shadow', 'arrange'],
   several: ['align'],
 }
 
@@ -99,10 +104,11 @@ interface DockProps {
   panel: Panel | null
   setPanel: (panel: Panel | null) => void
   onPickPhotos: (targetId: string | null) => void
+  onPickSticker: () => void
 }
 
 /** The bottom toolbar. Shows project tools, or tools for whatever is selected. */
-export function Dock({ panel, setPanel, onPickPhotos }: DockProps) {
+export function Dock({ panel, setPanel, onPickPhotos, onPickSticker }: DockProps) {
   const doc = useDoc()
   const selection = useSelection()
   const several = selection.length > 1
@@ -174,6 +180,9 @@ export function Dock({ panel, setPanel, onPickPhotos }: DockProps) {
               <TextPanel key={selected.id} element={selected} />
             )}
             {selected?.type === 'shape' && open === 'shape' && <ShapePanel element={selected} />}
+            {selected?.type === 'sticker' && open === 'sticker' && (
+              <StickerPanel key={selected.id} element={selected} />
+            )}
             {selected && open === 'arrange' && <ArrangePanel element={selected} />}
             {open === 'align' && <GroupPanel ids={ids} />}
           </div>
@@ -245,6 +254,7 @@ export function Dock({ panel, setPanel, onPickPhotos }: DockProps) {
                 setPanel('shape')
               }}
             />
+            <Tool icon={Sticker} label="Stickers" onClick={onPickSticker} />
             {tool('background', PaintBucket)}
             {doc.mode === 'carousel' && tool('slides', LayoutPanelLeft)}
             {doc.mode === 'carousel' && tool('ratio', Proportions, 'Ratio')}
@@ -274,6 +284,12 @@ export function Dock({ panel, setPanel, onPickPhotos }: DockProps) {
               </>
             )}
             {selected.type === 'text' && tool('text', Type, 'Edit text')}
+            {selected.type === 'sticker' && (
+              <>
+                {tool('sticker', Palette, 'Colour')}
+                {tool('shadow', Eclipse)}
+              </>
+            )}
             {selected.type === 'shape' && (
               <>
                 {tool('shape', Palette)}
