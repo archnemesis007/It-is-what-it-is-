@@ -41,8 +41,14 @@ function scatter(doc: Doc, assetIds: string[], firstSlide: number, photos: Map<s
  */
 export async function addPhotos(files: File[], targetId: string | null): Promise<string[]> {
   const { assetIds, failed } = await importPhotos(files)
+  await placePhotos(assetIds, targetId)
+  return failed
+}
+
+/** Places photos that are on the device already, in the same way. */
+export async function placePhotos(assetIds: string[], targetId: string | null): Promise<void> {
   await usePhotos.getState().ensure(assetIds)
-  if (assetIds.length === 0) return failed
+  if (assetIds.length === 0) return
 
   const firstSlide = visibleSlide()
   const { apply, history, add } = useEditor.getState()
@@ -54,7 +60,7 @@ export async function addPhotos(files: File[], targetId: string | null): Promise
   if (!hasFrame && assetIds.length === 1) {
     const [element] = scatter(history.present, assetIds, firstSlide, photos)
     if (element) add(element)
-    return failed
+    return
   }
   apply((doc) => {
     let rest = assetIds
@@ -77,5 +83,4 @@ export async function addPhotos(files: File[], targetId: string | null): Promise
       ],
     }
   })
-  return failed
 }

@@ -1,8 +1,17 @@
 import { DEFAULT_CROP } from './crop'
-import { newId } from './factory'
+import { createPhoto, newId } from './factory'
+import { canHaveChin } from './frames'
 import { slideIndexAt } from './geometry'
 import { regroupCopies } from './groups'
-import type { Doc, Element, OverlayElement, PhotoElement, StickerElement } from './types'
+import { isLine } from './shapes'
+import type {
+  Doc,
+  Element,
+  OverlayElement,
+  PhotoElement,
+  ShapeElement,
+  StickerElement,
+} from './types'
 
 export type ElementPatch = Partial<Omit<Element, 'id' | 'type'>> & Record<string, unknown>
 export type LayerMove = 'forward' | 'backward' | 'front' | 'back'
@@ -35,6 +44,20 @@ export function patchElement(doc: Doc, id: string, patch: ElementPatch): Doc {
       element.id === id ? ({ ...element, ...patch } as Element) : element,
     ),
   }
+}
+
+/** An empty photo frame in place of a shape. Null for lines, which have no inside. */
+export function toFrame(element: ShapeElement): PhotoElement | null {
+  const { shape, fill, border, ...rest } = element
+  if (isLine(shape)) return null
+  const frame = createPhoto({
+    ...rest,
+    type: 'photo',
+    mask: shape,
+    border,
+    placeholder: fill ?? '#c9cdcf',
+  })
+  return canHaveChin(frame) ? frame : { ...frame, border: { ...frame.border, chin: 0 } }
 }
 
 export const removeElements = (doc: Doc, ids: readonly string[]): Doc => ({

@@ -5,7 +5,14 @@ import { paintTexture } from '@/canvas/textures'
 import { createPhotoBackground } from '@/core/backgrounds'
 import { cropWindow, DEFAULT_CROP } from '@/core/crop'
 import { assetIdsIn } from '@/core/elements'
-import type { Background, Doc, PhotoBackground, TextureName } from '@/core/types'
+import { cssGradient } from '@/core/gradients'
+import type {
+  Background,
+  Doc,
+  GradientBackground,
+  PhotoBackground,
+  TextureName,
+} from '@/core/types'
 import { useDoc, useEditor } from '@/state/editor'
 import { usePhotos } from '@/state/photos'
 import { importPhotos } from '@/storage/assets'
@@ -13,20 +20,16 @@ import { Button } from '@/ui/Button'
 import { Choice } from '@/ui/Choice'
 import { ColorPicker } from '@/ui/ColorPicker'
 import { Slider } from '@/ui/Slider'
+import { GradientEditor } from './GradientEditor'
 import { usePhotoColors } from './usePhotoColors'
 import { useVisibleSlide } from './useVisibleSlide'
 
-type Gradient = Extract<Background, { type: 'gradient' }>
-
-const GRADIENTS: Gradient[] = [
+const GRADIENTS: GradientBackground[] = [
   { type: 'gradient', stops: ['#f6c9a8', '#e58a8a', '#7c6aa8'], angle: 0 },
   { type: 'gradient', stops: ['#cfe3f5', '#7fa6d9'], angle: 90 },
   { type: 'gradient', stops: ['#e9efe2', '#8fae9b', '#365a55'], angle: 0 },
   { type: 'gradient', stops: ['#2a2d31', '#0c0d0e'], angle: 90 },
 ]
-
-const cssOf = ({ stops, angle }: Gradient) =>
-  `linear-gradient(${angle + 90}deg, ${stops.join(', ')})`
 
 const TEXTURES: { name: TextureName; label: string }[] = [
   { name: 'paper', label: 'Paper' },
@@ -95,13 +98,36 @@ export function BackgroundPanel() {
         </div>
       )}
       <Section title="Colour">
-        <ColorPicker
-          value={shown.type === 'solid' ? shown.color : undefined}
-          photoColors={photoColors}
-          onPick={(color) => apply(replace({ type: 'solid', color }))}
-          onPreview={(color) => previewEdit(replace({ type: 'solid', color }))}
-          onSettle={settle}
+        <Choice
+          label="Kind of colour"
+          value={shown.type}
+          onChange={(type) => {
+            if (type === shown.type) return
+            const color = shown.type === 'gradient' ? shown.stops[0]! : '#ffffff'
+            apply(replace(type === 'gradient' ? GRADIENTS[0]! : { type: 'solid', color }))
+          }}
+          options={[
+            { value: 'solid', label: 'One colour' },
+            { value: 'gradient', label: 'Gradient' },
+          ]}
         />
+        {shown.type === 'gradient' ? (
+          <GradientEditor
+            gradient={shown}
+            photoColors={photoColors}
+            onSet={(gradient) => apply(replace(gradient))}
+            onPreview={(gradient) => previewEdit(replace(gradient))}
+            onSettle={settle}
+          />
+        ) : (
+          <ColorPicker
+            value={shown.type === 'solid' ? shown.color : undefined}
+            photoColors={photoColors}
+            onPick={(color) => apply(replace({ type: 'solid', color }))}
+            onPreview={(color) => previewEdit(replace({ type: 'solid', color }))}
+            onSettle={settle}
+          />
+        )}
         <div className="flex gap-2.5">
           {GRADIENTS.map((gradient, i) => (
             <button
@@ -109,7 +135,7 @@ export function BackgroundPanel() {
               type="button"
               aria-label={`Gradient ${i + 1}`}
               onClick={() => apply(replace(gradient))}
-              style={{ background: cssOf(gradient) }}
+              style={{ background: cssGradient(gradient) }}
               className="h-10 w-16 rounded-lg border border-black/15"
             />
           ))}

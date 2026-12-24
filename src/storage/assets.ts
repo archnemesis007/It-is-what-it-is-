@@ -92,6 +92,16 @@ export async function importPhotos(files: File[]): Promise<ImportResult> {
   return result
 }
 
+export type TrayPhoto = Pick<AssetRecord, 'id' | 'proxy'>
+
+/** Small copies of every photo on this device, newest first. Reading them does not load the originals. */
+export async function listPhotos(): Promise<TrayPhoto[]> {
+  const photos = await (await db()).getAll('assets')
+  return photos
+    .toSorted((a, b) => b.createdAt - a.createdAt)
+    .map(({ id, proxy }) => ({ id, proxy }))
+}
+
 export async function getAsset(id: string): Promise<AssetRecord | undefined> {
   return (await db()).get('assets', id)
 }

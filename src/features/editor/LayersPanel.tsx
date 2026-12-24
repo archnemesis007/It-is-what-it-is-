@@ -4,6 +4,7 @@ import type { Photo } from '@/canvas/photo'
 import { moveLayerTo, removeElements } from '@/core/elements'
 import { slideIndexAt } from '@/core/geometry'
 import { findOverlay } from '@/core/overlays'
+import { LINES, SHAPES } from '@/core/shapes'
 import { findSticker } from '@/core/stickers'
 import type { Doc, Element } from '@/core/types'
 import { renderElement } from '@/export/renderSlice'
@@ -26,7 +27,7 @@ function nameOf(element: Element): string {
     case 'overlay':
       return findOverlay(element.overlay)?.name ?? 'Overlay'
     case 'shape':
-      return element.shape === 'rect' ? 'Rectangle' : 'Oval'
+      return [...SHAPES, ...LINES].find(({ name }) => name === element.shape)?.label ?? 'Shape'
   }
 }
 

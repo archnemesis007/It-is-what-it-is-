@@ -1,4 +1,5 @@
-import { Pipette } from 'lucide-react'
+import { Palette, Pipette } from 'lucide-react'
+import { useEyedropper } from '@/state/eyedropper'
 
 const BASICS = [
   '#ffffff',
@@ -27,6 +28,8 @@ interface ColorPickerProps {
 }
 
 export function ColorPicker({ value, photoColors, onPick, onPreview, onSettle }: ColorPickerProps) {
+  const picking = useEyedropper((state) => state.receive !== null)
+  const { start, stop } = useEyedropper.getState()
   const swatches = (colors: string[]) =>
     colors.map((color) => (
       <button
@@ -50,8 +53,18 @@ export function ColorPicker({ value, photoColors, onPick, onPreview, onSettle }:
       )}
       <div className="flex flex-wrap items-center gap-2.5">
         {swatches(BASICS)}
-        <label className="relative grid size-9 place-items-center rounded-full border border-line hover:bg-wash">
+        <button
+          type="button"
+          aria-label="Pick a colour from the canvas"
+          title="Pick a colour from the canvas"
+          aria-pressed={picking}
+          onClick={() => (picking ? stop() : start(onPick))}
+          className="grid size-9 place-items-center rounded-full border border-line hover:bg-wash aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white"
+        >
           <Pipette size={16} aria-hidden />
+        </button>
+        <label className="relative grid size-9 place-items-center rounded-full border border-line hover:bg-wash">
+          <Palette size={16} aria-hidden />
           <input
             type="color"
             aria-label="Custom colour"

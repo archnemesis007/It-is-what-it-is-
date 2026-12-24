@@ -14,12 +14,13 @@ import { flip, moveLayers, quarterTurn, type LayerMove } from '@/core/elements'
 import { canHaveChin, hasCorners } from '@/core/frames'
 import { artboardSize } from '@/core/geometry'
 import { isLight } from '@/core/palette'
+import { SHAPES } from '@/core/shapes'
 import {
   SLIDE_WIDTH,
   type Element,
+  type Mask,
   type OverlayElement,
   type PhotoElement,
-  type ShapeElement,
   type StickerElement,
   type TextBackground,
   type TextElement,
@@ -36,13 +37,24 @@ import { ShapeStrip } from './ShapeStrip'
 import { useElementEdits } from './useElementEdits'
 import { usePhotoColors } from './usePhotoColors'
 
+const FRAMES: { name: Mask; label: string }[] = [
+  ...SHAPES,
+  { name: 'film', label: 'Film' },
+  { name: 'phone', label: 'Phone' },
+]
+
 export function FramePanel({ element }: { element: PhotoElement }) {
   const { set, preview, settle } = useElementEdits(element.id)
   const photoColors = usePhotoColors()
   const { border } = element
   return (
     <div className="grid gap-4">
-      <ShapeStrip value={element.mask} onChange={(mask) => set({ mask })} />
+      <ShapeStrip
+        label="Frame shape"
+        shapes={FRAMES}
+        value={element.mask}
+        onChange={(mask) => set({ mask })}
+      />
       {hasCorners(element.mask) && (
         <Slider
           label="Corners"
@@ -448,41 +460,6 @@ function TextBackgroundControls({
         </>
       )}
     </section>
-  )
-}
-
-export function ShapePanel({ element }: { element: ShapeElement }) {
-  const { set, preview, settle } = useElementEdits(element.id)
-  const photoColors = usePhotoColors()
-  return (
-    <div className="grid gap-4">
-      <Choice
-        label="Shape"
-        value={element.shape}
-        onChange={(shape) => set({ shape })}
-        options={[
-          { value: 'rect', label: 'Rectangle' },
-          { value: 'ellipse', label: 'Oval' },
-        ]}
-      />
-      {element.shape === 'rect' && (
-        <Slider
-          label="Corners"
-          value={element.cornerRadius}
-          min={0}
-          max={Math.round(Math.min(element.width, element.height) / 2)}
-          onChange={(cornerRadius) => preview({ cornerRadius })}
-          onSettle={settle}
-        />
-      )}
-      <ColorPicker
-        value={element.fill}
-        photoColors={photoColors}
-        onPick={(fill) => set({ fill })}
-        onPreview={(fill) => preview({ fill })}
-        onSettle={settle}
-      />
-    </div>
   )
 }
 

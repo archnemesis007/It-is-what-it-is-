@@ -7,7 +7,7 @@
  */
 
 /** Bump when the shape changes, and add a step to core/migrate.ts. */
-export const SCHEMA_VERSION = 14
+export const SCHEMA_VERSION = 15
 
 /** Every slide is this wide in logical px, whatever its ratio. Export multiplies by EXPORT_SCALE. */
 export const SLIDE_WIDTH = 360
@@ -46,11 +46,20 @@ export interface PhotoBackground {
   repeat: boolean
 }
 
+export interface GradientBackground {
+  type: 'gradient'
+  /** Two to six colours. */
+  stops: string[]
+  /** Where each colour sits, 0 to 100. Missing means spread evenly. */
+  at?: number[]
+  /** In degrees: 0 = left to right, 90 = top to bottom. A round one ignores it. */
+  angle: number
+  /** Runs from the middle outwards instead of in a straight line. */
+  radial?: boolean
+}
+
 export type Background = { texture?: Texture } & (
-  | { type: 'solid'; color: string }
-  /** angle in degrees: 0 = left to right, 90 = top to bottom. */
-  | { type: 'gradient'; stops: string[]; angle: number }
-  | PhotoBackground
+  { type: 'solid'; color: string } | GradientBackground | PhotoBackground
 )
 
 export type BlendMode =
@@ -144,6 +153,14 @@ export type Mask =
   | 'star'
   | 'heart'
   | 'blob'
+  | 'flower'
+  | 'cloud'
+  | 'triangle'
+  | 'half'
+  | 'slant'
+  | 'plus'
+  | 'burst'
+  | 'bubble'
   | 'torn'
   | 'stamp'
   | 'film'
@@ -224,11 +241,20 @@ export interface TextElement extends ElementBase {
   curve: number
 }
 
+export type LineName = 'line' | 'line-dashed' | 'line-dotted' | 'line-wave' | 'line-arrow'
+
+/** Every solid shape is also a frame shape, so that one can become the other. */
+export type ShapeName = Exclude<Mask, 'film' | 'phone'> | LineName
+
 export interface ShapeElement extends ElementBase {
   type: 'shape'
-  shape: 'rect' | 'ellipse'
-  fill: string
+  /** Lines run along the middle of their box. Its height is how thick they are. */
+  shape: ShapeName
+  /** null = only the border shows. Never null for a line. */
+  fill: string | null
   cornerRadius: number
+  /** Lines ignore it. */
+  border: Border
 }
 
 export interface StickerElement extends ElementBase {

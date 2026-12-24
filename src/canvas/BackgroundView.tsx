@@ -3,6 +3,7 @@ import { NO_ADJUSTMENTS } from '@/core/adjustments'
 import { backdropsOf, backgroundCrop, photoBoxes } from '@/core/backgrounds'
 import { cropWindow } from '@/core/crop'
 import type { Rect as Box } from '@/core/geometry'
+import { stopsOf } from '@/core/gradients'
 import type { Background, Doc, PhotoBackground } from '@/core/types'
 import type { PhotoMap } from './photo'
 import { paintTexture } from './textures'
@@ -14,16 +15,26 @@ const NO_PHOTO = '#c9cdcf'
 function fillOf(background: Background, { width, height }: { width: number; height: number }) {
   if (background.type === 'solid') return { fill: background.color }
   if (background.type === 'photo') return { fill: NO_PHOTO }
+  const colors = stopsOf(background).flatMap(({ color, at }) => [at / 100, color])
+  if (background.radial) {
+    const middle = { x: width / 2, y: height / 2 }
+    return {
+      fillRadialGradientStartPoint: middle,
+      fillRadialGradientEndPoint: middle,
+      fillRadialGradientStartRadius: 0,
+      fillRadialGradientEndRadius: Math.hypot(width, height) / 2,
+      fillRadialGradientColorStops: colors,
+    }
+  }
   const angle = (background.angle * Math.PI) / 180
   const cos = Math.cos(angle)
   const sin = Math.sin(angle)
   // Long enough that the first and last stops land exactly on the corners.
   const reach = (Math.abs(width * cos) + Math.abs(height * sin)) / 2
-  const last = Math.max(background.stops.length - 1, 1)
   return {
     fillLinearGradientStartPoint: { x: width / 2 - cos * reach, y: height / 2 - sin * reach },
     fillLinearGradientEndPoint: { x: width / 2 + cos * reach, y: height / 2 + sin * reach },
-    fillLinearGradientColorStops: background.stops.flatMap((color, i) => [i / last, color]),
+    fillLinearGradientColorStops: colors,
   }
 }
 
@@ -73,7 +84,7 @@ export function BackgroundView({ doc, photos }: { doc: Doc; photos: PhotoMap }) 
     return [
       // Remount when the fill type changes, so no solid or gradient attributes linger on the node.
       <Rect
-        key={`${key}-${background.type}`}
+        key={`${key}-${background.type}-${background.type === 'gradient' && background.radial}`}
         {...box}
         {...fillOf(background, box)}
         listening={false}

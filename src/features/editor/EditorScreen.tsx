@@ -14,10 +14,11 @@ import { loadProject } from '@/storage/projects'
 import { Button, IconButton } from '@/ui/Button'
 import { ExportDialog } from '../export/ExportDialog'
 import { PreviewDialog } from '../preview/PreviewDialog'
-import { addPhotos, visibleSlide } from './addPhotos'
+import { addPhotos, placePhotos, visibleSlide } from './addPhotos'
 import { Dock, type Panel } from './Dock'
 import { LayersPanel } from './LayersPanel'
 import { OverlayLibrary } from './OverlayLibrary'
+import { PhotoTray } from './PhotoTray'
 import { StickerLibrary } from './StickerLibrary'
 import { useAutosave, type SaveStatus } from './useAutosave'
 import { useShortcuts } from './useShortcuts'
@@ -34,7 +35,9 @@ export function EditorScreen() {
   const { projectId } = useParams()
   const navigate = useNavigate()
   const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading')
-  const [dialog, setDialog] = useState<'preview' | 'export' | 'stickers' | 'overlays' | null>(null)
+  const [dialog, setDialog] = useState<
+    'preview' | 'export' | 'stickers' | 'overlays' | 'tray' | null
+  >(null)
   const [panel, setPanel] = useState<Panel | null>(null)
   const [layersOpen, setLayersOpen] = useState(false)
   const [notice, setNotice] = useState<{ text: string; busy?: boolean } | null>(null)
@@ -65,6 +68,8 @@ export function EditorScreen() {
 
   const fileInput = useRef<HTMLInputElement>(null)
   const pickTarget = useRef<string | null>(null)
+  /** The frame that a photo from the tray goes in. */
+  const [trayTarget, setTrayTarget] = useState<string | null>(null)
   const pickPhotos = useCallback((targetId: string | null) => {
     pickTarget.current = targetId
     fileInput.current?.click()
@@ -173,6 +178,10 @@ export function EditorScreen() {
         panel={panel}
         setPanel={openPanel}
         onPickPhotos={pickPhotos}
+        onOpenTray={(targetId) => {
+          setTrayTarget(targetId)
+          setDialog('tray')
+        }}
         onPickSticker={() => setDialog('stickers')}
         onPickOverlay={() => setDialog('overlays')}
       />
@@ -192,6 +201,16 @@ export function EditorScreen() {
       />
 
       {dialog === 'preview' && <PreviewDialog onClose={() => setDialog(null)} />}
+      {dialog === 'tray' && (
+        <PhotoTray
+          single={trayTarget !== null}
+          onClose={() => setDialog(null)}
+          onPicked={(assetIds) => {
+            setDialog(null)
+            void placePhotos(assetIds, trayTarget)
+          }}
+        />
+      )}
       {dialog === 'stickers' && (
         <StickerLibrary
           onClose={() => setDialog(null)}

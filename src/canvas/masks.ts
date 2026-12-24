@@ -34,6 +34,52 @@ const POLYGONS: Partial<Record<Mask, Pair[]>> = {
   hexagon: touching(around(6, () => 1)),
   // Fatter than a drawn star, so that more of the photo shows.
   star: touching(around(10, (i) => (i % 2 ? 0.52 : 1))),
+  burst: touching(around(28, (i) => (i % 2 ? 0.82 : 1))),
+  triangle: touching([
+    [0, 0],
+    [1, 2],
+    [-1, 2],
+  ]),
+  slant: touching([
+    [0.22, 0],
+    [1, 0],
+    [0.78, 1],
+    [0, 1],
+  ]),
+  plus: touching([
+    [1, 0],
+    [2, 0],
+    [2, 1],
+    [3, 1],
+    [3, 2],
+    [2, 2],
+    [2, 3],
+    [1, 3],
+    [1, 2],
+    [0, 2],
+    [0, 1],
+    [1, 1],
+  ]),
+}
+
+/** A closed line of petals: half circles standing on a ring. */
+function petals(pen: Pen, count: number, w: number, h: number) {
+  const step = (Math.PI * 2) / count
+  // Each petal is as wide as the gap between two neighbours, and together they just fill the box.
+  const ring = 0.5 / (Math.cos(step / 2) + Math.sin(step / 2))
+  const radius = ring * Math.sin(step / 2)
+  for (let i = 0; i < count; i++) {
+    const angle = i * step - Math.PI / 2
+    const middle = ring * Math.cos(step / 2)
+    for (let j = 0; j <= 12; j++) {
+      const turn = angle - Math.PI / 2 + (j / 12) * Math.PI
+      const x = (Math.cos(angle) * middle + Math.cos(turn) * radius) * w
+      const y = (Math.sin(angle) * middle + Math.sin(turn) * radius) * h
+      if (i + j === 0) pen.moveTo(x, y)
+      else pen.lineTo(x, y)
+    }
+  }
+  pen.closePath()
 }
 
 const BLOB = touching(around(6, (i) => [0.94, 1.1, 0.86, 1, 1.12, 0.84][i]!))
@@ -165,6 +211,43 @@ function torn(pen: Pen, w: number, h: number) {
   pen.closePath()
 }
 
+/** A flat bottom with round ends, and three puffs on top. */
+function cloud(pen: Pen, w: number, h: number) {
+  const at = (x: number, y: number) => [(x - 0.5) * w, (y - 0.5) * h] as const
+  const curve = (...points: [number, number, number, number, number, number]) =>
+    pen.bezierCurveTo(
+      ...at(points[0], points[1]),
+      ...at(points[2], points[3]),
+      ...at(points[4], points[5]),
+    )
+  pen.moveTo(...at(0.2, 1))
+  curve(0.08, 1, 0, 0.88, 0, 0.73)
+  curve(0, 0.57, 0.08, 0.46, 0.18, 0.45)
+  curve(0.17, 0.27, 0.27, 0.14, 0.38, 0.17)
+  curve(0.45, -0.06, 0.72, -0.06, 0.77, 0.28)
+  curve(0.9, 0.26, 1, 0.45, 1, 0.65)
+  curve(1, 0.86, 0.91, 1, 0.78, 1)
+  pen.closePath()
+}
+
+/** A rounded box with a tail at the bottom left. */
+function bubble(pen: Pen, w: number, h: number) {
+  const [r, tail] = [Math.min(w, h * 0.82) * 0.24, h * 0.18]
+  const [left, top, right, bottom] = [-w / 2, -h / 2, w / 2, h / 2 - tail]
+  pen.moveTo(left + r, top)
+  pen.lineTo(right - r, top)
+  pen.arc(right - r, top + r, r, -Math.PI / 2, 0, false)
+  pen.lineTo(right, bottom - r)
+  pen.arc(right - r, bottom - r, r, 0, Math.PI / 2, false)
+  pen.lineTo(left + r + tail * 1.1, bottom)
+  pen.lineTo(left + r * 0.8, bottom + tail)
+  pen.lineTo(left + r, bottom)
+  pen.arc(left + r, bottom - r, r, Math.PI / 2, Math.PI, false)
+  pen.lineTo(left, top + r)
+  pen.arc(left + r, top + r, r, Math.PI, Math.PI * 1.5, false)
+  pen.closePath()
+}
+
 /** A rectangle with a row of half circles bitten out of every side. */
 function stamp(pen: Pen, w: number, h: number) {
   const pitch = Math.min(w, h) / Math.max(6, Math.round(Math.min(w, h) / 13))
@@ -247,6 +330,15 @@ export function traceMask(pen: Pen, mask: Mask, width: number, height: number, c
       return heart(pen, w, h)
     case 'blob':
       return smooth(pen, BLOB, w, h)
+    case 'flower':
+      return petals(pen, 8, w, h)
+    case 'cloud':
+      return cloud(pen, w, h)
+    case 'half':
+      pen.ellipse(0, h / 2, w / 2, h, 0, Math.PI, Math.PI * 2)
+      return pen.closePath()
+    case 'bubble':
+      return bubble(pen, w, h)
     case 'torn':
       return torn(pen, w, h)
     case 'stamp':

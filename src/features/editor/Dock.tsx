@@ -10,6 +10,7 @@ import {
   Eclipse,
   Eye,
   Frame,
+  GalleryThumbnails,
   Group,
   ImagePlus,
   Images,
@@ -50,7 +51,6 @@ import {
   CurvePanel,
   FramePanel,
   OutlinePanel,
-  ShapePanel,
   TextPanel,
 } from './panels/ElementPanels'
 import { GroupPanel } from './panels/GroupPanel'
@@ -61,6 +61,7 @@ import { BlendPanel } from './panels/BlendPanel'
 import { CropPanel } from './panels/CropPanel'
 import { LooksPanel } from './panels/LooksPanel'
 import { ShadowPanel } from './panels/ShadowPanel'
+import { ShapePanel } from './panels/ShapePanel'
 import { SlidesPanel } from './panels/SlidesPanel'
 import { StickerPanel } from './panels/StickerPanel'
 import { ViewPanel } from './panels/ViewPanel'
@@ -123,12 +124,21 @@ interface DockProps {
   panel: Panel | null
   setPanel: (panel: Panel | null) => void
   onPickPhotos: (targetId: string | null) => void
+  /** Photos added before, on this device. */
+  onOpenTray: (targetId: string | null) => void
   onPickSticker: () => void
   onPickOverlay: () => void
 }
 
 /** The bottom toolbar. Shows project tools, or tools for whatever is selected. */
-export function Dock({ panel, setPanel, onPickPhotos, onPickSticker, onPickOverlay }: DockProps) {
+export function Dock({
+  panel,
+  setPanel,
+  onPickPhotos,
+  onOpenTray,
+  onPickSticker,
+  onPickOverlay,
+}: DockProps) {
   const doc = useDoc()
   const selection = useSelection()
   const several = selection.length > 1
@@ -269,6 +279,7 @@ export function Dock({ panel, setPanel, onPickPhotos, onPickSticker, onPickOverl
               label={empty > 0 ? `Fill ${empty} frame${empty === 1 ? '' : 's'}` : 'Photos'}
               onClick={() => onPickPhotos(null)}
             />
+            <Tool icon={GalleryThumbnails} label="Tray" onClick={() => onOpenTray(null)} />
             <Tool
               icon={Type}
               label="Text"
@@ -302,6 +313,11 @@ export function Dock({ panel, setPanel, onPickPhotos, onPickSticker, onPickOverl
                   icon={ImagePlus}
                   label={selected.assetId ? 'Replace' : 'Add photo'}
                   onClick={() => onPickPhotos(selected.id)}
+                />
+                <Tool
+                  icon={GalleryThumbnails}
+                  label="Tray"
+                  onClick={() => onOpenTray(selected.id)}
                 />
                 {selected.assetId && (
                   <>

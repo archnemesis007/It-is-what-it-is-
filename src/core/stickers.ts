@@ -1,4 +1,5 @@
 import { STICKERS, type Part, type Sticker, type StickerCategory, type Words } from './stickerArt'
+import { isLine } from './shapes'
 import type { Element, StickerElement } from './types'
 
 export const STICKER_CATEGORIES: StickerCategory[] = [
@@ -25,7 +26,9 @@ export const stretchesFreely = (element: Element): boolean =>
 
 /** Tape and other thin strips get pulled longer, so they have their own handles and a Thickness slider. */
 export const isThin = (element: Element): boolean =>
-  element.type === 'sticker' && !!findSticker(element.sticker)?.thin
+  element.type === 'shape'
+    ? isLine(element.shape)
+    : element.type === 'sticker' && !!findSticker(element.sticker)?.thin
 
 const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
 

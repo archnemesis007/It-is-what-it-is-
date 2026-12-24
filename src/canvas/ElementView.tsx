@@ -1,17 +1,19 @@
 import type Konva from 'konva'
 import { memo } from 'react'
-import { Ellipse, Group, Image, Rect, Shape, Text, type KonvaNodeEvents } from 'react-konva'
+import { Group, Image, Rect, Shape, Text, type KonvaNodeEvents } from 'react-konva'
 import { cropWindow, frameOnPhoto } from '@/core/crop'
 import type { Rect as BarRect } from '@/core/geometry'
 import { gradientLine } from '@/core/flow'
 import { bodyColor, phoneCamera, windowOf } from '@/core/frames'
 import { settingsOf } from '@/core/looks'
+import { isLine } from '@/core/shapes'
 import { shadowOffset } from '@/core/shadow'
 import { drawSticker, findSticker } from '@/core/stickers'
 import type { BlendMode, Element, PhotoElement, StickerElement, TextElement } from '@/core/types'
 import { CastShadow } from './CastShadow'
 import { FlowBackdrop, FlowText } from './FlowText'
-import { traceHole, traceInset, traceMask, traceWindow, windowRadius } from './masks'
+import { BorderLines, ShapeBody } from './ShapeBody'
+import { traceHole, traceMask, traceWindow, windowRadius } from './masks'
 import { paintOverlay } from './overlayArt'
 import { paintSticker, traceTaps } from './paintSticker'
 import type { Photo } from './photo'
@@ -43,9 +45,17 @@ const isLoose = (element: Element) =>
   element.border.width === 0 &&
   !bodyColor(element)
 
+/** An outline or a line. The shadow has to follow what is drawn, not the whole shape. */
+const isOpen = (element: Element) =>
+  element.type === 'shape' && (element.fill === null || isLine(element.shape))
+
 const castsApart = (element: Element) =>
   !!element.shadow &&
-  (element.type === 'sticker' || element.type === 'text' || isLayered(element) || isLoose(element))
+  (isOpen(element) ||
+    element.type === 'sticker' ||
+    element.type === 'text' ||
+    isLayered(element) ||
+    isLoose(element))
 
 /** For solid elements, whose shadow can be drawn along with them. */
 const shadowAttributes = (element: Element) => {
@@ -156,7 +166,7 @@ function PhotoBody({
           listening={false}
         />
       )}
-      {border.width > 0 && <BorderLines element={element} />}
+      {border.width > 0 && <BorderLines {...{ width, height, cornerRadius, border, mask }} />}
       {!photo && emptyFrames === 'button' && <EmptyMark width={width} height={height} />}
     </>
   )
@@ -172,49 +182,6 @@ const unmeasured = (node: Konva.Group | null) => {
 
 const EMPTY = { x: 0, y: 0, width: 0, height: 0 }
 const NOTHING = { source: EMPTY, place: EMPTY }
-
-/** Drawn at twice its width and clipped to the frame, so it follows any shape from the inside. */
-function BorderLines({ element }: { element: PhotoElement }) {
-  const { width, height, cornerRadius, border } = element
-  // Around the film, not around each of its holes.
-  const mask = element.mask === 'film' ? 'rect' : element.mask
-  const double = border.style === 'double'
-  const line = double ? border.width / 3 : border.width
-  const paint = {
-    stroke: border.color,
-    listening: false,
-  }
-  return (
-    <>
-      <Group
-        clipFunc={(context) => traceMask(context, mask, width, height, cornerRadius)}
-        listening={false}
-      >
-        <Shape
-          {...paint}
-          strokeWidth={line * 2}
-          dash={border.style === 'dashed' ? [line * 2.4, line * 1.6] : undefined}
-          sceneFunc={(context, shape) => {
-            traceMask(context, mask, width, height, cornerRadius)
-            context.strokeShape(shape)
-          }}
-        />
-      </Group>
-      {double && (
-        <Shape
-          {...paint}
-          strokeWidth={line}
-          sceneFunc={(context, shape) => {
-            // A smaller stamp or tear would not line up with the outer one.
-            const inner = ['stamp', 'torn'].includes(mask) ? 'rect' : mask
-            traceInset(context, inner, width, height, cornerRadius, line * 2.5)
-            context.strokeShape(shape)
-          }}
-        />
-      )}
-    </>
-  )
-}
 
 /** The plus sign on a frame that has no photo yet. */
 function EmptyMark({ width, height }: { width: number; height: number }) {
@@ -340,9 +307,6 @@ function StickerBody({ element }: { element: StickerElement }) {
 function Body(props: { element: Element; photo: Photo | undefined; emptyFrames: EmptyFrames }) {
   const { element } = props
   const { width, height } = element
-  const paint = {
-    ...shadowAttributes(element),
-  }
   const box = { x: -width / 2, y: -height / 2, width, height }
   switch (element.type) {
     case 'photo':
@@ -379,11 +343,7 @@ function Body(props: { element: Element; photo: Photo | undefined; emptyFrames: 
         />
       )
     case 'shape':
-      return element.shape === 'ellipse' ? (
-        <Ellipse {...paint} radiusX={width / 2} radiusY={height / 2} fill={element.fill} />
-      ) : (
-        <Rect {...paint} {...box} cornerRadius={element.cornerRadius} fill={element.fill} />
-      )
+      return <ShapeBody element={element} paint={shadowAttributes(element)} />
   }
 }
 

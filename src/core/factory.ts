@@ -54,6 +54,8 @@ const base = () => ({
   group: null,
 })
 
+export const NO_BORDER: Border = { width: 0, color: '#ffffff', style: 'solid', chin: 0 }
+
 type Placement = { x: number; y: number; width: number; height: number }
 
 /** Templates list only what differs, inside a border or crop too. */
@@ -74,7 +76,7 @@ export function createPhoto({ border, crop, ...init }: Placement & PhotoInit): P
     look: null,
     mask: 'rect',
     cornerRadius: 0,
-    border: { width: 0, color: '#ffffff', style: 'solid', chin: 0, ...border },
+    border: { ...NO_BORDER, ...border },
     placeholder: '#c9cdcf',
     ...init,
   }
@@ -105,8 +107,18 @@ export function createText(init: Placement & Partial<TextElement>): TextElement 
   }
 }
 
-export function createShape(init: Placement & Partial<ShapeElement>): ShapeElement {
-  return { ...base(), type: 'shape', shape: 'rect', fill: '#15181a', cornerRadius: 0, ...init }
+export type ShapeInit = Partial<Omit<ShapeElement, 'border'>> & { border?: Partial<Border> }
+
+export function createShape({ border, ...init }: Placement & ShapeInit): ShapeElement {
+  return {
+    ...base(),
+    type: 'shape',
+    shape: 'rect',
+    fill: '#15181a',
+    cornerRadius: 0,
+    border: { ...NO_BORDER, ...border },
+    ...init,
+  }
 }
 
 /** A sticker as it comes from the library, at the size it was drawn. */

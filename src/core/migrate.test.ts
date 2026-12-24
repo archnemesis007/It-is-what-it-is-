@@ -1,5 +1,12 @@
 import { expect, it } from 'vitest'
-import { createDoc, createPhoto, createProject, createSticker, createText } from './factory'
+import {
+  createDoc,
+  createPhoto,
+  createProject,
+  createShape,
+  createSticker,
+  createText,
+} from './factory'
 import { migrateProject } from './migrate'
 import { STICKERS } from './stickerArt'
 import { SCHEMA_VERSION, type Project } from './types'
@@ -12,16 +19,18 @@ const current = createProject(
     elements: [
       createPhoto({ x: 1, y: 2, width: 3, height: 4, shadow }),
       createText({ x: 5, y: 6, width: 7, height: 8 }),
+      createShape({ x: 9, y: 10, width: 11, height: 12 }),
     ],
   }),
 )
 
 /** The same project as an earlier version of the app would have saved it. */
-function asVersion(version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 12 | 13): Project {
+function asVersion(version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 12 | 13 | 14): Project {
   const saved = structuredClone(current)
   saved.schemaVersion = version
   for (const element of saved.doc.elements as unknown as Record<string, unknown>[]) {
-    if (element.type === 'text') {
+    if (element.type === 'shape') delete element.border
+    if (element.type === 'text' && version < 14) {
       for (const key of ['gradient', 'flow', 'curve']) delete element[key]
     }
     if (element.type === 'text' && version < 13) {
@@ -72,6 +81,8 @@ it('opens drafts saved by every earlier version', () => {
   expect(migrateProject(asVersion(12))).toEqual(current)
   // 13: before curved text and gradients.
   expect(migrateProject(asVersion(13))).toEqual(current)
+  // 14: before shapes could have borders.
+  expect(migrateProject(asVersion(14))).toEqual(current)
 })
 
 it('opens drafts from before stickers could show a number', () => {

@@ -1,6 +1,7 @@
 interface ChoiceProps<T extends string | number> {
   label: string
-  value: T
+  /** Something not in the options leaves them all off. */
+  value: T | (string & {})
   options: { value: T; label: string }[]
   onChange: (value: T) => void
 }

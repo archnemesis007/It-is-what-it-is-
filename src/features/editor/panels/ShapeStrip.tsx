@@ -1,49 +1,39 @@
 import { useEffect, useRef } from 'react'
 import { traceMask } from '@/canvas/masks'
-import type { Mask } from '@/core/types'
+import { paintLine } from '@/canvas/ShapeBody'
+import { isLine } from '@/core/shapes'
+import type { Mask, ShapeName } from '@/core/types'
 
-const SHAPES: { mask: Mask; label: string }[] = [
-  { mask: 'rect', label: 'Rectangle' },
-  { mask: 'ellipse', label: 'Oval' },
-  { mask: 'arch', label: 'Arch' },
-  { mask: 'heart', label: 'Heart' },
-  { mask: 'star', label: 'Star' },
-  { mask: 'blob', label: 'Blob' },
-  { mask: 'diamond', label: 'Diamond' },
-  { mask: 'hexagon', label: 'Hexagon' },
-  { mask: 'torn', label: 'Torn paper' },
-  { mask: 'stamp', label: 'Stamp' },
-  { mask: 'film', label: 'Film' },
-  { mask: 'phone', label: 'Phone' },
-]
-
-interface ShapeStripProps {
-  value: Mask
-  onChange: (mask: Mask) => void
+interface ShapeStripProps<T extends ShapeName | Mask> {
+  label: string
+  shapes: { name: T; label: string }[]
+  value: T
+  onChange: (shape: T) => void
 }
 
-export function ShapeStrip({ value, onChange }: ShapeStripProps) {
+export function ShapeStrip<T extends ShapeName | Mask>({
+  label,
+  shapes,
+  value,
+  onChange,
+}: ShapeStripProps<T>) {
   const list = useRef<HTMLUListElement>(null)
-  const chosen = SHAPES.findIndex(({ mask }) => mask === value)
+  const chosen = shapes.findIndex(({ name }) => name === value)
   useEffect(() => {
     list.current?.children[chosen]?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }, [chosen])
   return (
-    <ul
-      ref={list}
-      aria-label="Frame shape"
-      className="flex gap-1 overflow-x-auto overscroll-contain p-1"
-    >
-      {SHAPES.map(({ mask, label }) => (
-        <li key={mask} className="shrink-0">
+    <ul ref={list} aria-label={label} className="flex gap-1 overflow-x-auto overscroll-contain p-1">
+      {shapes.map(({ name, label: text }) => (
+        <li key={name} className="shrink-0">
           <button
             type="button"
-            aria-pressed={mask === value}
-            onClick={() => mask !== value && onChange(mask)}
+            aria-pressed={name === value}
+            onClick={() => name !== value && onChange(name)}
             className="grid min-w-16 justify-items-center gap-1.5 rounded-lg px-2 py-2 text-xs whitespace-nowrap hover:bg-wash aria-pressed:bg-wash aria-pressed:text-accent"
           >
-            <ShapeIcon mask={mask} />
-            {label}
+            <ShapeIcon shape={name} />
+            {text}
           </button>
         </li>
       ))}
@@ -54,21 +44,25 @@ export function ShapeStrip({ value, onChange }: ShapeStripProps) {
 const ICON = { width: 30, height: 36 }
 
 /** Drawn by the code that draws the real frames, so an icon can never show the wrong shape. */
-function ShapeIcon({ mask }: { mask: Mask }) {
+function ShapeIcon({ shape }: { shape: ShapeName | Mask }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const context = canvas.current!.getContext('2d')!
     const { width, height } = canvas.current!
     // Traced large and then shrunk, or stamps and film would have too few holes to recognise.
-    const zoom = mask === 'stamp' || mask === 'torn' ? 2 : 1
+    const zoom = shape === 'stamp' || shape === 'torn' ? 2 : 1
     context.resetTransform()
     context.clearRect(0, 0, width, height)
     context.translate(width / 2, height / 2)
     context.scale(width / ICON.width / zoom, height / ICON.height / zoom)
     context.fillStyle = '#5c6669'
-    traceMask(context, mask, (ICON.width - 2) * zoom, (ICON.height - 2) * zoom, 0)
+    if (shape !== 'film' && shape !== 'phone' && isLine(shape)) {
+      const tall = shape === 'line-arrow' ? 14 : shape === 'line-wave' ? 9 : 3
+      return paintLine(context, shape, ICON.width - 2, tall, '#5c6669')
+    }
+    traceMask(context, shape, (ICON.width - 2) * zoom, (ICON.height - 2) * zoom, 0)
     context.fill()
-  }, [mask])
+  }, [shape])
   return (
     <canvas ref={canvas} width={ICON.width * 3} height={ICON.height * 3} style={ICON} aria-hidden />
   )

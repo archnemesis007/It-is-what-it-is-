@@ -35,6 +35,7 @@ import { BackgroundView } from './BackgroundView'
 import { ElementView } from './ElementView'
 import { CutLines, SafeZones, SnapGuides } from './Guides'
 import type { Photo } from './photo'
+import { Eyedropper } from './Eyedropper'
 import { fitText } from './text'
 import { useAdjusted } from './useAdjusted'
 
@@ -797,7 +798,10 @@ export function EditorStage({ onPickPhoto, onEditText }: EditorStageProps) {
             anchorCornerRadius={7}
             anchorStyleFunc={(anchor: Konva.Rect) => anchor.hitStrokeWidth(hasMouse ? 12 : 26)}
             boundBoxFunc={(before, after) => {
-              if (Math.abs(after.width) < 14 || Math.abs(after.height) < 8) return before
+              // Something already thinner than this, such as a line, can still be made longer.
+              const small = (side: 'width' | 'height', least: number) =>
+                Math.abs(after[side]) < Math.min(least, Math.abs(before[side]) - 0.01)
+              if (small('width', 14) || small('height', 8)) return before
               const anchor = transformerRef.current?.getActiveAnchor()
               return snapping && selected && anchor
                 ? snapResize(selected, anchor, before, after)
@@ -808,6 +812,7 @@ export function EditorStage({ onPickPhoto, onEditText }: EditorStageProps) {
           <SnapGuides doc={doc} guides={guides} spans={spans} />
         </Layer>
       </Stage>
+      <Eyedropper layer={contentRef} />
     </div>
   )
 }

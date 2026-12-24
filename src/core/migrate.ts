@@ -122,6 +122,14 @@ export function migrateProject(saved: Project): Project {
         : element,
     )
   }
+  if (project.schemaVersion < 15) {
+    // 15: more shapes, lines and borders on shapes. Gradients can be round and have uneven colours.
+    project = withElements(project, 15, (element) =>
+      element.type === 'shape'
+        ? { ...element, border: { width: 0, color: '#ffffff', style: 'solid', chin: 0 } }
+        : element,
+    )
+  }
   return project
 }
 
