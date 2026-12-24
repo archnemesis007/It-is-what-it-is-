@@ -20,6 +20,7 @@ export const findSticker = (id: string): Sticker | undefined => byId.get(id)
 /** Whether the handles may change its proportions. */
 export const stretchesFreely = (element: Element): boolean =>
   element.type === 'shape' ||
+  element.type === 'overlay' ||
   (element.type === 'sticker' && !!findSticker(element.sticker)?.stretch)
 
 /** Tape and other thin strips get pulled longer, so they have their own handles and a Thickness slider. */

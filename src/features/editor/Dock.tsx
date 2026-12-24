@@ -24,6 +24,7 @@ import {
   Square,
   SquareDashedMousePointer,
   Sticker,
+  SunMedium,
   Trash2,
   Type,
   Ungroup,
@@ -44,7 +45,9 @@ import { visibleSlide } from './addPhotos'
 import { AdjustPanel } from './panels/AdjustPanel'
 import { ArrangePanel, FramePanel, ShapePanel, TextPanel } from './panels/ElementPanels'
 import { GroupPanel } from './panels/GroupPanel'
-import { BackgroundPanel, RatioPanel } from './panels/ProjectPanels'
+import { BackgroundPanel } from './panels/BackgroundPanel'
+import { OverlayPanel } from './panels/OverlayPanel'
+import { RatioPanel } from './panels/RatioPanel'
 import { BlendPanel } from './panels/BlendPanel'
 import { CropPanel } from './panels/CropPanel'
 import { LooksPanel } from './panels/LooksPanel'
@@ -65,6 +68,7 @@ export type Panel =
   | 'text'
   | 'shape'
   | 'sticker'
+  | 'overlay'
   | 'arrange'
   | 'align'
   | 'view'
@@ -81,6 +85,7 @@ const TITLES: Record<Panel, string> = {
   text: 'Text',
   shape: 'Shape',
   sticker: 'Sticker',
+  overlay: 'Overlay',
   arrange: 'Arrange',
   align: 'Align',
   view: 'View',
@@ -93,6 +98,7 @@ const PANELS_FOR: Record<Element['type'] | 'none' | 'several', Panel[]> = {
   text: ['text', 'arrange'],
   shape: ['shape', 'shadow', 'arrange'],
   sticker: ['sticker', 'shadow', 'arrange'],
+  overlay: ['overlay', 'blend', 'arrange'],
   several: ['align'],
 }
 
@@ -105,10 +111,11 @@ interface DockProps {
   setPanel: (panel: Panel | null) => void
   onPickPhotos: (targetId: string | null) => void
   onPickSticker: () => void
+  onPickOverlay: () => void
 }
 
 /** The bottom toolbar. Shows project tools, or tools for whatever is selected. */
-export function Dock({ panel, setPanel, onPickPhotos, onPickSticker }: DockProps) {
+export function Dock({ panel, setPanel, onPickPhotos, onPickSticker, onPickOverlay }: DockProps) {
   const doc = useDoc()
   const selection = useSelection()
   const several = selection.length > 1
@@ -175,7 +182,12 @@ export function Dock({ panel, setPanel, onPickPhotos, onPickSticker }: DockProps
             {selected?.type === 'photo' && open === 'adjust' && <AdjustPanel element={selected} />}
             {selected?.type === 'photo' && open === 'frame' && <FramePanel element={selected} />}
             {selected && open === 'shadow' && <ShadowPanel key={selected.id} element={selected} />}
-            {selected?.type === 'photo' && open === 'blend' && <BlendPanel element={selected} />}
+            {(selected?.type === 'photo' || selected?.type === 'overlay') && open === 'blend' && (
+              <BlendPanel element={selected} />
+            )}
+            {selected?.type === 'overlay' && open === 'overlay' && (
+              <OverlayPanel key={selected.id} element={selected} />
+            )}
             {selected?.type === 'text' && open === 'text' && (
               <TextPanel key={selected.id} element={selected} />
             )}
@@ -255,6 +267,7 @@ export function Dock({ panel, setPanel, onPickPhotos, onPickSticker }: DockProps
               }}
             />
             <Tool icon={Sticker} label="Stickers" onClick={onPickSticker} />
+            <Tool icon={SunMedium} label="Overlays" onClick={onPickOverlay} />
             {tool('background', PaintBucket)}
             {doc.mode === 'carousel' && tool('slides', LayoutPanelLeft)}
             {doc.mode === 'carousel' && tool('ratio', Proportions, 'Ratio')}
@@ -288,6 +301,12 @@ export function Dock({ panel, setPanel, onPickPhotos, onPickSticker }: DockProps
               <>
                 {tool('sticker', Palette, 'Colour')}
                 {tool('shadow', Eclipse)}
+              </>
+            )}
+            {selected.type === 'overlay' && (
+              <>
+                {tool('overlay', SunMedium)}
+                {tool('blend', Blend)}
               </>
             )}
             {selected.type === 'shape' && (

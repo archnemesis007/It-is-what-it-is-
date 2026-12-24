@@ -2,7 +2,7 @@ import { DEFAULT_CROP } from './crop'
 import { newId } from './factory'
 import { slideIndexAt } from './geometry'
 import { regroupCopies } from './groups'
-import type { Doc, Element, PhotoElement, StickerElement } from './types'
+import type { Doc, Element, OverlayElement, PhotoElement, StickerElement } from './types'
 
 export type ElementPatch = Partial<Omit<Element, 'id' | 'type'>> & Record<string, unknown>
 export type LayerMove = 'forward' | 'backward' | 'front' | 'back'
@@ -14,10 +14,10 @@ export function quarterTurn({ rotation }: Element): number {
 }
 
 /**
- * Mirrors a photo or sticker the way it looks on screen: across swaps left and right. Once it is on its
+ * Mirrors something the way it looks on screen: across swaps left and right. Once it is on its
  * side, its own left and right have become top and bottom.
  */
-export function flip(element: PhotoElement | StickerElement, across: boolean) {
+export function flip(element: PhotoElement | StickerElement | OverlayElement, across: boolean) {
   const onItsSide = Math.abs(Math.round(element.rotation / 90)) % 2 === 1
   return {
     ...(across === onItsSide ? { flipY: !element.flipY } : { flipX: !element.flipX }),
@@ -118,10 +118,14 @@ export function autoFill(doc: Doc, assetIds: string[]): { doc: Doc; leftover: st
   }
 }
 
+/** Every photo in use, backgrounds included. Photos that no draft lists here get deleted. */
 export const assetIdsIn = (doc: Doc): string[] => [
-  ...new Set(
-    doc.elements.flatMap((element) =>
+  ...new Set([
+    ...doc.elements.flatMap((element) =>
       element.type === 'photo' && element.assetId ? [element.assetId] : [],
     ),
-  ),
+    ...[doc, ...doc.slides].flatMap(({ background }) =>
+      background?.type === 'photo' ? [background.assetId] : [],
+    ),
+  ]),
 ]

@@ -64,6 +64,11 @@ its label to `CHOICES` in `LooksPanel.tsx`. Never rename a shipped look; saved d
 Draw it ourselves or check its licence. Never rename the `id` of a shipped sticker or change its
 drawing; saved drafts store only the `id`.
 
+**Add an overlay or a texture.** Overlays: `OverlayId` in `core/types.ts`, `OVERLAYS` in `core/overlays.ts`
+and its drawing in `canvas/overlayArt.ts`. Textures: `TextureName`, `canvas/textures.ts` and `TEXTURES` in
+`BackgroundPanel.tsx`. Check that it still looks right three slides wide. The rule for stickers about ids
+and drawings applies here too.
+
 **Make a list reorderable.** Use `useReorder` from `src/ui`, as the Layers and Slides panels do.
 
 **Add a font.** Install its Fontsource package, import it and list it in `data/fonts.ts`. Check its

@@ -94,6 +94,10 @@ export function migrateProject(saved: Project): Project {
       element.type === 'sticker' ? { ...element, number: null } : element,
     )
   }
+  if (project.schemaVersion < 12) {
+    // 12: overlays, and photos and textures as backgrounds. Nothing to change.
+    project = { ...project, schemaVersion: 12 }
+  }
   return project
 }
 

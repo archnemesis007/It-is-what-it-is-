@@ -7,7 +7,7 @@
  */
 
 /** Bump when the shape changes, and add a step to core/migrate.ts. */
-export const SCHEMA_VERSION = 11
+export const SCHEMA_VERSION = 12
 
 /** Every slide is this wide in logical px, whatever its ratio. Export multiplies by EXPORT_SCALE. */
 export const SLIDE_WIDTH = 360
@@ -24,10 +24,34 @@ export const SLIDE_HEIGHT: Record<Ratio, number> = {
   '9:16': 640,
 }
 
-export type Background =
+export type TextureName = 'paper' | 'linen' | 'concrete' | 'grain' | 'notebook' | 'crumpled'
+
+/** Drawn over the colour, gradient or photo, whatever that is. */
+export interface Texture {
+  name: TextureName
+  /** 0 to 100. */
+  strength: number
+}
+
+export interface PhotoBackground {
+  type: 'photo'
+  assetId: string
+  /** 0 to 100. */
+  blur: number
+  /** 0 to 100, where 100 is black. */
+  dim: number
+  /** Which part shows if it does not all fit: 0 = left or top, 100 = right or bottom. */
+  position: number
+  /** Drawn again on every slide, instead of once across them all. */
+  repeat: boolean
+}
+
+export type Background = { texture?: Texture } & (
   | { type: 'solid'; color: string }
   /** angle in degrees: 0 = left to right, 90 = top to bottom. */
   | { type: 'gradient'; stops: string[]; angle: number }
+  | PhotoBackground
+)
 
 export type BlendMode =
   'normal' | 'multiply' | 'screen' | 'overlay' | 'darken' | 'lighten' | 'soft-light'
@@ -196,7 +220,38 @@ export interface StickerElement extends ElementBase {
   number: number | null
 }
 
-export type Element = PhotoElement | TextElement | ShapeElement | StickerElement
+export type OverlayId =
+  | 'leak-warm'
+  | 'leak-corner'
+  | 'leak-streak'
+  | 'leak-prism'
+  | 'leak-dusk'
+  | 'leak-bokeh'
+  | 'dust-specks'
+  | 'dust-scratches'
+  | 'dust-hairs'
+  | 'dust-grain'
+  | 'shade-window'
+  | 'shade-blinds'
+  | 'shade-palm'
+  | 'shade-branch'
+  | 'shade-edges'
+  | 'paper-grain'
+  | 'paper-crumpled'
+  | 'paper-folded'
+  | 'paper-aged'
+
+/** A see-through effect over whatever is behind it. Taps go through to that, unless it is selected. */
+export interface OverlayElement extends ElementBase {
+  type: 'overlay'
+  overlay: OverlayId
+  /** None, one or two. */
+  colors: string[]
+  flipX: boolean
+  flipY: boolean
+}
+
+export type Element = PhotoElement | TextElement | ShapeElement | StickerElement | OverlayElement
 
 export interface Slide {
   id: string

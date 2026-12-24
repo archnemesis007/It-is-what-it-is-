@@ -3,7 +3,7 @@
 Build in this order, one session at a time. Every step leaves a working app. IDs such as C7 refer to
 [SPEC.md](SPEC.md).
 
-**Next: session 11.** The app already installs on a phone from a link and updates itself; see
+**Next: session 12.** The app already installs on a phone from a link and updates itself; see
 [RELEASES.md](RELEASES.md).
 
 ## The loop
@@ -11,7 +11,7 @@ Build in this order, one session at a time. Every step leaves a working app. IDs
 Repeat these six moves for every session. Set aside about an hour: the AI builds for part of it, and you
 spend the rest trying things and asking for fixes.
 
-1. **Ask.** Tell your AI tool: `Do session 11 of docs/ROADMAP.md. Only that session.` The steps below hold
+1. **Ask.** Tell your AI tool: `Do session 12 of docs/ROADMAP.md. Only that session.` The steps below hold
    the instructions, so there is nothing else to paste.
 2. **Try it.** The app runs at every stage, so you can always open it. Ask your AI tool for the live
    preview, or run `npm run dev`. Do each step's "Check" yourself, on a phone as well as a computer.
@@ -106,12 +106,7 @@ Before starting a step, see whether [REFERENCES.md](REFERENCES.md) names a proje
 
 ### Step 13: Stickers (S3, S5). Done
 
-### Step 14: Overlays and textured backgrounds (S4, B6, B5)
-
-Add light leaks, dust and scratches (Screen by default), and shadows and paper (Multiply by default).
-Add texture backgrounds, and photo backgrounds with blur and dim.
-
-**Check:** one light leak spans three slides, and you can still tap the photos beneath it.
+### Step 14: Overlays and textured backgrounds (S4, B6, B5). Done
 
 ### Step 15: Text styles (T5, T7)
 

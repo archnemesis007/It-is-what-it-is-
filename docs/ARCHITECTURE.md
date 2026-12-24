@@ -149,6 +149,17 @@ person can recolour, or `dark` or `light`, for shading. `canvas/paintSticker.ts`
 the export and the library. Sticker shadows always go through `CastShadow`, as a sticker can have
 see-through parts. A `hollow` one, such as the viewfinder or a film strip, lets taps through to what is inside it. A hole in a drawing is an `opening` in the same path as the shape around it. `dated` and `numbered` stickers write a date or number the person can change. They use fonts, so `loadDocFonts` loads those too.
 
+**Overlays and textures are drawn, not loaded.** `canvas/overlayArt.ts` and `canvas/textures.ts` work them out
+from fixed random numbers, so they are the same on every device and in every export. A texture is one tile
+whose edges meet. Browsers shrink patterns roughly, so `tileFor` shrinks tiles itself. Soft shadows are kept
+as pictures, because blurring is slow and Safari has no `context.filter`.
+
+**Taps go through overlays.** `EditorStage` gives an overlay no hit area until it is selected. While it is, a
+tap looks beneath it, and dragging moves it. `overlayAt` finds one where there is nothing else to tap.
+
+**A background photo is not an element.** Anything that collects the photos in use has to look at
+backgrounds too: use `assetIdsIn` for a whole design, and `backdropsOf` for what is behind one slide.
+
 **Updates.** `scripts/sw.js` keeps the whole app on the device. A new version downloads in the background
 and waits until someone taps Update on the home screen, or closes the app. It never interrupts the
 editor. Service workers are off in `npm run dev`, so test updates with `e2e/updates.spec.ts`.

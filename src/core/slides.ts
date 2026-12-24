@@ -1,6 +1,6 @@
 import { stretchesFreely } from './stickers'
 import { createSlide, newId } from './factory'
-import { slideHeight, slideIndexAt } from './geometry'
+import { artboardSize, slideHeight, slideIndexAt } from './geometry'
 import { boundsOf, regroupCopies } from './groups'
 import { MAX_SLIDES, SLIDE_HEIGHT, SLIDE_WIDTH, type Doc, type Element, type Ratio } from './types'
 
@@ -180,10 +180,17 @@ export function moveSlide(doc: Doc, from: number, to: number): Doc {
 
 /** Changes the slide shape. Width is fixed, so elements only shift to stay vertically centred. */
 export function changeRatio(doc: Doc, ratio: Ratio): Doc {
+  const board = artboardSize(doc).height
   const shift = ((SLIDE_HEIGHT[ratio] - slideHeight(doc)) * doc.rows) / 2
   return {
     ...doc,
     ratio,
-    elements: doc.elements.map((element) => ({ ...element, y: element.y + shift })),
+    elements: doc.elements.map((element) => {
+      const moved = { ...element, y: element.y + shift }
+      // One that covered the slides from top to bottom still has to.
+      return element.type === 'overlay' && element.height >= board - 1
+        ? { ...moved, height: element.height + shift * 2 }
+        : moved
+    }),
   }
 }

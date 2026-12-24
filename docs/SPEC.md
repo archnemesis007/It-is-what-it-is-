@@ -99,12 +99,12 @@ for; nothing is gated today.
 | B2  | Gradient presets                                                                                              | Built  |
 | B3  | Gradient editor: stops, angle, radial (Pro)                                                                   | M4     |
 | B4  | Eyedropper that samples any point on the canvas                                                               | M4     |
-| B5  | Photo background with blur and dim                                                                            | M4     |
-| B6  | Textures: paper, linen, concrete, grain, notebook                                                             | M4     |
+| B5  | Photo background with blur and dim, across all slides or on each                                              | Built  |
+| B6  | Textures over any background: paper, linen, concrete, grain, notebook, crumpled                               | Built  |
 | S1  | Rectangles and ovals: colour, corners, opacity                                                                | Built  |
 | S2  | More shapes, lines, outlines; turn any shape into a photo frame                                               | M4     |
 | S3  | Stickers: tape, paper, film, dates and numbers, arrows, doodles, camera and interface bits. A first set of 42 | Built  |
-| S4  | Overlays: light leaks, dust, scratches (Screen); shadows, paper (Multiply)                                    | M4     |
+| S4  | Overlays: light leaks, dust, scratches (Screen); shadows, paper (Multiply). A first set of 19                 | Built  |
 | S5  | Recolour and flip stickers                                                                                    | Built  |
 
 ## 7. Templates

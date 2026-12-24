@@ -6,6 +6,7 @@ import { canHaveChin, hasCorners } from '@/core/frames'
 import { isLight } from '@/core/palette'
 import type {
   Element,
+  OverlayElement,
   PhotoElement,
   ShapeElement,
   StickerElement,
@@ -273,8 +274,9 @@ const MOVES: { move: LayerMove; label: string }[] = [
 ]
 
 /** Empty frames have nothing to mirror, and a mirrored date or number could not be read. */
-const canFlip = (element: Element): element is PhotoElement | StickerElement =>
+const canFlip = (element: Element): element is PhotoElement | StickerElement | OverlayElement =>
   (element.type === 'photo' && !!element.assetId) ||
+  element.type === 'overlay' ||
   (element.type === 'sticker' && element.date === null && element.number === null)
 
 export function ArrangePanel({ element }: { element: Element }) {

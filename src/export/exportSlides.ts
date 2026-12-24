@@ -3,9 +3,10 @@ import { bakeFailures } from '@/canvas/bake'
 import { releaseCanvas, type Photo } from '@/canvas/photo'
 import { loadDocFonts } from '@/canvas/text'
 import { EXPORT_FILE_PREFIX } from '@/config/app'
+import { backdropsOf, backgroundCrop, photoBoxes } from '@/core/backgrounds'
 import { photoPlacement } from '@/core/crop'
 import { windowOf } from '@/core/frames'
-import { artboardSize } from '@/core/geometry'
+import { artboardSize, intersects } from '@/core/geometry'
 import { elementsIn, slicesOf } from '@/core/slicing'
 import { EXPORT_SCALE, type Doc } from '@/core/types'
 import { canvasToBlob, drawScaled, getAsset } from '@/storage/assets'
@@ -18,13 +19,19 @@ const MAX_PHOTO_EDGE = 4096
 
 /** Longest edge, in export px, that this photo is ever drawn at. More detail would be wasted. */
 function neededEdge(doc: Doc, assetId: string, photo: { width: number; height: number }): number {
-  const edges = doc.elements
-    .filter((element) => element.type === 'photo' && element.assetId === assetId)
-    .map((element) => {
-      if (element.type !== 'photo') return 0
-      const { width, height } = photoPlacement(element.crop, photo, windowOf(element))
-      return Math.max(width, height) * EXPORT_SCALE
-    })
+  const places = [
+    ...doc.elements.flatMap((element) =>
+      element.type === 'photo' && element.assetId === assetId
+        ? photoPlacement(element.crop, photo, windowOf(element))
+        : [],
+    ),
+    ...backdropsOf(doc).flatMap(({ box, background }) =>
+      background.type === 'photo' && background.assetId === assetId
+        ? photoPlacement(backgroundCrop(background), photo, photoBoxes(doc, box, background)[0]!)
+        : [],
+    ),
+  ]
+  const edges = places.map(({ width, height }) => Math.max(width, height) * EXPORT_SCALE)
   return Math.min(Math.ceil(Math.max(...edges)), MAX_PHOTO_EDGE)
 }
 
@@ -54,11 +61,14 @@ export async function exportSlides(
 
   for (const slice of slices) {
     onProgress(files.length, slices.length)
-    const needed = new Set(
-      elementsIn(doc, slice).flatMap((element) =>
+    const needed = new Set([
+      ...elementsIn(doc, slice).flatMap((element) =>
         element.type === 'photo' && element.assetId ? [element.assetId] : [],
       ),
-    )
+      ...backdropsOf(doc).flatMap(({ box, background }) =>
+        background.type === 'photo' && intersects(box, slice) ? [background.assetId] : [],
+      ),
+    ])
     for (const [id, photo] of photos) {
       if (needed.has(id)) continue
       releaseCanvas(photo.image)

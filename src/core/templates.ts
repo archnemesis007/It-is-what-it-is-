@@ -1,5 +1,6 @@
 import {
   createDoc,
+  createOverlay,
   createPhoto,
   createShape,
   createSticker,
@@ -10,6 +11,7 @@ import { findSticker } from './stickers'
 import type {
   Background,
   Doc,
+  OverlayElement,
   PhotoElement,
   Ratio,
   ShapeElement,
@@ -30,6 +32,9 @@ type PhotoLayer = Pick<PhotoElement, 'type' | Placement> &
 type StickerLayer = Pick<StickerElement, 'type' | 'sticker' | 'x' | 'y'> &
   Partial<Omit<StickerElement, 'id' | 'type'>>
 
+type OverlayLayer = Pick<OverlayElement, 'type' | 'overlay' | Placement> &
+  Partial<Omit<OverlayElement, 'id' | 'type'>>
+
 /** A template file: only the fields that differ from the defaults in factory.ts. */
 export interface Template {
   id: string
@@ -38,7 +43,7 @@ export interface Template {
   ratio: Ratio
   slideCount: number
   background: Background
-  layers: (PhotoLayer | Layer<TextElement> | Layer<ShapeElement> | StickerLayer)[]
+  layers: (PhotoLayer | Layer<TextElement> | Layer<ShapeElement> | StickerLayer | OverlayLayer)[]
 }
 
 export const photoCount = (template: Template): number =>
@@ -58,6 +63,8 @@ export function instantiateTemplate(template: Template): Doc {
           return createText(layer)
         case 'shape':
           return createShape(layer)
+        case 'overlay':
+          return createOverlay(layer)
         case 'sticker': {
           const sticker = findSticker(layer.sticker)
           if (!sticker) throw new Error(`No sticker called ${layer.sticker}`)

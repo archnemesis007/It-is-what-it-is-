@@ -10,6 +10,7 @@ const LAYER_KEYS: Record<string, string[]> = {
   text: ['text', 'fontFamily', 'fontSize', 'color', 'align', 'letterSpacing', 'lineHeight'],
   shape: ['shape', 'fill', 'cornerRadius'],
   sticker: ['sticker', 'colors', 'flipX', 'flipY', 'date', 'number'],
+  overlay: ['overlay', 'colors', 'flipX', 'flipY'],
 }
 const SHARED_KEYS = [
   'type',

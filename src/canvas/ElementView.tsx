@@ -9,6 +9,7 @@ import { drawSticker, findSticker } from '@/core/stickers'
 import type { BlendMode, Element, PhotoElement, StickerElement, TextElement } from '@/core/types'
 import { CastShadow } from './CastShadow'
 import { traceHole, traceInset, traceMask, traceWindow, windowRadius } from './masks'
+import { paintOverlay } from './overlayArt'
 import { paintSticker, traceTaps } from './paintSticker'
 import type { Photo } from './photo'
 import { backgroundBlocks, textAttributes } from './text'
@@ -304,6 +305,22 @@ function Body(props: { element: Element; photo: Photo | undefined; emptyFrames: 
       )
     case 'sticker':
       return <StickerBody element={element} />
+    case 'overlay':
+      return (
+        <Shape
+          width={width}
+          height={height}
+          offsetX={width / 2}
+          offsetY={height / 2}
+          scaleX={element.flipX ? -1 : 1}
+          scaleY={element.flipY ? -1 : 1}
+          sceneFunc={({ _context: context }) => paintOverlay(context, element)}
+          hitFunc={({ _context: context }, { colorKey }) => {
+            context.fillStyle = colorKey
+            context.fillRect(0, 0, width, height)
+          }}
+        />
+      )
     case 'shape':
       return element.shape === 'ellipse' ? (
         <Ellipse {...paint} radiusX={width / 2} radiusY={height / 2} fill={element.fill} />
@@ -319,6 +336,8 @@ interface ElementViewProps {
   emptyFrames: EmptyFrames
   draggable?: boolean
   events?: KonvaNodeEvents
+  /** Off for overlays that are not selected, so taps reach what is behind them. */
+  listening?: boolean
 }
 
 export const ElementView = memo(function ElementView({
@@ -327,6 +346,7 @@ export const ElementView = memo(function ElementView({
   emptyFrames,
   draggable = false,
   events,
+  listening = true,
 }: ElementViewProps) {
   return (
     <Group
@@ -335,6 +355,7 @@ export const ElementView = memo(function ElementView({
       y={element.y}
       rotation={element.rotation}
       draggable={draggable}
+      listening={listening}
       {...events}
     >
       {element.shadow && castsApart(element) && (

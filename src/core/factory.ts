@@ -1,6 +1,7 @@
 import { NO_ADJUSTMENTS } from './adjustments'
 import { DEFAULT_CROP } from './crop'
 import { DEFAULT_SHADOW } from './shadow'
+import { OVERLAYS } from './overlays'
 import type { Sticker } from './stickerArt'
 import { today } from './stickers'
 import {
@@ -8,6 +9,7 @@ import {
   type Border,
   type Crop,
   type Doc,
+  type OverlayElement,
   type PhotoElement,
   type Project,
   type ShapeElement,
@@ -116,3 +118,10 @@ export const createSticker = (
   ...(raised && { shadow: { ...DEFAULT_SHADOW, opacity: 0.25, blur: 10, distance: 4 } }),
   ...init,
 })
+
+export function createOverlay(
+  init: Placement & Pick<OverlayElement, 'overlay'> & Partial<OverlayElement>,
+): OverlayElement {
+  const { blend, opacity, colors } = OVERLAYS[init.overlay]
+  return { ...base(), type: 'overlay', blend, opacity, colors, flipX: false, flipY: false, ...init }
+}

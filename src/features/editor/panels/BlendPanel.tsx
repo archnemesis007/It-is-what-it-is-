@@ -1,4 +1,4 @@
-import type { BlendMode, PhotoElement } from '@/core/types'
+import type { BlendMode, OverlayElement, PhotoElement } from '@/core/types'
 import { Choice } from '@/ui/Choice'
 import { Slider } from '@/ui/Slider'
 import { useElementEdits } from './useElementEdits'
@@ -21,15 +21,19 @@ const MODES: { value: BlendMode; label: string; hint: string }[] = [
     label: 'Soft light',
     hint: 'A gentler Overlay. Little shows on pure white or black.',
   },
-  { value: 'darken', label: 'Darken', hint: 'Keeps whichever is darker, the photo or behind it.' },
+  {
+    value: 'darken',
+    label: 'Darken',
+    hint: 'Keeps whichever is darker, this or what is behind it.',
+  },
   {
     value: 'lighten',
     label: 'Lighten',
-    hint: 'Keeps whichever is lighter, the photo or behind it.',
+    hint: 'Keeps whichever is lighter, this or what is behind it.',
   },
 ]
 
-export function BlendPanel({ element }: { element: PhotoElement }) {
+export function BlendPanel({ element }: { element: PhotoElement | OverlayElement }) {
   const { set, preview, settle } = useElementEdits(element.id)
   return (
     <div className="grid gap-3">

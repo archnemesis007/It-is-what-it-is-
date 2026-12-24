@@ -5,6 +5,7 @@ import { Group, Image, Layer, Line, Rect, Stage, Transformer } from 'react-konva
 import { NO_ADJUSTMENTS } from '@/core/adjustments'
 import { clampCrop, panCrop, photoPlacement } from '@/core/crop'
 import { windowOf } from '@/core/frames'
+import { overlayAt } from '@/core/overlays'
 import { isThin, stretchesFreely } from '@/core/stickers'
 import {
   artboardSize,
@@ -267,14 +268,43 @@ export function EditorStage({ onPickPhoto, onEditText }: EditorStageProps) {
   const stopEdgeScroll = useRef<() => void>(undefined)
   useEffect(() => () => stopEdgeScroll.current?.(), [])
 
+  /** What a tap would reach if the selected overlays were not there. */
+  const beneathOverlays = (at: Point): Element | undefined => {
+    const layer = contentRef.current!
+    const overlays = selection.flatMap(({ id, type }) =>
+      type === 'overlay' ? (layer.findOne((child: Konva.Node) => child.id() === id) ?? []) : [],
+    )
+    for (const node of overlays) node.listening(false)
+    layer.drawHit()
+    let hit: Konva.Node | null = layer.getIntersection(at)
+    for (const node of overlays) node.listening(true)
+    layer.drawHit()
+    while (hit && !hit.id()) hit = hit.getParent()
+    return hit ? findElement(hit.id()) : undefined
+  }
+  const beneath = useRef(beneathOverlays)
+  useEffect(() => {
+    beneath.current = beneathOverlays
+  })
+
   // One object for every element, so that moving one does not redraw the rest.
   const events = useMemo(() => {
+    /** The resize box covers the element when it was picked in the Layers panel. */
+    const tapped = ({ currentTarget }: Konva.KonvaEventObject<Event>) =>
+      currentTarget === transformerRef.current ? editor().selectedIds[0] : currentTarget.id()
     const open = (event: Konva.KonvaEventObject<Event>) => {
       // Konva reports a tap for each finger lifted after a pinch.
       if (multiTouch.current) return
-      const element = findElement(event.currentTarget.id())
+      let element = findElement(tapped(event)!)
       if (!element) return
       event.cancelBubble = true
+      if (element.type === 'overlay') {
+        element = beneath.current(event.target.getStage()!.getPointerPosition()!)
+        if (!element) {
+          if (!adds(event.evt)) editor().select(null)
+          return
+        }
+      }
       if (adds(event.evt)) {
         editor().toggle(element.id)
         return
@@ -285,9 +315,7 @@ export function EditorStage({ onPickPhoto, onEditText }: EditorStageProps) {
     }
     const edit = (event: Konva.KonvaEventObject<Event>) => {
       if (multiTouch.current || adds(event.evt)) return
-      // The resize box covers the element when it was picked in the Layers panel.
-      const onHandles = event.currentTarget === transformerRef.current
-      const id = onHandles ? editor().selectedIds[0] : event.currentTarget.id()
+      const id = tapped(event)
       const element = id ? findElement(id) : undefined
       if (!element || element.locked) return
       event.cancelBubble = true
@@ -577,7 +605,16 @@ export function EditorStage({ onPickPhoto, onEditText }: EditorStageProps) {
   const clearSelection = ({ target, evt }: Konva.KonvaEventObject<Event>) => {
     if (target !== target.getStage() || cropping || multiTouch.current) return
     // A near miss while collecting things must not lose them all.
-    if (!adds(evt)) editor().select(null)
+    if (adds(evt)) return
+    // The first tap lets go of what is selected. Only then does one reach for an overlay, or an overlay
+    // over the whole slide would leave nowhere to tap to select nothing.
+    const view = editor().viewport
+    const at = target.getStage()!.getPointerPosition()
+    const overlay =
+      selection.length === 0 && at
+        ? overlayAt(doc, { x: (at.x - view.x) / view.scale, y: (at.y - view.y) / view.scale })
+        : undefined
+    editor().select(overlay?.id ?? null)
   }
 
   /** Draws a selection box with the mouse. Listens to the window, so it can end off the canvas. */
@@ -680,7 +717,7 @@ export function EditorStage({ onPickPhoto, onEditText }: EditorStageProps) {
           opacity={croppingPhoto ? 0.15 : 1}
           listening={!croppingPhoto}
         >
-          <BackgroundView doc={doc} />
+          <BackgroundView doc={doc} photos={photos} />
           {doc.elements
             .filter((element) => !element.hidden)
             .map((element) => (
@@ -697,6 +734,7 @@ export function EditorStage({ onPickPhoto, onEditText }: EditorStageProps) {
                   !element.locked && ((hasMouse && !selecting) || selection.includes(element))
                 }
                 events={events}
+                listening={element.type !== 'overlay' || selection.includes(element)}
               />
             ))}
         </Layer>
@@ -724,6 +762,8 @@ export function EditorStage({ onPickPhoto, onEditText }: EditorStageProps) {
             shouldOverdrawWholeArea={selectedFromLayers}
             onDblClick={events.onDblClick}
             onDblTap={events.onDblTap}
+            onClick={selected?.type === 'overlay' ? events.onClick : undefined}
+            onTap={selected?.type === 'overlay' ? events.onTap : undefined}
             ignoreStroke
             flipEnabled={false}
             keepRatio={!selected || !stretchesFreely(selected)}

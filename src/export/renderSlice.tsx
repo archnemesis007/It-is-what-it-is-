@@ -43,7 +43,7 @@ export function renderSlice(
           listening={false}
         >
           <Layer x={-rect.x} y={-rect.y}>
-            <BackgroundView doc={doc} />
+            <BackgroundView doc={doc} photos={photos} />
             {elementsIn(doc, rect).map((element) => (
               <ElementView
                 key={element.id}

@@ -3,20 +3,12 @@ import { useState } from 'react'
 import { findSticker, isThin, today } from '@/core/stickers'
 import type { StickerElement } from '@/core/types'
 import { IconButton } from '@/ui/Button'
-import { Choice } from '@/ui/Choice'
-import { ColorPicker } from '@/ui/ColorPicker'
 import { Slider } from '@/ui/Slider'
+import { ColorSlots } from './ColorSlots'
 import { useElementEdits } from './useElementEdits'
-import { usePhotoColors } from './usePhotoColors'
 
 export function StickerPanel({ element }: { element: StickerElement }) {
   const { set, preview, settle } = useElementEdits(element.id)
-  const photoColors = usePhotoColors()
-  const [part, setPart] = useState(0)
-  const { colors } = element
-  const withColor = (color: string) => ({
-    colors: colors.map((before, i) => (i === part ? color : before)),
-  })
   return (
     <div className="grid gap-4">
       {findSticker(element.sticker)?.dated && (
@@ -56,24 +48,7 @@ export function StickerPanel({ element }: { element: StickerElement }) {
           onSettle={settle}
         />
       )}
-      {colors.length > 1 && (
-        <Choice
-          label="Which colour to change"
-          value={part}
-          options={[
-            { value: 0, label: 'Main colour' },
-            { value: 1, label: 'Second colour' },
-          ]}
-          onChange={setPart}
-        />
-      )}
-      <ColorPicker
-        value={colors[part]}
-        photoColors={photoColors}
-        onPick={(color) => set(withColor(color))}
-        onPreview={(color) => preview(withColor(color))}
-        onSettle={settle}
-      />
+      <ColorSlots element={element} />
     </div>
   )
 }

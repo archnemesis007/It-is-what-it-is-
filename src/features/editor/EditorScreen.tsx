@@ -16,6 +16,7 @@ import { PreviewDialog } from '../preview/PreviewDialog'
 import { addPhotos, visibleSlide } from './addPhotos'
 import { Dock, type Panel } from './Dock'
 import { LayersPanel } from './LayersPanel'
+import { OverlayLibrary } from './OverlayLibrary'
 import { StickerLibrary } from './StickerLibrary'
 import { useAutosave, type SaveStatus } from './useAutosave'
 import { useShortcuts } from './useShortcuts'
@@ -32,7 +33,7 @@ export function EditorScreen() {
   const { projectId } = useParams()
   const navigate = useNavigate()
   const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading')
-  const [dialog, setDialog] = useState<'preview' | 'export' | 'stickers' | null>(null)
+  const [dialog, setDialog] = useState<'preview' | 'export' | 'stickers' | 'overlays' | null>(null)
   const [panel, setPanel] = useState<Panel | null>(null)
   const [layersOpen, setLayersOpen] = useState(false)
   const [notice, setNotice] = useState<{ text: string; busy?: boolean } | null>(null)
@@ -166,6 +167,7 @@ export function EditorScreen() {
         setPanel={openPanel}
         onPickPhotos={pickPhotos}
         onPickSticker={() => setDialog('stickers')}
+        onPickOverlay={() => setDialog('overlays')}
       />
 
       <input
@@ -189,6 +191,15 @@ export function EditorScreen() {
           onAdded={() => {
             setDialog(null)
             openPanel('sticker')
+          }}
+        />
+      )}
+      {dialog === 'overlays' && (
+        <OverlayLibrary
+          onClose={() => setDialog(null)}
+          onAdded={() => {
+            setDialog(null)
+            openPanel('overlay')
           }}
         />
       )}
