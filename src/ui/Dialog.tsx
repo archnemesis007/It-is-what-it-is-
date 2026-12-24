@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
+import { useBackButton } from '@/platform/back'
 import { IconButton } from './Button'
 
 interface DialogProps {
@@ -12,6 +13,7 @@ interface DialogProps {
 /** Native modal dialog: focus trapping, Escape and inert background come from the browser. */
 export function Dialog({ title, onClose, children, className = 'max-w-md' }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
+  useBackButton(onClose)
   useEffect(() => {
     const dialog = ref.current!
     dialog.showModal()

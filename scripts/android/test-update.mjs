@@ -1,0 +1,168 @@
+/**
+ * Proves on an emulator that updating keeps everyone's work: installs the older app, makes a draft with a
+ * photo, installs the newer app over it, and checks that nothing changed. Also tries what only the Android
+ * app can do. Nothing is published unless this passes.
+ *
+ * node test-update.mjs <older.apk> <newer.apk>
+ */
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { _android } from '@playwright/test'
+
+const APP = 'app.seamless.carouselstudio'
+const [older, newer] = process.argv.slice(2)
+const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 2 ** 26 })
+const pause = (ms) => new Promise((done) => setTimeout(done, ms))
+const pressBack = async () => {
+  adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+  await pause(1500)
+}
+
+mkdirSync('screens', { recursive: true })
+const screen = (name) =>
+  writeFileSync(
+    `screens/${name}.png`,
+    execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 2 ** 26 }),
+  )
+
+const version = () => {
+  const text = adb('shell', 'dumpsys', 'package', APP)
+  return { code: Number(/versionCode=(\d+)/.exec(text)[1]), name: /versionName=(\S+)/.exec(text)[1] }
+}
+
+async function start() {
+  adb('shell', 'am', 'start', '-W', '-n', `${APP}/.MainActivity`)
+  // A new connection each time: the page belongs to the process that was just started.
+  const [device] = await _android.devices()
+  const page = await (await device.webView({ pkg: APP }, { timeout: 60_000 })).page()
+  page.setDefaultTimeout(30_000)
+  await page.getByRole('heading', { name: 'Carousel Studio' }).waitFor()
+  return { device, page, button: (name) => page.getByRole('button', { name, exact: true }) }
+}
+
+/** Every draft, exactly as stored, and a fingerprint of every photo. */
+const stored = (page) =>
+  page.evaluate(async () => {
+    const database = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('carousel-studio')
+      request.onsuccess = () => resolve(request.result)
+      request.onerror = () => reject(request.error)
+    })
+    const all = (store) =>
+      new Promise((resolve, reject) => {
+        const request = database.transaction(store).objectStore(store).getAll()
+        request.onsuccess = () => resolve(request.result)
+        request.onerror = () => reject(request.error)
+      })
+    const photos = []
+    for (const { id, original } of await all('assets')) {
+      const hash = await crypto.subtle.digest('SHA-256', await original.arrayBuffer())
+      photos.push({ id, size: original.size, hash: [...new Uint8Array(hash)].join() })
+    }
+    const projects = await all('projects')
+    database.close()
+    return { address: location.origin, projects, photos }
+  })
+
+async function run() {
+  adb('install', older)
+  const before = version()
+  console.log('Older version:', before)
+  let app = await start()
+
+  await app.button('New blank').click()
+  await app.button('Create').click()
+  const picture = await app.page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 1600
+    canvas.height = 1000
+    const context = canvas.getContext('2d')
+    const sky = context.createLinearGradient(0, 0, 1600, 1000)
+    sky.addColorStop(0, '#f2a65a')
+    sky.addColorStop(1, '#3a4f8a')
+    context.fillStyle = sky
+    context.fillRect(0, 0, 1600, 1000)
+    return canvas.toDataURL('image/jpeg').split(',')[1]
+  })
+  await app.page.getByTestId('photo-input').setInputFiles({
+    name: 'photo.jpg',
+    mimeType: 'image/jpeg',
+    buffer: Buffer.from(picture, 'base64'),
+  })
+  await app.button('Looks').waitFor()
+  await pause(2000)
+  screen('1-editor')
+
+  // Saving to the gallery. Slide 1 must be the newest, as galleries show the newest first.
+  await app.button('Export').click()
+  await app.button('Save to gallery').click()
+  await app.page.getByText('Saved 3 slides to your gallery').waitFor()
+  screen('2-saved')
+  const rows = adb(
+    ...['shell', 'content', 'query', '--uri', 'content://media/external/images/media'],
+    ...['--projection', '_id:_display_name:relative_path:is_pending:_size'],
+  )
+  console.log(rows)
+  const saved = [...rows.matchAll(/_id=(\d+), _display_name=([^,]+), relative_path=([^,]+), is_pending=(\d), _size=(\d+)/g)]
+    .map(([, id, name, folder, pending, size]) => ({ id: +id, name, folder, pending, size: +size }))
+    .filter(({ folder }) => folder === 'Pictures/Carousel Studio/')
+    .sort((a, b) => b.id - a.id)
+  assert.deepEqual(
+    saved.map(({ name }) => name),
+    ['Untitled-carousel-01.jpg', 'Untitled-carousel-02.jpg', 'Untitled-carousel-03.jpg'],
+  )
+  assert(saved.every(({ pending, size }) => pending === '0' && size > 1000))
+
+  await app.button('Share').click()
+  await pause(4000)
+  assert.match(adb('shell', 'dumpsys', 'activity', 'activities'), /Resumed.*(Chooser|Resolver)/i)
+  screen('3-share')
+  await pressBack()
+
+  // Back closes the export window, then lets go of the photo and its panel, then goes home, then leaves.
+  await app.button('Save to gallery').waitFor()
+  await pressBack()
+  await app.button('Save to gallery').waitFor({ state: 'hidden' })
+  for (let i = 0; i < 4 && !(await app.button('New blank').isVisible()); i++) await pressBack()
+  await app.button('Open Untitled carousel').waitFor()
+  screen('4-home')
+  const drafts = await stored(app.page)
+  assert.equal(drafts.projects.length, 1)
+  assert.equal(drafts.photos.length, 1)
+  await pressBack()
+  assert.doesNotMatch(
+    adb('shell', 'dumpsys', 'activity', 'activities').match(/ResumedActivity.*/g)?.join() ?? '',
+    new RegExp(APP),
+  )
+  await app.device.close()
+
+  adb('install', '-r', newer)
+  const after = version()
+  console.log('Newer version:', after)
+  assert(after.code > before.code)
+  app = await start()
+  await app.page.getByText(`Version ${after.name}`).waitFor()
+  assert.deepEqual(await stored(app.page), drafts)
+  await app.button('Open Untitled carousel').click()
+  await app.page.locator('canvas').first().waitFor()
+  await pause(2000)
+  screen('5-after-update')
+  // The photo itself has to open too, which export reads from storage.
+  await app.button('Export').click()
+  await app.button('Save to gallery').isEnabled()
+  await app.page.getByText('All 3 slides').waitFor()
+  await app.device.close()
+  console.log('::notice title=Update tested::The draft and its photo survived the update unchanged.')
+}
+
+run().then(
+  () => process.exit(0),
+  (error) => {
+    screen('failed')
+    const log = adb('logcat', '-d', '-t', '400', '*:E').split('\n').slice(-25).join('\n')
+    const text = `${error.stack}\n${log}`.slice(0, 6000)
+    console.log(`::error title=Update test failed::${text.replaceAll('%', '%25').replaceAll('\n', '%0A')}`)
+    process.exit(1)
+  },
+)

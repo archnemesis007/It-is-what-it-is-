@@ -1,0 +1,15 @@
+{
+  "appId": "app.seamless.carouselstudio",
+  "appName": "Carousel Studio",
+  "webDir": "dist",
+  "loggingBehavior": "none",
+  "server": { "androidScheme": "https", "hostname": "localhost" },
+  "android": { "webContentsDebuggingEnabled": false },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover",
+      "style": "LIGHT"
+    }
+  }
+}

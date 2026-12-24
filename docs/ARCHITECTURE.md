@@ -160,6 +160,11 @@ tap looks beneath it, and dragging moves it. `overlayAt` finds one where there i
 **A background photo is not an element.** Anything that collects the photos in use has to look at
 backgrounds too: use `assetIdsIn` for a whole design, and `backdropsOf` for what is behind one slide.
 
+**In the Android app** a page cannot download a file or open the share sheet, so `src/platform/slides.ts` hands
+slides to `SlidesPlugin.java`. The service worker is off there: its files are in the APK, and a saved copy
+would hide an update. The phone's Back button arrives as a `nativeback` event; anything that opens over the
+editor uses `useBackButton`, which `Dialog` already does.
+
 **Updates.** `scripts/sw.js` keeps the whole app on the device. A new version downloads in the background
 and waits until someone taps Update on the home screen, or closes the app. It never interrupts the
 editor. Service workers are off in `npm run dev`, so test updates with `e2e/updates.spec.ts`.

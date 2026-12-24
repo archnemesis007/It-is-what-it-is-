@@ -35,7 +35,39 @@ Drafts belong to the web address they were made on. Renaming the repository, or 
 domain, leaves them behind at the old one. Settle the name and address before sharing the link widely, or
 build the backup file (step 24) first.
 
+## The Android app (APK)
+
+GitHub makes an APK after every push that changes the app, in about 15 to 20 minutes. It appears under
+**Releases** as "Carousel Studio 0.1.x". Anyone can download it, as this repository is public.
+
+**Install:** open the release on an Android phone (Android 10 or newer), download the APK and open it. Allow
+your browser to install apps if asked. If Play Protect warns about an unknown app, choose to install anyway.
+
+**Update:** do the same with the newer APK. Android puts it over the old one and keeps every draft. Never
+uninstall first. If you do uninstall, tick **Keep app data** when Android offers it.
+
+### What keeps drafts safe
+
+- **The password.** `SIGNING_PASSWORD`, a repository secret, makes the signing key, and Android refuses an
+  update signed with another key. Keep the password somewhere safe and never change it. If it is lost, no new
+  version can go over an installed one. The key itself is never stored or published.
+- **`android/signing-certificate.crt`.** The public half, which is in every APK anyway. Never delete it.
+- **The app's id and address.** A unit test fails if either changes, because drafts are kept under them.
+- **The version code** always goes up.
+- **The update test.** Before publishing, `scripts/android/test-update.mjs` installs the newest published
+  version on an emulator, makes a draft with a photo, installs the new version over it, and compares
+  everything stored. If anything differs, nothing is published.
+
+An older version cannot go over a newer one, so fix a bad version with a newer one.
+
+### What it cannot do
+
+It has no internet permission, so it cannot send photos anywhere, and it cannot tell you about new versions.
+Look at Releases for those. Drafts made in the browser do not move into the app: that needs the backup file
+(step 24).
+
 ## App Store and Play Store, later
 
-Step 25 wraps this same app, so nothing is built twice. The store versions add saving straight to the
-gallery. Their updates go through each store's review.
+The Play Store takes the same Android app, but signs it differently: enrol this key there, or people who
+installed an APK cannot update from the store. An iPhone app needs a Mac or a cloud build. Updates there go
+through each store's review.

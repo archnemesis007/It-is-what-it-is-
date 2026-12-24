@@ -1,0 +1,36 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace = "app.seamless.carouselstudio"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        // Never change this: to Android it would be a different app, without anyone's drafts.
+        applicationId "app.seamless.carouselstudio"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        // Set by .github/workflows/android.yml. Android installs an update only if its code is higher.
+        versionCode((System.getenv("VERSION_CODE") ?: "1").toInteger())
+        versionName(System.getenv("VERSION_NAME") ?: "dev")
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // The commit and the list of libraries are nobody's business but this repository's.
+            vcsInfo.include = false
+        }
+    }
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+}
+
+dependencies {
+    implementation "androidx.appcompat:appcompat:$rootProject.ext.androidxAppCompatVersion"
+    implementation "androidx.activity:activity:$rootProject.ext.androidxActivityVersion"
+    implementation "androidx.core:core:$rootProject.ext.androidxCoreVersion"
+    implementation project(':capacitor-android')
+}
+
+apply from: 'capacitor.build.gradle'

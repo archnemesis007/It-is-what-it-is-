@@ -29,3 +29,8 @@ GoogleService-Info.plist
 /*.heic
 /*.mp4
 /*.zip
+
+# Made by the Android build
+/unsigned/
+/signed/
+/screens/

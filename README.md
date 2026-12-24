@@ -31,6 +31,7 @@ GitHub turns that on: see [docs/RELEASES.md](docs/RELEASES.md).
 Photos never leave the device. There is no account, tracking or upload, and exported slides carry no
 camera or location data.
 
+There is an Android app too, under Releases. It saves slides to the gallery and has no internet access.
 Video and the App Store and Play Store versions are planned, not built.
 
 ## Where things are

@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { isApp } from '@/platform/slides'
 
 /** Chrome's install prompt. Not in TypeScript's DOM types because Safari and Firefox lack it. */
 interface InstallPrompt extends Event {
@@ -21,8 +22,9 @@ export function startAppShell() {
   })
   window.addEventListener('appinstalled', () => useAppShell.setState({ installPrompt: null }))
 
-  // In development a saved copy would hide the change you just made.
-  if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  // In development a saved copy would hide the change you just made. The Android app has its files inside
+  // it, and a saved copy would go on showing the old version after an update.
+  if (import.meta.env.PROD && !isApp && 'serviceWorker' in navigator) {
     // Without offline support the app still works, so a failure here needs no message.
     void watchForUpdates().catch(() => {})
   }

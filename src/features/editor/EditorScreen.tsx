@@ -7,6 +7,7 @@ import { assetIdsIn } from '@/core/elements'
 import { artboardSize } from '@/core/geometry'
 import { SLIDE_WIDTH } from '@/core/types'
 import { fitRegion } from '@/core/viewport'
+import { useBackButton } from '@/platform/back'
 import { useDoc, useEditor } from '@/state/editor'
 import { usePhotos } from '@/state/photos'
 import { loadProject } from '@/storage/projects'
@@ -79,6 +80,16 @@ export function EditorScreen() {
     setLayersOpen(!layersOpen)
   }
 
+  const leave = () => void flush().then(() => navigate('/'))
+  useBackButton(() => {
+    const { cropping, selectedIds, setCropping, select } = useEditor.getState()
+    if (cropping) setCropping(false)
+    else if (panel) setPanel(null)
+    else if (layersOpen && !isWide.matches) setLayersOpen(false)
+    else if (selectedIds.length > 0) select(null)
+    else leave()
+  })
+
   const receiveFiles = async (files: File[]) => {
     if (files.length === 0) return
     const count = files.length === 1 ? 'photo' : `${files.length} photos`
@@ -107,13 +118,9 @@ export function EditorScreen() {
   }
 
   return (
-    <div className="flex h-dvh flex-col">
+    <div className="flex h-full flex-col">
       <header className="flex items-center gap-1 border-b border-line px-2 py-1.5">
-        <IconButton
-          icon={ArrowLeft}
-          label="Back to drafts"
-          onClick={() => void flush().then(() => navigate('/'))}
-        />
+        <IconButton icon={ArrowLeft} label="Back to drafts" onClick={leave} />
         <div className="mr-auto hidden min-w-0 px-1 sm:block">
           <h1 className="truncate text-sm font-semibold">{project?.name}</h1>
           <p className="text-xs text-muted" aria-live="polite">

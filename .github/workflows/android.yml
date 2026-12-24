@@ -1,0 +1,140 @@
+# Makes the Android app. See docs/RELEASES.md.
+name: Android app
+on:
+  push:
+    branches: [main, 'arena/**']
+    paths:
+      - 'android/**'
+      - '!android/signing-certificate.crt'
+      - 'src/**'
+      - 'public/**'
+      - 'scripts/**'
+      - 'index.html'
+      - 'package-lock.json'
+      - 'vite.config.ts'
+      - 'capacitor.config.json'
+      - '.github/workflows/android.yml'
+
+permissions:
+  contents: read
+
+# One at a time, so that versions are published in order.
+concurrency:
+  group: android
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: gradle/actions/wrapper-validation@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - run: npm run check
+      - id: build
+        run: scripts/android/build.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: unsigned
+          path: unsigned
+          retention-days: 1
+
+  # The only job that sees the key, so it installs nothing.
+  sign:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # to keep the public certificate the first time
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: unsigned
+          path: unsigned
+      - run: scripts/android/sign.sh
+        env:
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: signed
+          path: signed
+          retention-days: 1
+
+  test:
+    needs: [build, sign]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: signed
+          path: signed
+      - name: Get the version people have now
+        run: |
+          tag=$(gh release list --limit 200 --json tagName,createdAt \
+            --jq '[.[] | select(.tagName | startswith("carousel-studio-"))] | max_by(.createdAt) | .tagName // empty')
+          if [[ -n $tag ]]; then gh release download "$tag" --pattern '*.apk' --output signed/older.apk --clobber; fi
+          echo "Updating from ${tag:-a build of the same code, as nothing is published yet}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Let the emulator use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: node scripts/android/test-update.mjs signed/older.apk "signed/Carousel-Studio-${{ needs.build.outputs.version }}.apk"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screens
+          path: screens
+          if-no-files-found: ignore
+
+  publish:
+    needs: [build, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: signed
+          path: signed
+      # Never the "latest" release: other apps published here look for their own updates there.
+      - run: |
+          gh release create "carousel-studio-$VERSION" "signed/Carousel-Studio-$VERSION.apk" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
+            --title "Carousel Studio $VERSION" \
+            --notes 'Download the APK on an Android phone (Android 10 or newer) and open it. If you have an older version, install this over it: your drafts stay. Do not uninstall first.'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}

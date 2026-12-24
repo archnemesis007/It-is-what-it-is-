@@ -1,7 +1,9 @@
-import { Check, Download, Share } from 'lucide-react'
+import { Check, Download, Images, Share } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { APP_NAME } from '@/config/app'
 import { emptyFrames } from '@/core/elements'
 import { download, exportSlides, zipFiles, type ExportFormat } from '@/export/exportSlides'
+import { isApp, saveToGallery, shareSlides } from '@/platform/slides'
 import { useDoc, useEditor } from '@/state/editor'
 import { Button } from '@/ui/Button'
 import { Choice } from '@/ui/Choice'
@@ -14,7 +16,7 @@ type Result =
   | { state: 'failed'; message: string }
 
 const fileName = (projectName: string) =>
-  `${projectName.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'carousel'}.zip`
+  projectName.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'carousel'
 
 /**
  * Renders as soon as it opens, so that Share is a plain tap on finished files. Safari only allows
@@ -132,26 +134,30 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
             </>
           )}
         </div>
-        <div className="flex flex-wrap gap-2">
-          {canShare && (
+        {isApp ? (
+          <AppButtons key={format} files={files} name={fileName(name)} />
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {canShare && (
+              <Button
+                variant="primary"
+                // Rejects when the person closes the share sheet, which needs no message.
+                onClick={() => void navigator.share({ files }).catch(() => undefined)}
+              >
+                <Share size={18} aria-hidden /> Share or save
+              </Button>
+            )}
             <Button
-              variant="primary"
-              // Rejects when the person closes the share sheet, which needs no message.
-              onClick={() => void navigator.share({ files }).catch(() => undefined)}
+              variant={canShare ? 'secondary' : 'primary'}
+              disabled={!files}
+              onClick={() =>
+                files && void zipFiles(files).then((zip) => download(zip, `${fileName(name)}.zip`))
+              }
             >
-              <Share size={18} aria-hidden /> Share or save
+              <Download size={18} aria-hidden /> Download ZIP
             </Button>
-          )}
-          <Button
-            variant={canShare ? 'secondary' : 'primary'}
-            disabled={!files}
-            onClick={() =>
-              files && void zipFiles(files).then((zip) => download(zip, fileName(name)))
-            }
-          >
-            <Download size={18} aria-hidden /> Download ZIP
-          </Button>
-        </div>
+          </div>
+        )}
         <p className="text-sm text-muted">
           {doc.mode === 'grid'
             ? 'Post in number order. The last one lands top left.'
@@ -159,6 +165,55 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
         </p>
       </div>
     </Dialog>
+  )
+}
+
+/** In the Android app, which can reach the gallery. A web page can only offer a download. */
+function AppButtons({ files, name }: { files: File[] | null; name: string }) {
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const run = async (action: (files: File[]) => Promise<void>, done: string, failed: string) => {
+    if (!files) return
+    setBusy(true)
+    setMessage('')
+    try {
+      await action(files)
+      setMessage(done)
+    } catch {
+      setMessage(failed)
+    }
+    setBusy(false)
+  }
+  const slides = files?.length === 1 ? '1 slide' : `${files?.length} slides`
+  return (
+    <div className="grid gap-3">
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant="primary"
+          disabled={!files || busy}
+          onClick={() =>
+            void run(
+              (chosen) => saveToGallery(chosen, name),
+              `Saved ${slides} to your gallery, in the ${APP_NAME} album.`,
+              'The slides couldn’t be saved. Free up some storage and try again.',
+            )
+          }
+        >
+          <Images size={18} aria-hidden /> Save to gallery
+        </Button>
+        <Button
+          disabled={!files || busy}
+          onClick={() =>
+            void run(shareSlides, '', 'The slides couldn’t be shared. Save them to your gallery.')
+          }
+        >
+          <Share size={18} aria-hidden /> Share
+        </Button>
+      </div>
+      <p role="status" className="text-sm empty:hidden">
+        {busy ? 'One moment…' : message}
+      </p>
+    </div>
   )
 }
 

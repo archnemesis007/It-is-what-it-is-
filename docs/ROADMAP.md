@@ -185,8 +185,8 @@ installed web app to the store app, which cannot see each other's storage.
 
 ### Step 25: Store apps for iOS and Android (X9, E13)
 
-Wrap the same app with Capacitor, without the service worker. Add `src/platform/` with web and native versions of saving to the gallery
-in order, sharing, opening Instagram, and vibration. Building for iPhone needs a Mac with Xcode, or a
+The Android app is built: see [RELEASES.md](RELEASES.md). It saves to the gallery in order and shares. Still
+to do: the iPhone app, opening Instagram directly, and the Play Store version. Building for iPhone needs a Mac with Xcode, or a
 cloud build service.
 
 **Check:** export 10 slides. They appear in the gallery in posting order.

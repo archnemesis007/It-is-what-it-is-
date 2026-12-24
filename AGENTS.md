@@ -80,6 +80,12 @@ time, re-implement rather than paste.
 **Release.** Merging to `main` publishes to everyone. Never edit version numbers for a release, and never
 change a project's shape without a migration: people's drafts go through it. See `docs/RELEASES.md`.
 
+**Android.** `android/` is a small shell around the same app. Never change its `applicationId`, the
+`server` part of `capacitor.config.json`, `scripts/android/key.mjs` or `android/signing-certificate.crt`:
+installed apps would lose their drafts or refuse updates. Never add the INTERNET permission. Releases must
+keep `--latest=false`, as another app looks for its updates at the latest release. What only the app can do
+is in `src/platform/`.
+
 ## Style
 
 - British spelling in the interface. Short, plain sentences. Errors say what to do next.
