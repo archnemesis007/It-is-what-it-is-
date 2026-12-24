@@ -86,8 +86,10 @@ const stored = (page) =>
 /** Taps something outside the app, by the text on it. False if it does not appear. */
 async function tap(pattern, tries = 10) {
   for (let i = 0; i < tries; i++) {
-    adb('shell', 'uiautomator', 'dump', '/sdcard/window.xml')
-    const window = adb('shell', 'cat', '/sdcard/window.xml')
+    // Android refuses while something on the screen is still moving, so that counts as not found yet.
+    const window = adb(
+      ...['shell', 'rm -f /sdcard/w.xml; uiautomator dump /sdcard/w.xml >/dev/null 2>&1; cat /sdcard/w.xml || true'],
+    )
     for (const [node] of window.matchAll(/<node [^>]*>/g)) {
       const label = /text="([^"]*)"/.exec(node)[1] || /content-desc="([^"]*)"/.exec(node)[1]
       if (!pattern.test(label)) continue
