@@ -41,6 +41,23 @@ async function start() {
   return { device, page, button: (name) => page.getByRole('button', { name, exact: true }) }
 }
 
+/** Waits for the pictures on the home screen: the draft's, then the templates'. Returns how long they took. */
+async function previews(page) {
+  const began = Date.now()
+  const times = []
+  for (const count of [1, 5]) {
+    await page.waitForFunction(
+      (count) =>
+        [...document.querySelectorAll('img')].filter((image) => image.complete && image.naturalWidth).length >=
+        count,
+      count,
+      { timeout: 60_000 },
+    )
+    times.push(Date.now() - began)
+  }
+  return times.join(' and ') + ' ms'
+}
+
 /** Every draft, exactly as stored, and a fingerprint of every photo. */
 const stored = (page) =>
   page.evaluate(async () => {
@@ -126,6 +143,7 @@ async function run() {
   await app.button('Save to gallery').waitFor({ state: 'hidden' })
   for (let i = 0; i < 4 && !(await app.button('New blank').isVisible()); i++) await pressBack()
   await app.button('Open Untitled carousel').waitFor()
+  const home = await previews(app.page)
   screen('4-home')
   const drafts = await stored(app.page)
   assert.equal(drafts.projects.length, 1)
@@ -144,10 +162,12 @@ async function run() {
   app = await start()
   await app.page.getByText(`Version ${after.name}`).waitFor()
   assert.deepEqual(await stored(app.page), drafts)
+  const again = await previews(app.page)
+  screen('5-home-after-update')
   await app.button('Open Untitled carousel').click()
   await app.page.locator('canvas').first().waitFor()
   await pause(2000)
-  screen('5-after-update')
+  screen('6-after-update')
   // The photo itself has to open too, which export reads from storage.
   await app.button('Export').click()
   await app.button('Save to gallery').isEnabled()
@@ -156,7 +176,8 @@ async function run() {
   console.log(
     `::notice title=Update tested::${before.name} (${before.code}) to ${after.name} (${after.code}): ` +
       `${drafts.projects.length} draft and ${drafts.photos.length} photo unchanged. ` +
-      `Saved to the gallery: ${saved.map(({ name, size }) => `${name} ${size}`).join(', ')}`,
+      `Saved to the gallery: ${saved.map(({ name, size }) => `${name} ${size}`).join(', ')}. ` +
+      `Home previews of drafts and templates: ${home}, after the update ${again}`,
   )
 }
 
