@@ -56,6 +56,7 @@ public class Utility {
 
     // Polyfill for String.join
     public static String stringJoin(String delimiter, String[] list) {
+        if (list.length == 0) return "";
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             return String.join(delimiter, list);
         } else {
@@ -136,6 +137,16 @@ public class Utility {
         manager.addCrossProfileIntentFilter(
                 adminComponent,
                 new IntentFilter(DummyActivity.TRY_START_SERVICE),
+                DevicePolicyManager.FLAG_MANAGED_CAN_ACCESS_PARENT);
+
+        manager.addCrossProfileIntentFilter(
+                adminComponent,
+                new IntentFilter(DummyActivity.REQUEST_VPN_PERMISSION),
+                DevicePolicyManager.FLAG_MANAGED_CAN_ACCESS_PARENT);
+
+        manager.addCrossProfileIntentFilter(
+                adminComponent,
+                new IntentFilter(DummyActivity.REQUEST_EXACT_ALARM),
                 DevicePolicyManager.FLAG_MANAGED_CAN_ACCESS_PARENT);
 
         manager.addCrossProfileIntentFilter(

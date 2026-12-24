@@ -26,7 +26,8 @@ public class AuthenticationUtility {
     public static void signIntent(Intent intent) {
         String key = LocalStorageManager.getInstance().getString(
                 LocalStorageManager.PREF_AUTH_KEY);
-        if (key == null) {
+        boolean newKey = key == null;
+        if (newKey) {
             // Generate the key if we don't have one yet
             try {
                 KeyGenerator keyGen = KeyGenerator.getInstance("HmacSHA256");
@@ -38,14 +39,16 @@ public class AuthenticationUtility {
 
             LocalStorageManager.getInstance().setString(
                     LocalStorageManager.PREF_AUTH_KEY, key);
-
-            // If this is the first time, we just send the key to the other side
+            // A recipient in the other profile uses this to establish the key.
             intent.putExtra("auth_key", key);
-        } else {
-            long timestamp = new Date().getTime();
-            intent.putExtra("timestamp", timestamp);
-            intent.putExtra("signature", sign(key, timestamp));
         }
+
+        // Always include a signature. The VPN consent activity can be in the same
+        // profile as the service which just stored a new key, so an auth_key-only
+        // first intent would otherwise be rejected by that same profile.
+        long timestamp = new Date().getTime();
+        intent.putExtra("timestamp", timestamp);
+        intent.putExtra("signature", sign(key, timestamp));
     }
 
     public static boolean checkIntent(Intent intent) {

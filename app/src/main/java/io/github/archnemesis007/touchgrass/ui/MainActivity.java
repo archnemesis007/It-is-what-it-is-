@@ -29,7 +29,6 @@ import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
-import io.github.archnemesis007.touchgrass.BuildConfig;
 import io.github.archnemesis007.touchgrass.R;
 import io.github.archnemesis007.touchgrass.TouchGrassApplication;
 import io.github.archnemesis007.touchgrass.services.IAppInstallCallback;
@@ -38,7 +37,6 @@ import io.github.archnemesis007.touchgrass.services.IStartActivityProxy;
 import io.github.archnemesis007.touchgrass.services.KillerService;
 import io.github.archnemesis007.touchgrass.util.LocalStorageManager;
 import io.github.archnemesis007.touchgrass.util.SettingsManager;
-import io.github.archnemesis007.touchgrass.util.Updater;
 import io.github.archnemesis007.touchgrass.util.UriForwardProxy;
 import io.github.archnemesis007.touchgrass.util.Utility;
 
@@ -61,8 +59,6 @@ public class MainActivity extends AppCompatActivity {
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), this::tryStartWorkServiceCb);
     private final ActivityResultLauncher<Intent> mBindWorkService =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), this::bindWorkServiceCb);
-
-    private static final long UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000L;
 
     private LocalStorageManager mStorage = null;
 
@@ -191,6 +187,9 @@ public class MainActivity extends AppCompatActivity {
             registerStartActivityProxies();
             startKiller();
             buildView();
+            // Reconcile settings after the sandbox is reachable. This also migrates
+            // older profiles without racing the initial service-binding activity.
+            SettingsManager.getInstance().syncSettingsToProfile();
         }
     }
 
@@ -252,39 +251,6 @@ public class MainActivity extends AppCompatActivity {
             }
             return true;
         });
-
-        checkForUpdateOncePerDay();
-    }
-
-    private void checkForUpdateOncePerDay() {
-        long now = System.currentTimeMillis();
-        if (!SettingsManager.getInstance().getAutoUpdateCheckEnabled()
-                || now - mStorage.getLong(LocalStorageManager.PREF_LAST_UPDATE_CHECK) < UPDATE_CHECK_INTERVAL_MS) {
-            return;
-        }
-
-        new Thread(() -> {
-            try {
-                Updater.Release release = Updater.fetchLatest();
-                mStorage.setLong(LocalStorageManager.PREF_LAST_UPDATE_CHECK, now);
-                if (release != null && release.isNewer()) {
-                    runOnUiThread(() -> offerUpdate(release));
-                }
-            } catch (Exception e) {
-                // No network, for example. Try again the next time the app opens.
-            }
-        }).start();
-    }
-
-    private void offerUpdate(Updater.Release release) {
-        if (isFinishing() || isDestroyed()) return;
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.update_dialog_title)
-                .setMessage(getString(R.string.update_available, release.versionName, BuildConfig.VERSION_NAME))
-                .setPositiveButton(R.string.update_button, (dialog, which) ->
-                        startActivity(new Intent(this, UpdateActivity.class)))
-                .setNegativeButton(R.string.update_later, null)
-                .show();
     }
 
     // Get the service on the other side

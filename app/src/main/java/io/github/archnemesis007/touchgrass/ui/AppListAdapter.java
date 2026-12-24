@@ -10,6 +10,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -23,8 +24,10 @@ import io.github.archnemesis007.touchgrass.util.ApplicationInfoWrapper;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public class AppListAdapter extends RecyclerView.Adapter<AppListAdapter.ViewHolder> {
@@ -34,6 +37,9 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListAdapter.ViewHold
         private TextView mPackage;
         // This text view shows the order of all selected items
         private TextView mSelectOrder;
+        private View mControls;
+        private ImageButton mInternet;
+        private ImageButton mFreeze;
         int mIndex = -1;
         ViewHolder(View view) {
             super(view);
@@ -41,6 +47,19 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListAdapter.ViewHold
             mTitle = view.findViewById(R.id.list_app_title);
             mPackage = view.findViewById(R.id.list_app_package);
             mSelectOrder = view.findViewById(R.id.list_app_select_order);
+            mControls = view.findViewById(R.id.list_app_controls);
+            mInternet = view.findViewById(R.id.list_app_internet);
+            mFreeze = view.findViewById(R.id.list_app_freeze);
+            mInternet.setOnClickListener((v) -> {
+                if (mIndex >= 0 && mControlsHandler != null) {
+                    mControlsHandler.onInternetClick(mList.get(mIndex));
+                }
+            });
+            mFreeze.setOnClickListener((v) -> {
+                if (mIndex >= 0 && mControlsHandler != null) {
+                    mControlsHandler.onFreezeClick(mList.get(mIndex));
+                }
+            });
             view.setOnClickListener((v) -> onClick());
             if (mAllowMultiSelect) {
                 view.setOnLongClickListener((v) -> onLongClick());
@@ -172,6 +191,18 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListAdapter.ViewHold
                     mTitle.setText(info.getLabel());
                 }
 
+                mControls.setVisibility(mControlsVisible ? View.VISIBLE : View.GONE);
+                boolean internetBlocked = mInternetBlockedApps.contains(info.getPackageName());
+                mInternet.setImageResource(internetBlocked
+                        ? R.drawable.ic_internet_off : R.drawable.ic_internet_on);
+                mInternet.setContentDescription(itemView.getContext().getString(
+                        internetBlocked ? R.string.internet_turn_on : R.string.internet_turn_off,
+                        info.getLabel()));
+                mFreeze.setContentDescription(itemView.getContext().getString(
+                        info.isHidden() ? R.string.unfreeze_control : R.string.freeze_control,
+                        info.getLabel()));
+                mFreeze.setAlpha(info.isHidden() ? 0.45f : 1.0f);
+
                 // Special logic when in multi-select mode and this item is selected
                 if (mMultiSelectMode && mSelectedIndices.contains(mIndex)) {
                     showSelectOrder();
@@ -211,6 +242,11 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListAdapter.ViewHold
         void showContextMenu(ApplicationInfoWrapper info, View view);
     }
 
+    interface AppControlsHandler {
+        void onInternetClick(ApplicationInfoWrapper app);
+        void onFreezeClick(ApplicationInfoWrapper app);
+    }
+
     interface ActionModeHandler {
         boolean createActionMode();
     }
@@ -230,6 +266,9 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListAdapter.ViewHold
     private String mLabelDisabled;
     private Map<String, Bitmap> mIconCache = new HashMap<>();
     private ContextMenuHandler mContextMenuHandler = null;
+    private AppControlsHandler mControlsHandler = null;
+    private boolean mControlsVisible = false;
+    private Set<String> mInternetBlockedApps = new HashSet<>();
     private ActionModeHandler mActionModeHandler = null;
     private ActionModeCancelHandler mActionModeCancelHandler = null;
     private Handler mHandler = new Handler(Looper.getMainLooper());
@@ -246,6 +285,20 @@ public class AppListAdapter extends RecyclerView.Adapter<AppListAdapter.ViewHold
 
     void setContextMenuHandler(ContextMenuHandler handler) {
         mContextMenuHandler = handler;
+    }
+
+    void setControlsHandler(AppControlsHandler handler) {
+        mControlsHandler = handler;
+    }
+
+    void setControlsVisible(boolean visible) {
+        mControlsVisible = visible;
+        notifyDataSetChanged();
+    }
+
+    void setInternetBlockedApps(Set<String> apps) {
+        mInternetBlockedApps = new HashSet<>(apps);
+        notifyDataSetChanged();
     }
 
     // When we enter multi-select mode, we have to notify our parent fragment

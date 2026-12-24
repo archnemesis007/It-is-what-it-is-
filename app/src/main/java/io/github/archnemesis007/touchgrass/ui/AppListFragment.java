@@ -60,6 +60,9 @@ public class AppListFragment extends BaseFragment {
     private static final int MENU_ITEM_AUTO_FREEZE = 10007;
     private static final int MENU_ITEM_ALLOW_CROSS_PROFILE_WIDGET = 10008;
     private static final int MENU_ITEM_ALLOW_CROSS_PROFILE_INTERACTION = 10009;
+    private static final int MENU_ITEM_INTERNET = 10010;
+    private static final int MENU_ITEM_INTERNET_PASS = 10011;
+    private static final int MENU_ITEM_PERMISSIONS = 10012;
 
     private ISandboxService mService = null;
     private boolean mIsRemote = false;
@@ -73,6 +76,9 @@ public class AppListFragment extends BaseFragment {
 
     // Packages allowed to interact across profiles
     private Set<String> mCrossProfilePackages = new HashSet<>();
+
+    // Internet blocking is stored in the work profile and read through its service.
+    private Set<String> mInternetBlockedApps = new HashSet<>();
 
     // Views
     private RecyclerView mList = null;
@@ -165,6 +171,18 @@ public class AppListFragment extends BaseFragment {
         mList = view.findViewById(R.id.fragment_list_recycler_view);
         mSwipeRefresh = view.findViewById(R.id.fragment_swipe_refresh);
         mAdapter = new AppListAdapter(mService, mDefaultIcon);
+        mAdapter.setControlsVisible(mIsRemote);
+        mAdapter.setControlsHandler(new AppListAdapter.AppControlsHandler() {
+            @Override
+            public void onInternetClick(ApplicationInfoWrapper app) {
+                toggleInternet(app);
+            }
+
+            @Override
+            public void onFreezeClick(ApplicationInfoWrapper app) {
+                setAppFrozen(app, !app.isHidden());
+            }
+        });
         mAdapter.setContextMenuHandler((info, v) -> {
             mSelectedApp = info;
             mList.showContextMenuForChild(v);
@@ -200,21 +218,51 @@ public class AppListFragment extends BaseFragment {
         mRefreshing = true;
         mSwipeRefresh.setRefreshing(true);
 
+        if (mIsRemote) {
+            try {
+                // Also reconciles pass deadlines and reschedules alarms after returning
+                // from Android's exact-alarm settings.
+                mService.refreshInternet();
+            } catch (RemoteException | RuntimeException ignored) {
+
+            }
+            try {
+                // The main UI is the editor of the mark list. Mirror it into the
+                // sandbox so FreezeService can use it after a process restart.
+                List<String> markedApps = new ArrayList<>();
+                for (String pkg : LocalStorageManager.getInstance().getStringList(
+                        LocalStorageManager.PREF_AUTO_FREEZE_LIST_WORK_PROFILE)) {
+                    if (pkg != null && !pkg.isEmpty()) markedApps.add(pkg);
+                }
+                mService.setAutoFreezeMarkedApps(markedApps);
+            } catch (RemoteException | RuntimeException ignored) {
+
+            }
+        }
+
         try {
             mService.getApps(new IGetAppsCallback.Stub() {
                 @Override
                 public void callback(List<ApplicationInfoWrapper> apps) {
                     if (mIsRemote) {
-                        mCrossProfileWidgetProviders.clear();
-                        mCrossProfilePackages.clear();
-
                         // Update the cross-profile packages / widget providers list
                         try {
+                            mCrossProfileWidgetProviders.clear();
                             mCrossProfileWidgetProviders.addAll(mService.getCrossProfileWidgetProviders());
-
+                            mCrossProfilePackages.clear();
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
                                 mCrossProfilePackages.addAll(mService.getCrossProfilePackages());
-                        } catch (RemoteException ignored) {
+                        } catch (RemoteException | RuntimeException ignored) {
+
+                        }
+
+                        // Keep the last known state if the work service is temporarily
+                        // unavailable, rather than showing every app as internet-on.
+                        try {
+                            List<String> blockedApps = mService.getInternetBlockedApps();
+                            mInternetBlockedApps.clear();
+                            mInternetBlockedApps.addAll(blockedApps);
+                        } catch (RemoteException | RuntimeException ignored) {
 
                         }
                     }
@@ -226,13 +274,15 @@ public class AppListFragment extends BaseFragment {
                     }
                     runOnUiThread(() -> {
                         mSwipeRefresh.setRefreshing(false);
+                        mAdapter.setInternetBlockedApps(mInternetBlockedApps);
                         mAdapter.setData(apps);
                         mRefreshing = false;
                     });
                 }
             }, ((MainActivity) getActivity()).mShowAll);
         } catch (RemoteException e) {
-            // Just... do nothing for now
+            mRefreshing = false;
+            if (mSwipeRefresh != null) mSwipeRefresh.setRefreshing(false);
         }
     }
 
@@ -298,6 +348,15 @@ public class AppListFragment extends BaseFragment {
                 menu.add(Menu.NONE, MENU_ITEM_FREEZE, Menu.NONE, R.string.freeze_app);
                 menu.add(Menu.NONE, MENU_ITEM_LAUNCH, Menu.NONE, R.string.launch);
             }
+            boolean internetBlocked = mInternetBlockedApps.contains(mSelectedApp.getPackageName());
+            menu.add(Menu.NONE, MENU_ITEM_INTERNET, Menu.NONE,
+                    getString(internetBlocked ? R.string.internet_turn_on : R.string.internet_turn_off,
+                            mSelectedApp.getLabel()));
+            if (internetBlocked) {
+                menu.add(Menu.NONE, MENU_ITEM_INTERNET_PASS, Menu.NONE, R.string.internet_pass);
+            }
+            menu.add(Menu.NONE, MENU_ITEM_PERMISSIONS, Menu.NONE, R.string.app_permissions);
+
             // Cross-profile widget / packages settings is also limited to work profile
             MenuItem crossProfileWdiegt =
                     menu.add(Menu.NONE, MENU_ITEM_ALLOW_CROSS_PROFILE_WIDGET, Menu.NONE,
@@ -320,9 +379,7 @@ public class AppListFragment extends BaseFragment {
             // TODO: able to freeze apps in main profile.
             MenuItem autoFreeze = menu.add(Menu.NONE, MENU_ITEM_AUTO_FREEZE, Menu.NONE, R.string.auto_freeze);
             autoFreeze.setCheckable(true);
-            autoFreeze.setChecked(
-                    LocalStorageManager.getInstance().stringListContains(
-                            LocalStorageManager.PREF_AUTO_FREEZE_LIST_WORK_PROFILE, mSelectedApp.getPackageName()));
+            autoFreeze.setChecked(isAutoFreezeMarked(mSelectedApp));
             menu.add(Menu.NONE, MENU_ITEM_CREATE_UNFREEZE_SHORTCUT, Menu.NONE, R.string.create_unfreeze_shortcut);
         } else {
             menu.add(Menu.NONE, MENU_ITEM_CLONE, Menu.NONE, R.string.clone_to_work_profile);
@@ -348,6 +405,20 @@ public class AppListFragment extends BaseFragment {
         if (mSelectedApp == null) return false;
 
         switch (item.getItemId()) {
+            case MENU_ITEM_INTERNET:
+                toggleInternet(mSelectedApp);
+                return true;
+            case MENU_ITEM_INTERNET_PASS:
+                startInternetPass(mSelectedApp);
+                return true;
+            case MENU_ITEM_PERMISSIONS:
+                Intent permissionsIntent = new Intent(getContext(), PermissionsActivity.class);
+                permissionsIntent.putExtra("app", mSelectedApp);
+                Bundle permissionsExtras = new Bundle();
+                permissionsExtras.putBinder("profile_service", mService.asBinder());
+                permissionsIntent.putExtra("extras", permissionsExtras);
+                startActivity(permissionsIntent);
+                return true;
             case MENU_ITEM_CLONE:
                 if (Utility.isMIUI() && !mSelectedApp.isSystem()) {
                     // Cannot clone non-system apps on MIUI
@@ -367,24 +438,10 @@ public class AppListFragment extends BaseFragment {
                 installOrUninstall(mSelectedApp, false);
                 return true;
             case MENU_ITEM_FREEZE:
-                try {
-                    mService.freezeApp(mSelectedApp);
-                } catch (RemoteException e) {
-
-                }
-                Toast.makeText(getContext(),
-                        getString(R.string.freeze_success, mSelectedApp.getLabel()), Toast.LENGTH_SHORT).show();
-                refresh();
+                setAppFrozen(mSelectedApp, true);
                 return true;
             case MENU_ITEM_UNFREEZE:
-                try {
-                    mService.unfreezeApp(mSelectedApp);
-                } catch (RemoteException e) {
-
-                }
-                Toast.makeText(getContext(),
-                        getString(R.string.unfreeze_success, mSelectedApp.getLabel()), Toast.LENGTH_SHORT).show();
-                refresh();
+                setAppFrozen(mSelectedApp, false);
                 return true;
             case MENU_ITEM_LAUNCH:
                 // LAUNCH and UNFREEZE_AND_LAUNCH share the same ID
@@ -401,16 +458,7 @@ public class AppListFragment extends BaseFragment {
                 loadIconAndAddUnfreezeShortcut(mSelectedApp, null);
                 return true;
             case MENU_ITEM_AUTO_FREEZE:
-                boolean orig = LocalStorageManager.getInstance().stringListContains(
-                        LocalStorageManager.PREF_AUTO_FREEZE_LIST_WORK_PROFILE, mSelectedApp.getPackageName());
-
-                if (!orig) {
-                    LocalStorageManager.getInstance().appendStringList(
-                            LocalStorageManager.PREF_AUTO_FREEZE_LIST_WORK_PROFILE, mSelectedApp.getPackageName());
-                } else {
-                    LocalStorageManager.getInstance().removeFromStringList(
-                            LocalStorageManager.PREF_AUTO_FREEZE_LIST_WORK_PROFILE, mSelectedApp.getPackageName());
-                }
+                setAutoFreezeMarked(mSelectedApp, !isAutoFreezeMarked(mSelectedApp));
                 return true;
             case MENU_ITEM_ALLOW_CROSS_PROFILE_WIDGET: {
                 boolean newState = !item.isChecked();
@@ -448,6 +496,125 @@ public class AppListFragment extends BaseFragment {
         }
 
         return super.onContextItemSelected(item);
+    }
+
+    private void toggleInternet(ApplicationInfoWrapper app) {
+        if (app == null || !mIsRemote) return;
+        boolean enable = mInternetBlockedApps.contains(app.getPackageName());
+        try {
+            boolean permissionRequested = !enable && !mService.isVpnPrepared();
+            boolean accepted = mService.setAppInternetEnabled(app.getPackageName(), enable);
+            if (!accepted) {
+                Toast.makeText(getContext(), R.string.internet_error, Toast.LENGTH_LONG).show();
+            } else if (permissionRequested) {
+                Toast.makeText(getContext(), R.string.internet_permission_requested,
+                        Toast.LENGTH_LONG).show();
+            } else {
+                Toast.makeText(getContext(),
+                        getString(enable ? R.string.internet_on_success : R.string.internet_off_success,
+                                app.getLabel()), Toast.LENGTH_SHORT).show();
+            }
+            refresh();
+        } catch (RemoteException e) {
+            Toast.makeText(getContext(), R.string.internet_error, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void startInternetPass(ApplicationInfoWrapper app) {
+        if (app == null || !mIsRemote) return;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            try {
+                if (!mService.canScheduleExactAlarms()) {
+                    new AlertDialog.Builder(getContext())
+                            .setMessage(R.string.internet_exact_alarm_desc)
+                            .setPositiveButton(R.string.internet_allow_exact,
+                                    (dialog, which) -> startInternetPassNow(app, true))
+                            .setNegativeButton(R.string.internet_use_fallback,
+                                    (dialog, which) -> startInternetPassNow(app, false))
+                            .show();
+                    return;
+                }
+            } catch (RemoteException e) {
+                Toast.makeText(getContext(), R.string.internet_error, Toast.LENGTH_LONG).show();
+                return;
+            }
+        }
+        startInternetPassNow(app, false);
+    }
+
+    private void startInternetPassNow(ApplicationInfoWrapper app, boolean requestExactAlarm) {
+        try {
+            if (mService.startInternetPass(app.getPackageName())) {
+                if (requestExactAlarm && !mService.requestExactAlarmPermission()) {
+                    Toast.makeText(getContext(), R.string.internet_exact_request_failed,
+                            Toast.LENGTH_LONG).show();
+                } else {
+                    Toast.makeText(getContext(),
+                            getString(R.string.internet_pass_started, app.getLabel()),
+                            Toast.LENGTH_LONG).show();
+                }
+            } else {
+                Toast.makeText(getContext(), R.string.internet_error, Toast.LENGTH_LONG).show();
+            }
+            refresh();
+        } catch (RemoteException e) {
+            Toast.makeText(getContext(), R.string.internet_error, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private boolean isAutoFreezeMarked(ApplicationInfoWrapper app) {
+        if (app == null) return false;
+        if (mIsRemote) {
+            try {
+                return mService.isAutoFreezeMarked(app.getPackageName());
+            } catch (RemoteException | RuntimeException ignored) {
+                // Fall back to the last known main-side value.
+            }
+        }
+        return LocalStorageManager.getInstance().stringListContains(
+                LocalStorageManager.PREF_AUTO_FREEZE_LIST_WORK_PROFILE, app.getPackageName());
+    }
+
+    private void setAutoFreezeMarked(ApplicationInfoWrapper app, boolean marked) {
+        if (app == null) return;
+        if (mIsRemote) {
+            try {
+                mService.setAutoFreezeMarked(app.getPackageName(), marked);
+            } catch (RemoteException | RuntimeException ignored) {
+                // Keep the main-side copy so the next refresh can retry.
+            }
+        }
+
+        LocalStorageManager storage = LocalStorageManager.getInstance();
+        if (marked) {
+            if (!storage.stringListContains(
+                    LocalStorageManager.PREF_AUTO_FREEZE_LIST_WORK_PROFILE, app.getPackageName())) {
+                storage.appendStringList(
+                        LocalStorageManager.PREF_AUTO_FREEZE_LIST_WORK_PROFILE, app.getPackageName());
+            }
+        } else {
+            storage.removeFromStringList(
+                    LocalStorageManager.PREF_AUTO_FREEZE_LIST_WORK_PROFILE, app.getPackageName());
+        }
+    }
+
+    private void setAppFrozen(ApplicationInfoWrapper app, boolean frozen) {
+        if (app == null || !mIsRemote) return;
+        try {
+            if (frozen) {
+                mService.freezeApp(app);
+            } else {
+                mService.unfreezeApp(app);
+            }
+        } catch (RemoteException | RuntimeException e) {
+            // The sandbox side logs the DevicePolicyManager failure; the following
+            // refresh() re-reads the true hidden state either way.
+            return;
+        }
+        Toast.makeText(getContext(),
+                getString(frozen ? R.string.freeze_success : R.string.unfreeze_success,
+                        app.getLabel()), Toast.LENGTH_SHORT).show();
+        refresh();
     }
 
     void installOrUninstall(final ApplicationInfoWrapper app, final boolean isInstall) {

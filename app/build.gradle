@@ -4,7 +4,6 @@ apply plugin: 'com.android.application'
 // higher and whose signing key is the same, so release builds must come from CI.
 def versionCodeFromCi = System.getenv('VERSION_CODE')
 def versionNameFromCi = System.getenv('VERSION_NAME')
-def githubRepo = System.getenv('GITHUB_REPOSITORY') ?: 'archnemesis007/It-is-what-it-is-'
 def keystore = System.getenv('SIGNING_KEYSTORE')
 
 android {
@@ -19,8 +18,6 @@ android {
         targetSdkVersion 35
         versionCode versionCodeFromCi ? versionCodeFromCi.toInteger() : 1
         versionName versionNameFromCi ?: '0.1.0-local'
-        buildConfigField 'String', 'UPDATE_INFO_URL',
-                "\"https://github.com/${githubRepo}/releases/latest/download/version.json\""
     }
 
     signingConfigs {
@@ -41,13 +38,6 @@ android {
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig keystore ? signingConfigs.release : signingConfigs.debug
-        }
-        // Only for the emulator test (scripts/smoke-test.sh): the release build,
-        // but looking for updates on a web server on the test machine.
-        smoke {
-            initWith release
-            matchingFallbacks = ['release']
-            buildConfigField 'String', 'UPDATE_INFO_URL', '"http://10.0.2.2:8000/version.json"'
         }
     }
 

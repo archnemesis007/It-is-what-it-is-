@@ -97,12 +97,10 @@ gradle() {
 }
 
 mkdir -p out/smoke
-gradle assembleRelease assembleSmoke
+gradle assembleRelease
 apk="out/TouchGrass-$VERSION_NAME.apk"
 cp app/build/outputs/apk/release/app-release.apk "$apk"
-cp app/build/outputs/apk/smoke/app-smoke.apk out/smoke/old.apk
-VERSION_CODE=$((VERSION_CODE + 1)) VERSION_NAME="$VERSION_NAME-next" gradle assembleSmoke
-cp app/build/outputs/apk/smoke/app-smoke.apk out/smoke/new.apk
+cp app/build/outputs/apk/release/app-release.apk out/smoke/old.apk
 printf 'VERSION_CODE=%s\nVERSION_NAME=%s\n' "$VERSION_CODE" "$VERSION_NAME" > out/build.env
 
 apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)

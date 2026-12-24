@@ -1,20 +1,13 @@
 #!/usr/bin/env python3
 """Uses TouchGrass on an Android emulator the way a person would, and checks the phone
-with adb: set up the sandbox, clone an app into it, freeze and launch it, then update
-TouchGrass from a test web server. Run by scripts/smoke-test.sh on GitHub Actions.
+with adb: set up the sandbox, clone an app into it, freeze and launch it, and check
+the manual update screen. Run by scripts/smoke-test.sh on GitHub Actions.
 
 On failure it reports the screen's text and the log as GitHub annotations."""
 
-import functools
-import hashlib
-import http.server
-import json
 import re
-import shutil
 import subprocess
 import sys
-import tempfile
-import threading
 import time
 import traceback
 import xml.etree.ElementTree as ET
@@ -25,7 +18,6 @@ APP = "io.github.archnemesis007.touchgrass"
 CANARY = "io.github.archnemesis007.canary"
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "smoke-results"
-PORT = 8000  # the smoke build looks for updates at http://10.0.2.2:8000/
 LAUNCHERS = {"com.google.android.apps.nexuslauncher", "com.android.launcher3"}
 
 passed = []
@@ -231,15 +223,9 @@ def open_app():
     shell(f"am start -W -n {APP}/.ui.MainActivity")
 
 
-def dismiss_update_dialog(nodes):
-    if find(nodes, text="Update available"):
-        tap(find(nodes, text="Later"))
-
-
 def open_tab(tab):
     """'work' is the Sandbox tab, 'main' is the Main tab."""
     def handle(nodes):
-        dismiss_update_dialog(nodes)
         answer_system_dialogs(nodes)
     tap(wait_for(f"the {tab} tab", lambda ns: find(ns, id=f"bottom_navigation_{tab}"), 90, handle))
 
@@ -315,26 +301,7 @@ def report_failure(error):
 
 # ---- the test ----
 
-def serve_update(version_code, version_name):
-    folder = Path(tempfile.mkdtemp())
-    apk = ROOT / "out/smoke/new.apk"
-    shutil.copy(apk, folder / "new.apk")
-    (folder / "version.json").write_text(json.dumps({
-        "versionCode": version_code,
-        "versionName": version_name,
-        "apk": f"http://10.0.2.2:{PORT}/new.apk",
-        "sha256": hashlib.sha256(apk.read_bytes()).hexdigest(),
-    }))
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(folder))
-    server = http.server.ThreadingHTTPServer(("0.0.0.0", PORT), handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-
-
 def run(canary_apk):
-    build = dict(line.split("=", 1) for line in (ROOT / "out/build.env").read_text().split())
-    new_version = build["VERSION_NAME"] + "-next"
-    serve_update(int(build["VERSION_CODE"]) + 1, new_version)
-
     shell("settings put global verifier_verify_adb_installs 0", check=False)
     # Like a real phone that has finished its first setup; Android requires it for work profiles
     shell("settings put secure user_setup_complete 1", check=False)
@@ -354,24 +321,14 @@ def run(canary_apk):
                          answer_system_dialogs))
 
     with step("create the sandbox"):
-        saw_dialog = False
-        list_since = None
         last_relaunch = time.time()
 
         def app_ready(nodes):
-            nonlocal saw_dialog, list_since
             if find(nodes, text="Setup failed"):
                 raise Failed("TouchGrass says the sandbox could not be created")
             if find(nodes, text="Update available"):
-                saw_dialog = True
-                tap(find(nodes, text="Later"))
-                return False
-            if not find(nodes, id="bottom_navigation_work"):
-                return False
-            list_since = list_since or time.time()
-            if not saw_dialog and time.time() - list_since > 45:
-                raise Failed("the app never offered the update when it opened")
-            return saw_dialog
+                raise Failed("TouchGrass showed an automatic update prompt")
+            return bool(find(nodes, id="bottom_navigation_work"))
 
         def handle(nodes):
             nonlocal last_relaunch
@@ -388,7 +345,7 @@ def run(canary_apk):
             raise Failed("there is no work profile")
         if APP not in shell("dpm list-owners"):
             raise Failed("TouchGrass does not own the work profile")
-        # Android asks a person to allow this the first time they clone or update
+        # Android asks a person to allow this the first time they clone an app
         for user in (0, work):
             shell(f"appops set --user {user} {APP} REQUEST_INSTALL_PACKAGES allow")
 
@@ -426,7 +383,7 @@ def run(canary_apk):
         choose(CANARY, "Freeze")
         wait_for("Canary to be frozen", lambda ns: package_state(CANARY, work)["hidden"], 30)
 
-    with step("update from Settings"):
+    with step("manual update screen"):
         # On phone-width screens, Settings is in the ⋮ menu rather than on the toolbar
         button = wait_for("the Settings button",
                           lambda ns: find(ns, id="main_menu_settings") or find(ns, desc="Settings")
@@ -442,15 +399,16 @@ def run(canary_apk):
         else:
             raise Failed("no 'Check for updates' in Settings")
         tap(row)
-        tap(wait_for("the Update button", lambda ns: find(ns, id="update_action", text="Update"), 60))
-        wait_for("the new version to be installed",
-                 lambda ns: f"versionName={new_version}" in shell(f"dumpsys package {APP}"),
-                 240, answer_system_dialogs)
+        wait_for("the manual update instructions",
+                 lambda ns: find(ns, id="update_action", text="Open release page"), 60)
+        if not any("TouchGrass updates are manual" in n.text for n in dump()):
+            raise Failed("the manual update instructions are missing")
+        shell("input keyevent BACK")
 
-    with step("everything survived the update"):
+    with step("sandbox remains intact"):
         time.sleep(5)
         if not package_state(CANARY, work)["hidden"]:
-            raise Failed("Canary was unfrozen by the update")
+            raise Failed("Canary was unfrozen while checking the update screen")
         if APP not in shell("dpm list-owners"):
             raise Failed("TouchGrass no longer owns the work profile")
         open_app()

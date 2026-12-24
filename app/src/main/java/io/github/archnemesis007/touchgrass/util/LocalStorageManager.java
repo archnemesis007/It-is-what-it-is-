@@ -17,8 +17,10 @@ public class LocalStorageManager {
     public static final String PREF_AUTO_FREEZE_DELAY = "auto_freeze_delay";
     public static final String PREF_BLOCK_CONTACTS_SEARCHING = "block_contacts_searching";
     public static final String PREF_PAYMENT_STUB = "payment_stub";
-    public static final String PREF_NO_AUTO_UPDATE_CHECK = "no_auto_update_check";
-    public static final String PREF_LAST_UPDATE_CHECK = "last_update_check";
+    public static final String PREF_INTERNET_BLOCKED_LIST = "internet_blocked_list";
+    public static final String PREF_INTERNET_PASS_LIST = "internet_pass_list";
+    public static final String PREF_AUTO_FREEZE_SCOPE = "auto_freeze_scope";
+    public static final String PREF_SHARE_CLIPBOARD = "share_clipboard";
 
     private static final String LIST_DIVIDER = ",";
 

@@ -26,4 +26,24 @@ interface ISandboxService {
     void setStartActivityProxy(in IStartActivityProxy proxy);
     List<String> getCrossProfilePackages();
     void setCrossProfilePackages(in List<String> packages);
+    List<String> getInternetBlockedApps();
+    boolean setAppInternetEnabled(String pkgName, boolean enabled);
+    boolean isVpnPrepared();
+    boolean canScheduleExactAlarms();
+    boolean requestExactAlarmPermission();
+    void refreshInternet();
+    boolean startInternetPass(String pkgName);
+
+    // Stage 3 privacy and per-app permission controls.
+    boolean isAutoFreezeMarked(String pkgName);
+    void setAutoFreezeMarked(String pkgName, boolean marked);
+    void setAutoFreezeMarkedApps(in List<String> packages);
+    List<String> getDangerousPermissions(String pkgName);
+    int getPermissionGrantState(String pkgName, String permission);
+    boolean isPermissionGranted(String pkgName, String permission);
+    boolean setPermissionGrantState(String pkgName, String permission, int state);
+    boolean isClipboardWallEnforced();
+    boolean hasWorkClipboard();
+    boolean clearWorkClipboard();
+    boolean isCrossProfileContactsSearchDisabled();
 }

@@ -8,14 +8,18 @@ import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.net.VpnService;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.os.RemoteException;
 import android.os.StrictMode;
+import android.provider.Settings;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -34,12 +38,15 @@ import io.github.archnemesis007.touchgrass.services.FreezeService;
 import io.github.archnemesis007.touchgrass.services.IAppInstallCallback;
 import io.github.archnemesis007.touchgrass.util.AuthenticationUtility;
 import io.github.archnemesis007.touchgrass.util.FileProviderProxy;
+import io.github.archnemesis007.touchgrass.util.InternetController;
 import io.github.archnemesis007.touchgrass.util.InstallationProgressListener;
 import io.github.archnemesis007.touchgrass.util.LocalStorageManager;
+import io.github.archnemesis007.touchgrass.util.PrivacyController;
 import io.github.archnemesis007.touchgrass.util.SettingsManager;
 import io.github.archnemesis007.touchgrass.util.Utility;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -66,6 +73,8 @@ public class DummyActivity extends Activity {
     public static final String FREEZE_ALL_IN_LIST = "io.github.archnemesis007.touchgrass.action.FREEZE_ALL_IN_LIST";
     public static final String SYNCHRONIZE_PREFERENCE = "io.github.archnemesis007.touchgrass.action.SYNCHRONIZE_PREFERENCE";
     public static final String PACKAGEINSTALLER_CALLBACK = "io.github.archnemesis007.touchgrass.action.PACKAGEINSTALLER_CALLBACK";
+    public static final String REQUEST_VPN_PERMISSION = "io.github.archnemesis007.touchgrass.action.REQUEST_VPN_PERMISSION";
+    public static final String REQUEST_EXACT_ALARM = "io.github.archnemesis007.touchgrass.action.REQUEST_EXACT_ALARM";
 
     // Only these actions are allowed without a valid signature
     private static final List<String> ACTIONS_ALLOWED_WITHOUT_SIGNATURE = Arrays.asList(
@@ -82,6 +91,7 @@ public class DummyActivity extends Activity {
 
     private static final int REQUEST_INSTALL_PACKAGE = 1;
     private static final int REQUEST_PERMISSION_POST_NOTIFICATIONS = 3;
+    private static final int REQUEST_VPN_PERMISSION_RESULT = 4;
 
     private static boolean sHasRequestedPermission = false;
 
@@ -113,6 +123,8 @@ public class DummyActivity extends Activity {
 
     private boolean mIsProfileOwner = false;
     private DevicePolicyManager mPolicyManager = null;
+    private String mInstallPackage = null;
+    private boolean mInstallIsNewPackage = false;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -177,6 +189,10 @@ public class DummyActivity extends Activity {
             // This is used for testing if work mode is disabled from MainActivity
             setResult(RESULT_OK);
             finish();
+        } else if (REQUEST_VPN_PERMISSION.equals(intent.getAction())) {
+            actionRequestVpnPermission();
+        } else if (REQUEST_EXACT_ALARM.equals(intent.getAction())) {
+            actionRequestExactAlarmPermission();
         } else if (INSTALL_PACKAGE.equals(intent.getAction())) {
             actionInstallPackage();
         } else if (UNINSTALL_PACKAGE.equals(intent.getAction())) {
@@ -200,7 +216,17 @@ public class DummyActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
 
-        if (intent.getAction().equals(PACKAGEINSTALLER_CALLBACK)) {
+        if (REQUEST_VPN_PERMISSION.equals(intent.getAction())
+                || REQUEST_EXACT_ALARM.equals(intent.getAction())
+                || SYNCHRONIZE_PREFERENCE.equals(intent.getAction())) {
+            // DummyActivity is singleTask. Process a newly arrived settings snapshot
+            // instead of dropping it when an earlier cross-profile activity is reused.
+            setIntent(intent);
+            init();
+            return;
+        }
+
+        if (PACKAGEINSTALLER_CALLBACK.equals(intent.getAction())) {
             int status = intent.getExtras().getInt(PackageInstaller.EXTRA_STATUS);
 
             switch (status) {
@@ -223,6 +249,8 @@ public class DummyActivity extends Activity {
 
         if (requestCode == REQUEST_INSTALL_PACKAGE) {
             appInstallFinished(resultCode);
+        } else if (requestCode == REQUEST_VPN_PERMISSION_RESULT) {
+            onVpnPermissionResult(resultCode);
         }
     }
 
@@ -268,6 +296,64 @@ public class DummyActivity extends Activity {
         }
     }
 
+    private void actionRequestVpnPermission() {
+        if (!mIsProfileOwner) {
+            setResult(RESULT_CANCELED);
+            finish();
+            return;
+        }
+        String pkgName = getIntent().getStringExtra("package");
+        if (pkgName == null) {
+            setResult(RESULT_CANCELED);
+            finish();
+            return;
+        }
+        boolean blocked = getIntent().getBooleanExtra("blocked", true);
+        try {
+            Intent prepare = VpnService.prepare(this);
+            if (prepare == null) {
+                boolean applied = InternetController.setBlocked(this, pkgName, blocked);
+                setResult(applied ? RESULT_OK : RESULT_CANCELED);
+                finish();
+                return;
+            }
+            startActivityForResult(prepare, REQUEST_VPN_PERMISSION_RESULT);
+        } catch (RuntimeException e) {
+            setResult(RESULT_CANCELED);
+            finish();
+        }
+    }
+
+    private void actionRequestExactAlarmPermission() {
+        if (!mIsProfileOwner || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            finish();
+            return;
+        }
+        try {
+            Intent request = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                    Uri.fromParts("package", getPackageName(), null));
+            startActivity(request);
+        } catch (RuntimeException e) {
+            Toast.makeText(this, R.string.internet_error, Toast.LENGTH_LONG).show();
+        }
+        finish();
+    }
+
+    private void onVpnPermissionResult(int resultCode) {
+        String pkgName = getIntent().getStringExtra("package");
+        boolean blocked = getIntent().getBooleanExtra("blocked", true);
+        boolean applied = false;
+        if (resultCode == RESULT_OK && pkgName != null) {
+            try {
+                applied = InternetController.setBlocked(this, pkgName, blocked);
+            } catch (RuntimeException ignored) {
+                // A revoked or unavailable VPN must not leave a false success result.
+            }
+        }
+        setResult(applied ? RESULT_OK : RESULT_CANCELED);
+        finish();
+    }
+
     private void actionStartService() {
         // This needs to be foreground because this activity won't be able to hold
         // the ServiceConnection to it.
@@ -290,6 +376,16 @@ public class DummyActivity extends Activity {
     }
 
     private void actionInstallPackage() {
+        mInstallPackage = getIntent().getStringExtra("package");
+        mInstallIsNewPackage = false;
+        if (mInstallPackage != null) {
+            try {
+                getPackageManager().getPackageInfo(mInstallPackage, 0);
+            } catch (PackageManager.NameNotFoundException e) {
+                mInstallIsNewPackage = true;
+            }
+        }
+
         Uri uri = null;
         if (getIntent().hasExtra("package")) {
             uri = Uri.fromParts("package", getIntent().getStringExtra("package"), null);
@@ -315,6 +411,10 @@ public class DummyActivity extends Activity {
             StrictMode.setVmPolicy(new StrictMode.VmPolicy.Builder().build());
         }
 
+        // A direct APK install has no package extra. Read its package name once so
+        // the completion fallback can deny permissions for a genuinely new package.
+        discoverDirectInstallPackage(uri);
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             try {
                 // For Q, since we use the more "manual" method of installation,
@@ -337,6 +437,35 @@ public class DummyActivity extends Activity {
 
         // Restore the VmPolicy anyway
         StrictMode.setVmPolicy(policy);
+    }
+
+    private void discoverDirectInstallPackage(Uri uri) {
+        if (mInstallPackage != null || uri == null || !"content".equals(uri.getScheme())) return;
+
+        File copy = new File(getCacheDir(), "direct-install-base.apk");
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+            if (in == null) return;
+            try (OutputStream out = new FileOutputStream(copy)) {
+                Utility.pipe(in, out);
+            }
+            PackageInfo info = getPackageManager().getPackageArchiveInfo(copy.getAbsolutePath(), 0);
+            if (info != null && info.packageName != null) {
+                mInstallPackage = info.packageName;
+                try {
+                    getPackageManager().getPackageInfo(mInstallPackage, 0);
+                    mInstallIsNewPackage = false;
+                } catch (PackageManager.NameNotFoundException e) {
+                    mInstallIsNewPackage = true;
+                }
+            }
+        } catch (IOException | RuntimeException e) {
+            // The package-added broadcast remains the fallback if inspection fails.
+            Log.w("DummyActivity", "Could not inspect direct APK package", e);
+        } finally {
+            if (copy.exists() && !copy.delete()) {
+                Log.w("DummyActivity", "Could not delete temporary APK copy");
+            }
+        }
     }
 
     // On Android Q, ACTION_INSTALL_PACKAGE has been deprecated.
@@ -422,6 +551,13 @@ public class DummyActivity extends Activity {
     }
 
     private void appInstallFinished(int resultCode) {
+        if (resultCode == RESULT_OK && mInstallIsNewPackage && mInstallPackage != null) {
+            if (!PrivacyController.denyPermissionsForNewApp(this, mInstallPackage)) {
+                Toast.makeText(this, R.string.permission_new_app_failed, Toast.LENGTH_LONG).show();
+            }
+        }
+        mInstallIsNewPackage = false;
+        mInstallPackage = null;
         // Clear the fd anyway since we have finished installation.
         // Because we might have been installing an APK opened from
         // the other profile. We don't know, but just clean it.
@@ -454,21 +590,20 @@ public class DummyActivity extends Activity {
             Utility.transferIntentToProfile(this, intent);
             String packageName = getIntent().getStringExtra("packageName");
             intent.putExtra("packageName", packageName);
+            SettingsManager settings = SettingsManager.getInstance();
+            boolean autoFreeze = settings.getAutoFreezeServiceEnabled() && settings.hasAutoFreezeScope();
             intent.putExtra("shouldFreeze",
-                    SettingsManager.getInstance().getAutoFreezeServiceEnabled() &&
-                            LocalStorageManager.getInstance()
-                                .stringListContains(LocalStorageManager.PREF_AUTO_FREEZE_LIST_WORK_PROFILE, packageName));
+                    autoFreeze && LocalStorageManager.getInstance()
+                        .stringListContains(LocalStorageManager.PREF_AUTO_FREEZE_LIST_WORK_PROFILE, packageName));
             if (getIntent().hasExtra("linkedPackages")) {
                 // Multiple apps should be unfrozen here
                 String[] packages = getIntent().getStringExtra("linkedPackages").split(",");
                 boolean[] packagesShouldFreeze = new boolean[packages.length];
 
                 for (int i = 0; i < packages.length; i++) {
-                    // Apps in linkedPackages may also need to be auto-frozen
-                    // thus, we loop through them and fetch the settings
-                    packagesShouldFreeze[i] = SettingsManager.getInstance().getAutoFreezeServiceEnabled() &&
-                            LocalStorageManager.getInstance()
-                                    .stringListContains(LocalStorageManager.PREF_AUTO_FREEZE_LIST_WORK_PROFILE, packages[i]);
+                    // Apps in linkedPackages may also need to be auto-frozen.
+                    packagesShouldFreeze[i] = autoFreeze && LocalStorageManager.getInstance()
+                            .stringListContains(LocalStorageManager.PREF_AUTO_FREEZE_LIST_WORK_PROFILE, packages[i]);
                 }
                 intent.putExtra("linkedPackages", packages);
                 intent.putExtra("linkedPackagesShouldFreeze", packagesShouldFreeze);
@@ -484,10 +619,15 @@ public class DummyActivity extends Activity {
             boolean[] packagesShouldFreeze = getIntent().getBooleanArrayExtra("linkedPackagesShouldFreeze");
 
             for (int i = 0; i < packages.length; i++) {
-                // Unfreeze everything
-                mPolicyManager.setApplicationHidden(
-                        new ComponentName(this, AdminReceiver.class),
-                        packages[i], false);
+                // Unfreeze everything. A rejected request leaves the app hidden;
+                // its launch below then fails safely instead of crashing here.
+                try {
+                    mPolicyManager.setApplicationHidden(
+                            new ComponentName(this, AdminReceiver.class),
+                            packages[i], false);
+                } catch (RuntimeException e) {
+                    Log.e("DummyActivity", "Could not unfreeze " + packages[i], e);
+                }
                 // Register freeze service
                 if (packagesShouldFreeze[i]) {
                     registerAppToFreeze(packages[i]);
@@ -498,10 +638,15 @@ public class DummyActivity extends Activity {
         // Here is the main package to launch
         String packageName = getIntent().getStringExtra("packageName");
 
-        // Unfreeze the app first
-        mPolicyManager.setApplicationHidden(
-                new ComponentName(this, AdminReceiver.class),
-                packageName, false);
+        // Unfreeze the app first. A rejected request keeps the app hidden; the
+        // launch below then fails safely instead of crashing this activity.
+        try {
+            mPolicyManager.setApplicationHidden(
+                    new ComponentName(this, AdminReceiver.class),
+                    packageName, false);
+        } catch (RuntimeException e) {
+            Log.e("DummyActivity", "Could not unfreeze " + packageName, e);
+        }
 
         // Query the start intent
         Intent launchIntent = getPackageManager().getLaunchIntentForPackage(packageName);
@@ -521,10 +666,16 @@ public class DummyActivity extends Activity {
 
     private void registerAppToFreeze(String packageName) {
         FreezeService.registerAppToFreeze(packageName);
-        startService(new Intent(this, FreezeService.class));
+        FreezeService.update(this);
     }
 
     private void actionPublicFreezeAll() {
+        if (!SettingsManager.getInstance().hasAutoFreezeScope()) {
+            Toast.makeText(this, R.string.settings_auto_freeze_scope_required,
+                    Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
         // For now we only support freezing apps in work profile
         // so forward this to DummyActivity in work profile
         // after loading the full list to freeze
@@ -543,14 +694,39 @@ public class DummyActivity extends Activity {
 
     private void actionFreezeAllInList() {
         if (mIsProfileOwner) {
-            String[] list = getIntent().getStringArrayExtra("list");
-            for (String pkg : list) {
-                mPolicyManager.setApplicationHidden(
-                        new ComponentName(this, AdminReceiver.class),
-                        pkg, true);
+            if (!SettingsManager.getInstance().hasAutoFreezeScope()) {
+                Toast.makeText(this, R.string.settings_auto_freeze_scope_required,
+                        Toast.LENGTH_LONG).show();
+                finish();
+                return;
             }
-            stopService(new Intent(this, FreezeService.class)); // Stop the auto-freeze service
-            Toast.makeText(this, R.string.freeze_all_success, Toast.LENGTH_SHORT).show();
+            String[] list = getIntent().getStringArrayExtra("list");
+            if (list == null) {
+                finish();
+                return;
+            }
+            int failures = 0;
+            for (String pkg : list) {
+                if (getPackageName().equals(pkg)) continue;
+                try {
+                    if (!mPolicyManager.setApplicationHidden(
+                            new ComponentName(this, AdminReceiver.class),
+                            pkg, true)) {
+                        // Not installed anymore, or the OEM refused the state.
+                        Log.w("DummyActivity", "Could not freeze " + pkg);
+                        failures++;
+                    }
+                } catch (RuntimeException e) {
+                    // Keep freezing the rest; the screen-lock path retries later.
+                    Log.e("DummyActivity", "Could not freeze " + pkg, e);
+                    failures++;
+                }
+            }
+            // Keep the screen-lock listener alive for subsequent locks when enabled.
+            FreezeService.update(this);
+            Toast.makeText(this,
+                    failures == 0 ? R.string.freeze_all_success : R.string.freeze_all_partial_fail,
+                    Toast.LENGTH_SHORT).show();
             finish();
         } else {
             finish();
@@ -558,19 +734,49 @@ public class DummyActivity extends Activity {
     }
 
     private void actionSynchronizePreference() {
-        String name = getIntent().getStringExtra("name");
-        if (getIntent().hasExtra("boolean")) {
-            LocalStorageManager.getInstance()
-                    .setBoolean(name, getIntent().getBooleanExtra("boolean", false));
-        } else if (getIntent().hasExtra("int")) {
-            LocalStorageManager.getInstance()
-                    .setInt(name, getIntent().getIntExtra("int", Integer.MIN_VALUE));
+        Intent intent = getIntent();
+        LocalStorageManager storage = LocalStorageManager.getInstance();
+        if (intent.getBooleanExtra("sync_all", false)) {
+            // The main profile is authoritative for these settings. Read each value
+            // with its current value as a fallback for older, partial senders.
+            storage.setBoolean(LocalStorageManager.PREF_BLOCK_CONTACTS_SEARCHING,
+                    intent.getBooleanExtra(LocalStorageManager.PREF_BLOCK_CONTACTS_SEARCHING,
+                            storage.getBoolean(LocalStorageManager.PREF_BLOCK_CONTACTS_SEARCHING)));
+            storage.setBoolean(LocalStorageManager.PREF_AUTO_FREEZE_SERVICE,
+                    intent.getBooleanExtra(LocalStorageManager.PREF_AUTO_FREEZE_SERVICE,
+                            storage.getBoolean(LocalStorageManager.PREF_AUTO_FREEZE_SERVICE)));
+            storage.setInt(LocalStorageManager.PREF_AUTO_FREEZE_DELAY,
+                    intent.getIntExtra(LocalStorageManager.PREF_AUTO_FREEZE_DELAY,
+                            storage.getInt(LocalStorageManager.PREF_AUTO_FREEZE_DELAY)));
+            storage.setBoolean(LocalStorageManager.PREF_DONT_FREEZE_FOREGROUND,
+                    intent.getBooleanExtra(LocalStorageManager.PREF_DONT_FREEZE_FOREGROUND,
+                            storage.getBoolean(LocalStorageManager.PREF_DONT_FREEZE_FOREGROUND)));
+            storage.setBoolean(LocalStorageManager.PREF_SHARE_CLIPBOARD,
+                    intent.getBooleanExtra(LocalStorageManager.PREF_SHARE_CLIPBOARD,
+                            storage.getBoolean(LocalStorageManager.PREF_SHARE_CLIPBOARD)));
+
+            int scope = intent.getIntExtra(LocalStorageManager.PREF_AUTO_FREEZE_SCOPE,
+                    PrivacyController.FREEZE_SCOPE_UNSET);
+            if (scope >= PrivacyController.FREEZE_LAUNCHED_ONLY
+                    && scope <= PrivacyController.FREEZE_ALL) {
+                storage.setInt(LocalStorageManager.PREF_AUTO_FREEZE_SCOPE, scope);
+            } else {
+                // No scope was sent. Remove any stale value and let applyAll() stop
+                // the listener; never substitute games-plus-marked as a fallback.
+                storage.remove(LocalStorageManager.PREF_AUTO_FREEZE_SCOPE);
+            }
+        } else {
+            String name = intent.getStringExtra("name");
+            if (intent.hasExtra("boolean")) {
+                storage.setBoolean(name, intent.getBooleanExtra("boolean", false));
+            } else if (intent.hasExtra("int")) {
+                storage.setInt(name, intent.getIntExtra("int", Integer.MIN_VALUE));
+            }
+            // TODO: Cases for other types
         }
-        // TODO: Cases for other types
         SettingsManager.getInstance().applyAll();
         if (mIsProfileOwner) {
-            // Refresh profile policies because
-            // settings may have been changed
+            // Refresh profile policies because settings may have been changed.
             Utility.enforceWorkProfilePolicies(this);
         }
         finish();

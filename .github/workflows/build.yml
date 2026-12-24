@@ -58,8 +58,18 @@ jobs:
           name: emulator-test
           path: smoke-results
           if-no-files-found: ignore
+      - name: Save the APK as a workflow artifact
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: TouchGrass-apk
+          path: |
+            out/TouchGrass-*.apk
+            out/build.env
+          if-no-files-found: ignore
       - name: Publish the release
-        if: steps.build.outputs.publish == 'true'
+        # Releases come from main only; branch builds keep the APK as an artifact.
+        if: github.ref == 'refs/heads/main' && steps.build.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: scripts/publish.sh

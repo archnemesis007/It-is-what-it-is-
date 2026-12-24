@@ -30,6 +30,11 @@
             android:key="settings_auto_freeze_delay"
             android:title="@string/settings_auto_freeze_delay" />
 
+        <androidx.preference.DropDownPreference
+            android:key="settings_auto_freeze_scope"
+            android:title="@string/settings_auto_freeze_scope"
+            android:summary="@string/settings_auto_freeze_scope_required" />
+
         <androidx.preference.CheckBoxPreference
             android:dependency="settings_auto_freeze_service"
             android:key="settings_dont_freeze_foreground"
@@ -39,16 +44,27 @@
     </androidx.preference.PreferenceCategory>
 
     <androidx.preference.PreferenceCategory
+        android:title="@string/settings_privacy">
+
+        <androidx.preference.CheckBoxPreference
+            android:key="settings_share_clipboard"
+            android:title="@string/settings_share_clipboard"
+            android:summary="@string/settings_share_clipboard_desc" />
+
+        <androidx.preference.Preference
+            android:key="settings_empty_room"
+            android:title="@string/settings_empty_room"
+            android:summary="@string/settings_empty_room_desc" />
+
+    </androidx.preference.PreferenceCategory>
+
+    <androidx.preference.PreferenceCategory
         android:title="@string/settings_updates">
 
         <androidx.preference.Preference
             android:key="settings_check_updates"
-            android:title="@string/settings_check_updates" />
-
-        <androidx.preference.CheckBoxPreference
-            android:key="settings_auto_update_check"
-            android:title="@string/settings_auto_update_check"
-            android:summary="@string/settings_auto_update_check_desc" />
+            android:title="@string/settings_check_updates"
+            android:summary="@string/settings_check_updates_desc" />
 
     </androidx.preference.PreferenceCategory>
 

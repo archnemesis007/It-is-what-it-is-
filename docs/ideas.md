@@ -79,6 +79,7 @@ The name will be TouchGrass and logo will be given later but all these other nam
 - [ ] **43.** A tips page in the app for the phone settings listed below
 - [ ] **44.** GitHub builds the APK for you to download ( not now )
 - [ ] **45.** Register the app with Google (new app verification rule from 2027) ( no thanks )
+- [x] **46.** Sandbox screen time in the game drawer: local per-app elapsed time, a silent notification-shade counter, quiet standard system reminders every 5 minutes by default, and daily-limit banners without automatic lockout *(ScreenTime is the primary reference; reminders do not use draw-over-apps permission; workflow/docs only for now)*.
 
 ## My own ideas (add here)
 WaffleBoost

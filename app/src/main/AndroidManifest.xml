@@ -6,8 +6,11 @@
     <uses-feature android:name="android.software.device_admin" android:required="true"/>
     <uses-feature android:name="android.software.managed_users" android:required="true"/>
 
-    <!-- Checking for updates on GitHub -->
+    <!-- Network access for sandbox apps and the manual release-page handoff -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -54,7 +57,15 @@
         <activity android:name=".ui.SettingsActivity"
             android:label="@string/settings" />
 
-        <!-- Checks GitHub for a new version and installs it -->
+        <!-- Stage 3 privacy dashboard and per-app permission editor -->
+        <activity android:name=".ui.EmptyRoomActivity"
+            android:label="@string/empty_room_title"
+            android:exported="false" />
+        <activity android:name=".ui.PermissionsActivity"
+            android:label="@string/app_permissions"
+            android:exported="false" />
+
+        <!-- Manual handoff to GitHub Releases; TouchGrass does not install updates itself -->
         <activity android:name=".ui.UpdateActivity"
             android:label="@string/update_title"
             android:launchMode="singleTop"
@@ -71,6 +82,8 @@
             <intent-filter>
                 <action android:name="io.github.archnemesis007.touchgrass.action.FINALIZE_PROVISION" />
                 <action android:name="io.github.archnemesis007.touchgrass.action.START_SERVICE" />
+                <action android:name="io.github.archnemesis007.touchgrass.action.REQUEST_VPN_PERMISSION" />
+                <action android:name="io.github.archnemesis007.touchgrass.action.REQUEST_EXACT_ALARM" />
                 <action android:name="io.github.archnemesis007.touchgrass.action.TRY_START_SERVICE" />
                 <action android:name="io.github.archnemesis007.touchgrass.action.INSTALL_PACKAGE" />
                 <action android:name="io.github.archnemesis007.touchgrass.action.UNINSTALL_PACKAGE" />
@@ -130,6 +143,44 @@
             android:exported="true"
             android:foregroundServiceType="systemExempted"
             android:permission="android.permission.BIND_DEVICE_ADMIN"/>
+
+        <!-- Drop-only, per-app networking inside the sandbox profile -->
+        <service android:name=".services.InternetVpnService"
+            android:exported="true"
+            android:foregroundServiceType="specialUse"
+            android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="TouchGrass blocks network traffic for selected sandbox apps using Android's VPN service." />
+        </service>
+
+        <receiver android:name=".receivers.InternetPassReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver android:name=".receivers.InternetPackageReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_ADDED" />
+                <action android:name="android.intent.action.PACKAGE_REMOVED" />
+                <action android:name="android.intent.action.PACKAGE_REPLACED" />
+                <data android:scheme="package" />
+            </intent-filter>
+        </receiver>
+
+        <receiver android:name=".receivers.BootCompletedReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <!-- A hack service to ensure every SandboxService is killed when App is removed -->
         <!-- from recent tasks -->

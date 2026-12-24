@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.os.RemoteException;
 import android.provider.Settings;
 import android.view.View;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -21,6 +22,7 @@ import androidx.preference.PreferenceFragmentCompat;
 
 import io.github.archnemesis007.touchgrass.R;
 import io.github.archnemesis007.touchgrass.services.ISandboxService;
+import io.github.archnemesis007.touchgrass.util.PrivacyController;
 import io.github.archnemesis007.touchgrass.util.SettingsManager;
 import io.github.archnemesis007.touchgrass.util.Utility;
 
@@ -32,14 +34,20 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
     private static final String SETTINGS_BUG_REPORT = "settings_bug_report";
     private static final String SETTINGS_BASED_ON = "settings_based_on";
     private static final String SETTINGS_CHECK_UPDATES = "settings_check_updates";
-    private static final String SETTINGS_AUTO_UPDATE_CHECK = "settings_auto_update_check";
     private static final String SETTINGS_BLOCK_CONTACTS_SEARCHING = "settings_block_contacts_searching";
     private static final String SETTINGS_AUTO_FREEZE_SERVICE = "settings_auto_freeze_service";
     private static final String SETTINGS_AUTO_FREEZE_DELAY = "settings_auto_freeze_delay";
+    private static final String SETTINGS_AUTO_FREEZE_SCOPE = "settings_auto_freeze_scope";
+    private static final String SETTINGS_SHARE_CLIPBOARD = "settings_share_clipboard";
+    private static final String SETTINGS_EMPTY_ROOM = "settings_empty_room";
     private static final String SETTINGS_SKIP_FOREGROUND = "settings_dont_freeze_foreground";
     private static final String SETTINGS_PAYMENT_STUB = "settings_payment_stub";
 
     private static final int[] AUTO_FREEZE_DELAY_SECONDS = new int[]{0, 60, 2 * 60, 5 * 60};
+    private static final int[] AUTO_FREEZE_SCOPES = new int[]{
+            PrivacyController.FREEZE_LAUNCHED_ONLY,
+            PrivacyController.FREEZE_GAMES_AND_MARKED,
+            PrivacyController.FREEZE_ALL};
 
     private SettingsManager mManager = SettingsManager.getInstance();
     private ISandboxService mServiceWork = null;
@@ -48,8 +56,10 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
     private CheckBoxPreference mPrefAutoFreezeService = null;
     private CheckBoxPreference mPrefSkipForeground = null;
     private CheckBoxPreference mPrefPaymentStub = null;
+    private CheckBoxPreference mPrefShareClipboard = null;
 
     private DropDownPreference mPrefAutoFreezeDelay = null;
+    private DropDownPreference mPrefAutoFreezeScope = null;
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
@@ -89,12 +99,6 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
             startActivity(new Intent(requireContext(), UpdateActivity.class));
             return true;
         });
-        CheckBoxPreference autoUpdateCheck = findPreference(SETTINGS_AUTO_UPDATE_CHECK);
-        autoUpdateCheck.setChecked(mManager.getAutoUpdateCheckEnabled());
-        autoUpdateCheck.setOnPreferenceChangeListener((pref, value) -> {
-            mManager.setAutoUpdateCheckEnabled((boolean) value);
-            return true;
-        });
 
         // === Interactions ===
         mPrefBlockContactsSearching = (CheckBoxPreference) findPreference(SETTINGS_BLOCK_CONTACTS_SEARCHING);
@@ -113,6 +117,28 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
         mPrefAutoFreezeDelay.setEntries(Arrays.stream(AUTO_FREEZE_DELAY_SECONDS).mapToObj((it) -> getString(R.string.format_minutes, it / 60)).toArray(String[]::new));
         mPrefAutoFreezeDelay.setEntryValues(Arrays.stream(AUTO_FREEZE_DELAY_SECONDS).mapToObj(String::valueOf).toArray(String[]::new));
         updateAutoFreezeDelay();
+
+        mPrefAutoFreezeScope = findPreference(SETTINGS_AUTO_FREEZE_SCOPE);
+        // LocalStorageManager is authoritative. Keep the dropdown's transient null
+        // value out of SharedPreferences/data stores when no scope was chosen.
+        mPrefAutoFreezeScope.setPersistent(false);
+        mPrefAutoFreezeScope.setEntries(new String[]{
+                getString(R.string.settings_auto_freeze_scope_launched),
+                getString(R.string.settings_auto_freeze_scope_games),
+                getString(R.string.settings_auto_freeze_scope_all)});
+        mPrefAutoFreezeScope.setEntryValues(Arrays.stream(AUTO_FREEZE_SCOPES)
+                .mapToObj(String::valueOf).toArray(String[]::new));
+        mPrefAutoFreezeScope.setOnPreferenceChangeListener(this);
+        updateAutoFreezeScope();
+
+        mPrefShareClipboard = (CheckBoxPreference) findPreference(SETTINGS_SHARE_CLIPBOARD);
+        mPrefShareClipboard.setChecked(mManager.getClipboardSharingEnabled());
+        mPrefShareClipboard.setOnPreferenceChangeListener(this);
+        findPreference(SETTINGS_EMPTY_ROOM).setOnPreferenceClickListener(pref -> {
+            openEmptyRoom();
+            return true;
+        });
+
         mPrefSkipForeground = (CheckBoxPreference) findPreference(SETTINGS_SKIP_FOREGROUND);
         mPrefSkipForeground.setChecked(mManager.getSkipForegroundEnabled());
         mPrefSkipForeground.setOnPreferenceChangeListener(this);
@@ -125,10 +151,53 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
         // Update all preferences that may change when returning
         // i.e. preferences that open another dialog for picking
         updateAutoFreezeDelay();
+        updateAutoFreezeScope();
+        if (mPrefShareClipboard != null) {
+            mPrefShareClipboard.setChecked(mManager.getClipboardSharingEnabled());
+        }
     }
 
     private void updateAutoFreezeDelay() {
-        mPrefAutoFreezeDelay.setSummary(getString(R.string.format_minutes, mManager.getAutoFreezeDelay() / 60));
+        int delay = mManager.getAutoFreezeDelay();
+        mPrefAutoFreezeDelay.setValue(String.valueOf(delay));
+        mPrefAutoFreezeDelay.setSummary(getString(R.string.format_minutes, delay / 60));
+    }
+
+    private void updateAutoFreezeServiceSummary() {
+        if (mPrefAutoFreezeService == null) return;
+        boolean enabled = mManager.getAutoFreezeServiceEnabled();
+        mPrefAutoFreezeService.setChecked(enabled);
+        mPrefAutoFreezeService.setSummary(enabled && !mManager.hasAutoFreezeScope()
+                ? R.string.settings_auto_freeze_waiting_scope
+                : R.string.settings_auto_freeze_service_desc);
+    }
+
+    private void updateAutoFreezeScope() {
+        updateAutoFreezeServiceSummary();
+        if (mPrefAutoFreezeScope == null) return;
+        int scope = mManager.getAutoFreezeScope();
+        if (scope == PrivacyController.FREEZE_SCOPE_UNSET) {
+            mPrefAutoFreezeScope.setValue(null);
+            mPrefAutoFreezeScope.setSummary(R.string.settings_auto_freeze_scope_required);
+            return;
+        }
+        mPrefAutoFreezeScope.setValue(String.valueOf(scope));
+        int label = R.string.settings_auto_freeze_scope_games;
+        if (scope == PrivacyController.FREEZE_LAUNCHED_ONLY) {
+            label = R.string.settings_auto_freeze_scope_launched;
+        } else if (scope == PrivacyController.FREEZE_ALL) {
+            label = R.string.settings_auto_freeze_scope_all;
+        }
+        mPrefAutoFreezeScope.setSummary(label);
+    }
+
+    private void openEmptyRoom() {
+        if (mServiceWork == null) return;
+        Intent intent = new Intent(requireContext(), EmptyRoomActivity.class);
+        Bundle extras = new Bundle();
+        extras.putBinder("profile_service", mServiceWork.asBinder());
+        intent.putExtra("extras", extras);
+        startActivity(intent);
     }
 
     private boolean openSummaryUrl(Preference pref) {
@@ -144,11 +213,25 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
             mManager.setBlockContactsSearchingEnabled((boolean) newState);
             return true;
         } else if (preference == mPrefAutoFreezeService) {
-            mManager.setAutoFreezeServiceEnabled((boolean) newState);
+            boolean enabled = (boolean) newState;
+            if (enabled && !mManager.hasAutoFreezeScope()) {
+                Toast.makeText(getContext(), R.string.settings_auto_freeze_scope_required,
+                        Toast.LENGTH_LONG).show();
+                return false;
+            }
+            mManager.setAutoFreezeServiceEnabled(enabled);
+            updateAutoFreezeServiceSummary();
             return true;
         } else if (preference == mPrefAutoFreezeDelay) {
             mManager.setAutoFreezeDelay(Integer.parseInt((String) newState));
             updateAutoFreezeDelay();
+            return true;
+        } else if (preference == mPrefAutoFreezeScope) {
+            mManager.setAutoFreezeScope(Integer.parseInt((String) newState));
+            updateAutoFreezeScope();
+            return true;
+        } else if (preference == mPrefShareClipboard) {
+            mManager.setClipboardSharingEnabled((boolean) newState);
             return true;
         } else if (preference == mPrefSkipForeground) {
             boolean enabled = (boolean) newState;

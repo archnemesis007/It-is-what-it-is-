@@ -13,6 +13,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.os.RemoteException;
+import android.util.Log;
 
 import androidx.annotation.Nullable;
 
@@ -21,7 +22,12 @@ import io.github.archnemesis007.touchgrass.TouchGrassApplication;
 import io.github.archnemesis007.touchgrass.receivers.AdminReceiver;
 import io.github.archnemesis007.touchgrass.ui.DummyActivity;
 import io.github.archnemesis007.touchgrass.util.ApplicationInfoWrapper;
+import io.github.archnemesis007.touchgrass.util.AuthenticationUtility;
 import io.github.archnemesis007.touchgrass.util.FileProviderProxy;
+import io.github.archnemesis007.touchgrass.util.InternetController;
+import io.github.archnemesis007.touchgrass.util.LocalStorageManager;
+import io.github.archnemesis007.touchgrass.util.PrivacyController;
+import io.github.archnemesis007.touchgrass.util.SettingsManager;
 import io.github.archnemesis007.touchgrass.util.UriForwardProxy;
 import io.github.archnemesis007.touchgrass.util.Utility;
 
@@ -66,8 +72,12 @@ public class SandboxService extends Service {
 
                 ((TouchGrassApplication) getApplication()).unbindSandboxService();
 
-                if (kill && !(mIsProfileOwner && FreezeService.hasPendingAppToFreeze())) {
-                    // Just kill the entire process if this signal is received and the process has nothing to do
+                SettingsManager settings = SettingsManager.getInstance();
+                boolean keepAutoFreeze = mIsProfileOwner
+                        && settings.getAutoFreezeServiceEnabled() && settings.hasAutoFreezeScope();
+                if (kill && !keepAutoFreeze && !(mIsProfileOwner && FreezeService.hasPendingAppToFreeze())) {
+                    // Just kill the entire process if this signal is received and the process has nothing to do.
+                    // An enabled screen-lock listener is work that must stay alive.
                     System.exit(0);
                 }
             }).start();
@@ -147,17 +157,36 @@ public class SandboxService extends Service {
                     mStartActivityProxy.startActivity(intent);
             } else {
                 if (mIsProfileOwner) {
-                    // We can only enable system apps in our own profile
-                    mPolicyManager.enableSystemApp(
-                            mAdminComponent,
-                            app.getPackageName());
+                    try {
+                        boolean isNewPackage = !isPackageInstalled(app.getPackageName());
+                        // We can only enable system apps in our own profile
+                        mPolicyManager.enableSystemApp(
+                                mAdminComponent,
+                                app.getPackageName());
 
-                    // Also set the hidden state to false.
-                    mPolicyManager.setApplicationHidden(
-                            mAdminComponent,
-                            app.getPackageName(), false);
+                        // Also set the hidden state to false. A false return means the
+                        // app could not be made visible; report the failure so the main
+                        // profile can warn instead of silently cloning nothing.
+                        if (!mPolicyManager.setApplicationHidden(
+                                mAdminComponent,
+                                app.getPackageName(), false)) {
+                            callback.callback(RESULT_CANNOT_INSTALL_SYSTEM_APP);
+                            return;
+                        }
 
-                    callback.callback(Activity.RESULT_OK);
+                        // System apps enabled from the main side do not always emit a
+                        // PACKAGE_ADDED broadcast, so apply the policy only to a new package.
+                        if (isNewPackage) {
+                            PrivacyController.denyPermissionsForNewApp(
+                                    SandboxService.this, app.getPackageName());
+                        }
+
+                        callback.callback(Activity.RESULT_OK);
+                    } catch (RuntimeException e) {
+                        Log.e("SandboxService", "Could not enable system app "
+                                + app.getPackageName(), e);
+                        callback.callback(RESULT_CANNOT_INSTALL_SYSTEM_APP);
+                    }
                 } else {
                     callback.callback(RESULT_CANNOT_INSTALL_SYSTEM_APP);
                 }
@@ -204,16 +233,26 @@ public class SandboxService extends Service {
                 if (mStartActivityProxy != null)
                     mStartActivityProxy.startActivity(intent);
             } else {
-                if (mIsProfileOwner) {
-                    // This is essentially the same as disabling the system app
-                    // There is no way to reverse the "enableSystemApp" operation here
-                    mPolicyManager.setApplicationHidden(
+            if (mIsProfileOwner) {
+                // This is essentially the same as disabling the system app
+                // There is no way to reverse the "enableSystemApp" operation here
+                try {
+                    if (mPolicyManager.setApplicationHidden(
                             mAdminComponent,
-                            app.getPackageName(), true);
-                    callback.callback(Activity.RESULT_OK);
-                } else {
+                            app.getPackageName(), true)) {
+                        callback.callback(Activity.RESULT_OK);
+                    } else {
+                        // Not installed in this profile, or the OEM refused the state.
+                        callback.callback(RESULT_CANNOT_INSTALL_SYSTEM_APP);
+                    }
+                } catch (RuntimeException e) {
+                    Log.e("SandboxService", "Could not hide system app "
+                            + app.getPackageName(), e);
                     callback.callback(RESULT_CANNOT_INSTALL_SYSTEM_APP);
                 }
+            } else {
+                callback.callback(RESULT_CANNOT_INSTALL_SYSTEM_APP);
+            }
             }
         }
 
@@ -222,9 +261,17 @@ public class SandboxService extends Service {
             if (!mIsProfileOwner)
                 throw new IllegalArgumentException("Cannot freeze app without being profile owner");
 
-            mPolicyManager.setApplicationHidden(
-                    mAdminComponent,
-                    app.getPackageName(), true);
+            try {
+                if (!mPolicyManager.setApplicationHidden(
+                        mAdminComponent,
+                        app.getPackageName(), true)) {
+                    Log.w("SandboxService", "Could not freeze " + app.getPackageName());
+                }
+            } catch (RuntimeException e) {
+                // A rejected request must not escape the binder and crash the caller.
+                // The UI re-reads the hidden state, so it will show the truth.
+                Log.e("SandboxService", "Could not freeze " + app.getPackageName(), e);
+            }
         }
 
         @Override
@@ -232,9 +279,17 @@ public class SandboxService extends Service {
             if (!mIsProfileOwner)
                 throw new IllegalArgumentException("Cannot unfreeze app without being profile owner");
 
-            mPolicyManager.setApplicationHidden(
-                    mAdminComponent,
-                    app.getPackageName(), false);
+            try {
+                if (!mPolicyManager.setApplicationHidden(
+                        mAdminComponent,
+                        app.getPackageName(), false)) {
+                    Log.w("SandboxService", "Could not unfreeze " + app.getPackageName());
+                }
+            } catch (RuntimeException e) {
+                // A rejected request must not escape the binder and crash the caller.
+                // The UI re-reads the hidden state, so it will show the truth.
+                Log.e("SandboxService", "Could not unfreeze " + app.getPackageName(), e);
+            }
         }
 
         @Override
@@ -261,6 +316,143 @@ public class SandboxService extends Service {
         }
 
         @Override
+        public List<String> getInternetBlockedApps() {
+            if (!mIsProfileOwner) {
+                throw new IllegalStateException("Internet controls require the sandbox profile owner");
+            }
+            return InternetController.getBlockedApps(SandboxService.this);
+        }
+
+        @Override
+        public boolean setAppInternetEnabled(String pkgName, boolean enabled) {
+            if (!mIsProfileOwner) return false;
+            boolean shouldBlock = !enabled;
+            if (shouldBlock && !InternetController.isBlocked(SandboxService.this, pkgName)
+                    && !InternetController.isVpnPrepared(SandboxService.this)) {
+                return requestInternetPermission(pkgName);
+            }
+            return InternetController.setBlocked(SandboxService.this, pkgName, shouldBlock);
+        }
+
+        @Override
+        public boolean isVpnPrepared() {
+            return mIsProfileOwner && InternetController.isVpnPrepared(SandboxService.this);
+        }
+
+        @Override
+        public boolean canScheduleExactAlarms() {
+            return mIsProfileOwner && InternetController.canScheduleExactAlarms(SandboxService.this);
+        }
+
+        @Override
+        public boolean requestExactAlarmPermission() {
+            if (!mIsProfileOwner || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false;
+            Intent intent = new Intent(DummyActivity.REQUEST_EXACT_ALARM);
+            intent.setComponent(new ComponentName(SandboxService.this, DummyActivity.class));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            return requestProfileActivity(intent);
+        }
+
+        @Override
+        public void refreshInternet() {
+            if (mIsProfileOwner) InternetController.refresh(SandboxService.this);
+        }
+
+        @Override
+        public boolean startInternetPass(String pkgName) {
+            if (!mIsProfileOwner) return false;
+            return InternetController.startPass(SandboxService.this, pkgName);
+        }
+
+        @Override
+        public boolean isAutoFreezeMarked(String pkgName) {
+            if (!mIsProfileOwner || pkgName == null) return false;
+            return LocalStorageManager.getInstance().stringListContains(
+                    LocalStorageManager.PREF_AUTO_FREEZE_LIST_WORK_PROFILE, pkgName);
+        }
+
+        @Override
+        public void setAutoFreezeMarked(String pkgName, boolean marked) {
+            if (!mIsProfileOwner || pkgName == null) return;
+            LocalStorageManager storage = LocalStorageManager.getInstance();
+            if (marked) {
+                if (!storage.stringListContains(
+                        LocalStorageManager.PREF_AUTO_FREEZE_LIST_WORK_PROFILE, pkgName)) {
+                    storage.appendStringList(
+                            LocalStorageManager.PREF_AUTO_FREEZE_LIST_WORK_PROFILE, pkgName);
+                }
+            } else {
+                storage.removeFromStringList(
+                        LocalStorageManager.PREF_AUTO_FREEZE_LIST_WORK_PROFILE, pkgName);
+            }
+        }
+
+        @Override
+        public void setAutoFreezeMarkedApps(List<String> packages) {
+            if (!mIsProfileOwner) return;
+            List<String> clean = new ArrayList<>();
+            if (packages != null) {
+                for (String pkg : packages) {
+                    if (pkg != null && !pkg.isEmpty() && !clean.contains(pkg)) clean.add(pkg);
+                }
+            }
+            LocalStorageManager.getInstance().setStringList(
+                    LocalStorageManager.PREF_AUTO_FREEZE_LIST_WORK_PROFILE,
+                    clean.toArray(new String[]{}));
+        }
+
+        @Override
+        public List<String> getDangerousPermissions(String pkgName) {
+            return PrivacyController.getDangerousPermissions(SandboxService.this, pkgName);
+        }
+
+        @Override
+        public int getPermissionGrantState(String pkgName, String permission) {
+            if (!mIsProfileOwner) return DevicePolicyManager.PERMISSION_GRANT_STATE_DEFAULT;
+            try {
+                return mPolicyManager.getPermissionGrantState(mAdminComponent, pkgName, permission);
+            } catch (RuntimeException e) {
+                return DevicePolicyManager.PERMISSION_GRANT_STATE_DEFAULT;
+            }
+        }
+
+        @Override
+        public boolean isPermissionGranted(String pkgName, String permission) {
+            return PrivacyController.isPermissionGranted(SandboxService.this, pkgName, permission);
+        }
+
+        @Override
+        public boolean setPermissionGrantState(String pkgName, String permission, int state) {
+            return PrivacyController.setPermissionGrantState(
+                    SandboxService.this, pkgName, permission, state);
+        }
+
+        @Override
+        public boolean isClipboardWallEnforced() {
+            return PrivacyController.isClipboardWallEnforced(SandboxService.this);
+        }
+
+        @Override
+        public boolean hasWorkClipboard() {
+            return PrivacyController.hasWorkClipboard(SandboxService.this);
+        }
+
+        @Override
+        public boolean clearWorkClipboard() {
+            return PrivacyController.clearWorkClipboard(SandboxService.this);
+        }
+
+        @Override
+        public boolean isCrossProfileContactsSearchDisabled() {
+            if (!mIsProfileOwner) return false;
+            try {
+                return mPolicyManager.getCrossProfileContactsSearchDisabled(mAdminComponent);
+            } catch (RuntimeException e) {
+                return false;
+            }
+        }
+
+        @Override
         public void setStartActivityProxy(IStartActivityProxy proxy) {
             mStartActivityProxy = proxy;
         }
@@ -283,6 +475,30 @@ public class SandboxService extends Service {
             mPolicyManager.setCrossProfilePackages(mAdminComponent, new HashSet<>(packages));
         }
     };
+
+    private boolean requestInternetPermission(String pkgName) {
+        Intent intent = new Intent(DummyActivity.REQUEST_VPN_PERMISSION);
+        intent.setComponent(new ComponentName(this, DummyActivity.class));
+        intent.putExtra("package", pkgName);
+        intent.putExtra("blocked", true);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        return requestProfileActivity(intent);
+    }
+
+    private boolean requestProfileActivity(Intent intent) {
+        try {
+            AuthenticationUtility.signIntent(intent);
+            if (mStartActivityProxy != null) {
+                mStartActivityProxy.startActivity(intent);
+            } else {
+                startActivity(intent);
+            }
+            return true;
+        } catch (RemoteException | RuntimeException e) {
+            Log.e("SandboxService", "Could not request profile activity", e);
+            return false;
+        }
+    }
 
     @Override
     public void onCreate() {
@@ -311,8 +527,23 @@ public class SandboxService extends Service {
         return false;
     }
 
+    private boolean isPackageInstalled(String packageName) {
+        try {
+            mPackageManager.getPackageInfo(packageName, 0);
+            return true;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
     private boolean isHidden(String packageName) {
-        return mIsProfileOwner && mPolicyManager.isApplicationHidden(mAdminComponent, packageName);
+        if (!mIsProfileOwner) return false;
+        try {
+            return mPolicyManager.isApplicationHidden(mAdminComponent, packageName);
+        } catch (RuntimeException e) {
+            Log.e("SandboxService", "Could not read the hidden state of " + packageName, e);
+            return false;
+        }
     }
 
     private void setForeground() {

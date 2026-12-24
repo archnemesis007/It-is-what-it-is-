@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Publishes the APK from ci-build.sh as a GitHub release. version.json is what the
-# app's "Check for updates" reads (util/Updater.java).
+# Publishes the APK from ci-build.sh as a GitHub release. version.json is optional
+# metadata for people who want it; TouchGrass does not download updates itself.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source out/build.env
