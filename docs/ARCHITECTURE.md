@@ -106,6 +106,16 @@ Use `canvasToBlob`, which stops waiting after 0.3 s.
 **Fonts.** Canvas text drawn before its font loads uses a fallback and is never redrawn. Await
 `loadDocFonts` before measuring or drawing.
 
+**A saved template is a project in another store.** `templates` holds the same shape as `projects`, so it is
+migrated the same way. Anything that asks which photos are in use has to look in both, as
+`removeUnusedAssets` and `makeBackup` do. Otherwise a template loses its photos.
+
+**Template pictures are drawn when they are nearly in view.** `useThumbnail` makes one at a time and keeps
+it until the app closes. Drawing all of them at once would freeze a phone.
+
+**The eyedropper reads the screen.** Everything in a slide is in one Konva layer and the handles are in
+another, so the pixel under the finger is what will be exported, as near as the screen's size allows.
+
 **Added fonts are files in IndexedDB.** `storage/fonts.ts` keeps them in the `fonts` store. A document holds
 only the family, `added-` and an id. `readyFont` registers one with the page the first time it is needed,
 and `loadDocFonts` and `loadTextFont` call it. Backups include every added font; files without a `fonts`
@@ -143,7 +153,7 @@ else may work out a photo's position.
 **A frame has an outline and a window.** `canvas/masks.ts` traces the outline of every shape, and the shape
 picker's icons use it too. `windowOf` in `core/frames.ts` is where the photo shows: smaller than the element
 for film, phones and polaroids. Pass crop functions the window, never the element. To add a shape, add it
-to `Mask`, `traceMask` and `ShapeStrip`. Borders are drawn at twice their width and clipped to the
+to `Mask`, `traceMask` and `SHAPES` in `core/shapes.ts`. Shapes and frames share the list, so either can become the other. Borders are drawn at twice their width and clipped to the
 outline, so they follow any shape.
 
 **See-through and blended elements are flattened first.** `ElementView` draws them in an `isolated` Konva

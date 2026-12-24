@@ -8,17 +8,17 @@ for; nothing is gated today.
 
 ## 1. App shell
 
-| ID  | Feature                                                                         | Status |
-| --- | ------------------------------------------------------------------------------- | ------ |
-| A1  | Home with templates and drafts                                                  | Built  |
-| A2  | Template strips showing the whole panorama, swipeable before choosing           | Built  |
-| A3  | Template categories                                                             | Built  |
-| A4  | Template search, favourites, New and Trending                                   | M4     |
-| A5  | Drafts: thumbnail, ratio, slide count, last edited, rename, duplicate, delete   | Built  |
-| A6  | Create: blank carousel (ratio, 1 to 20 slides) or profile grid                  | Built  |
-| A7  | Create: single post and story shortcuts (possible today with 1 slide or 9:16)   | M4     |
-| A8  | Settings: export defaults, snap and grid preferences, storage used, help, legal | M7     |
-| A9  | Paywall, restore purchases, manage subscription                                 | M7     |
+| ID  | Feature                                                                                                               | Status |
+| --- | --------------------------------------------------------------------------------------------------------------------- | ------ |
+| A1  | Home with templates and drafts                                                                                        | Built  |
+| A2  | Template strips showing the whole panorama, swipeable before choosing                                                 | Built  |
+| A3  | Template categories                                                                                                   | Built  |
+| A4  | Template search, favourites, New, and Picks. Picks are chosen by hand: with no server, nothing knows what is trending | Built  |
+| A5  | Drafts: thumbnail, ratio, slide count, last edited, rename, duplicate, delete                                         | Built  |
+| A6  | Create: blank carousel (ratio, 1 to 20 slides) or profile grid                                                        | Built  |
+| A7  | Create: single post and story shortcuts                                                                               | Built  |
+| A8  | Settings: export defaults, snap and grid preferences, storage used, help, legal                                       | M7     |
+| A9  | Paywall, restore purchases, manage subscription                                                                       | M7     |
 
 ## 2. Canvas and slides
 
@@ -76,7 +76,7 @@ for; nothing is gated today.
 | P17 | Cut out the subject, with sticker outline and erase/restore brush (Pro)           | M5     |
 | P18 | Main colours pulled from each photo into every colour picker                      | Built  |
 | P19 | Face-aware centring when auto-filling                                             | M5     |
-| P20 | Imported photos: reuse without importing again                                    | M4     |
+| P20 | Photo tray: reuse any photo already in a draft                                    | Built  |
 
 ## 5. Text
 
@@ -97,25 +97,25 @@ for; nothing is gated today.
 | --- | ------------------------------------------------------------------------------------------------------------- | ------ |
 | B1  | Solid colour, for all slides or just one                                                                      | Built  |
 | B2  | Gradient presets                                                                                              | Built  |
-| B3  | Gradient editor: stops, angle, radial (Pro)                                                                   | M4     |
-| B4  | Eyedropper that samples any point on the canvas                                                               | M4     |
+| B3  | Gradient editor: two to six colours, their places, direction, round (Pro)                                     | Built  |
+| B4  | Eyedropper that samples any point on the canvas                                                               | Built  |
 | B5  | Photo background with blur and dim, across all slides or on each                                              | Built  |
 | B6  | Textures over any background: paper, linen, concrete, grain, notebook, crumpled                               | Built  |
-| S1  | Rectangles and ovals: colour, corners, opacity                                                                | Built  |
-| S2  | More shapes, lines, outlines; turn any shape into a photo frame                                               | M4     |
+| S1  | Shapes: colour, corners, opacity                                                                              | Built  |
+| S2  | 18 shapes and 5 lines, with outlines; turn any shape into a photo frame                                       | Built  |
 | S3  | Stickers: tape, paper, film, dates and numbers, arrows, doodles, camera and interface bits. A first set of 42 | Built  |
 | S4  | Overlays: light leaks, dust, scratches (Screen); shadows, paper (Multiply). A first set of 19                 | Built  |
 | S5  | Recolour and flip stickers                                                                                    | Built  |
 
 ## 7. Templates
 
-| ID  | Feature                                                          | Status |
-| --- | ---------------------------------------------------------------- | ------ |
-| M1  | Templates are JSON files, fully editable once opened             | Built  |
-| M2  | Four starters: photo dump, minimal, film, editorial              | Built  |
-| M3  | More categories: scrapbook, travel, love, stories, profile grids | M4     |
-| M4  | Append a template to an existing project                         | M4     |
-| M5  | Save your own project as a template                              | M4     |
+| ID  | Feature                                                                                          | Status |
+| --- | ------------------------------------------------------------------------------------------------ | ------ |
+| M1  | Templates are JSON files, fully editable once opened                                             | Built  |
+| M2  | 34 templates, at least three in every category                                                   | Built  |
+| M3  | Categories: photo dump, minimal, film, editorial, scrapbook, travel, love, stories, profile grid | Built  |
+| M4  | Add a template after the last slide of a draft                                                   | Built  |
+| M5  | Save your own project as a template, with or without its photos                                  | Built  |
 
 ## 8. Video
 

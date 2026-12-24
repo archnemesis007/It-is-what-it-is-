@@ -1,10 +1,11 @@
 CAROUSEL STUDIO: PHONE TEST
-For version 0.1.6. Takes about 25 minutes.
+For version 0.1.7. Takes about 30 minutes.
+Already did the one for 0.1.6? Only part 11 is new.
 
 HOW TO USE THIS
 - Put Y (works), N (broken) or S (works but slow) in each [ ].
 - Add a few words next to anything that is not Y.
-- Short on time? Do parts 1, 2, 3, 6 and 9. They matter most.
+- Short on time? Do parts 1, 2, 3, 9 and 11. They matter most.
 - Send this file back in the chat, with screenshots of problems.
   Crop out faces, names and messages first.
 
@@ -14,11 +15,11 @@ Phone and Android version (optional):
 1. INSTALL OR UPDATE
 [ ] The APK installs
 [ ] If you had an older version, your drafts are still there
-[ ] The bottom of the first screen says Version 0.1.6
+[ ] The bottom of the first screen says Version 0.1.7
 [ ] Nothing is hidden behind the clock, camera hole or bottom bar
 
 2. MAKE A CAROUSEL
-[ ] Tap "Use template" on Camera roll, then "Fill 11 frames".
+[ ] Search for Camera roll and tap "Use", then "Fill 11 frames".
     Pick large photos from your camera. They all appear.
 [ ] Drag a photo across a dashed cut line. It moves smoothly.
 [ ] Pinch and turn a photo with two fingers
@@ -50,7 +51,7 @@ Phone and Android version (optional):
 [ ] The keyboard does not hide what you are typing
 [ ] If you write in another language, it shows correctly
 
-6. FONTS AND CURVED TEXT (new)
+6. FONTS AND CURVED TEXT
 [ ] Edit text, then Font. The list opens quickly and scrolls smoothly.
 [ ] "Add a font file" with a .ttf or .otf from your phone. The text
     changes to it.
@@ -93,4 +94,25 @@ One thing you want next:
 Stickers, fonts, frames or looks to remove:
 
 Did the phone get hot, or did the app ever close by itself?
+
+11. NEW IN 0.1.7
+Templates
+[ ] Scroll through all 34 on the first screen. The pictures appear
+    before you reach them, and scrolling does not stutter.
+    Any you would remove?
+[ ] Search for "travel". Try the New, Picks and Love buttons.
+[ ] Tap the star on two, then Favourites
+[ ] Fill two templates with your own ordinary photos. Do they look good?
+[ ] New blank, then "Story"
+[ ] Open a draft, then Templates (in the bottom bar), then "Add".
+    Its slides come after yours.
+[ ] The bookmark under a draft saves it as a template. It is then
+    under Yours, with empty frames.
+Shapes and colours
+[ ] Shape: try Flower, Cloud, Speech bubble and Arrow
+[ ] Turn Fill off, so that only the outline is left
+[ ] "Turn into a photo frame", then Tray, and pick a photo
+[ ] Background, then Gradient: add a colour, move Place, try Round
+[ ] In any colour list, tap the dropper and drag over the canvas.
+    The colour you let go on is used.
 

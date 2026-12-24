@@ -3,7 +3,7 @@
 Build in this order, one session at a time. Every step leaves a working app. IDs such as C7 refer to
 [SPEC.md](SPEC.md).
 
-**Next: session 14.** Session 12 also brought step 24, backup, forward. The app already installs on a phone from a link and updates itself; see
+**Next: step 20**, or more templates whenever you want them. Session 12 also brought step 24, backup, forward. The app already installs on a phone from a link and updates itself; see
 [RELEASES.md](RELEASES.md).
 
 ## The loop
@@ -11,7 +11,7 @@ Build in this order, one session at a time. Every step leaves a working app. IDs
 Repeat these six moves for every session. Set aside about an hour: the AI builds for part of it, and you
 spend the rest trying things and asking for fixes.
 
-1. **Ask.** Tell your AI tool: `Do session 14 of docs/ROADMAP.md. Only that session.` The steps below hold
+1. **Ask.** Tell your AI tool: `Do step 20 of docs/ROADMAP.md. Only that step.` The steps below hold
    the instructions, so there is nothing else to paste.
 2. **Try it.** The app runs at every stage, so you can always open it. Ask your AI tool for the live
    preview, or run `npm run dev`. Do each step's "Check" yourself, on a phone as well as a computer. [PHONE-TEST.txt](PHONE-TEST.txt) lists what to try on a phone, and
@@ -60,8 +60,8 @@ decisions, so split them when you get there.
 | ----------------------- | -------- | ----------------------------------------------------------- |
 | **M1 Foundation**       | Done     | Make and export a real carousel                             |
 | **M2 Precise editing**  | Done     | Complex layouts are comfortable to arrange, even on a phone |
-| **M3 Photo looks**      | 11 to 12 | Photos can be edited without leaving the app                |
-| **M4 Creative library** | 13 to 19 | Enough templates, stickers and type to feel like SCRL       |
+| **M3 Photo looks**      | Done     | Photos can be edited without leaving the app                |
+| **M4 Creative library** | Done     | Enough templates, stickers and type to feel like SCRL       |
 | **M5 Video & cut-outs** | 20 to 23 | Mixed video carousels, and subjects lifted out of photos    |
 | **M6 Phone app**        | 24 to 27 | On the App Store and Play Store, saving to the gallery      |
 | **M7 Business**         | 28 to 29 | Settings, Pro tier, watermark                               |
@@ -113,26 +113,11 @@ Before starting a step, see whether [REFERENCES.md](REFERENCES.md) names a proje
 
 ### Step 16: Fonts and curved text (T3, T8). Done
 
-### Step 17: Colours, shapes and photo tray (B3, B4, S2, P20)
+### Step 17: Colours, shapes and photo tray (B3, B4, S2, P20). Done
 
-Add a gradient editor, an eyedropper for any point on the canvas, more shapes and lines, "turn this
-shape into a photo frame", and a tray of photos already imported.
+### Step 18: Template tools (A4, A7, M4, M5). Done
 
-**Check:** turn a circle into a frame and fill it from the tray.
-
-### Step 18: Template tools (A4, A7, M4, M5)
-
-Add search, favourites and New to the template home, plus shortcuts for single posts and stories. Allow
-adding a template to the end of an open project, and saving a project as a template.
-
-**Check:** save a design as a template and start a new project from it. Its photos become empty frames.
-
-### Step 19: Templates (M3)
-
-Aim for 30, several in every category, a few per session. This is mostly design work, and what people
-will judge the app by. Ask for one at a time and describe the mood, colours, slide count and photo count.
-
-**Check:** fill each with your own ordinary photos, not perfect ones. It should still look good.
+### Step 19: Templates (M3). Done
 
 **M4 is finished when** a stranger can make something they would post, using only what is in the app.
 

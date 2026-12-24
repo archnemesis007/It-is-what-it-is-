@@ -1,15 +1,15 @@
 # To do
 
-Up to date for version 0.1.6. Steps 1 to 16 and step 24 of 29 are done. Details are in
+Up to date for version 0.1.7. Steps 1 to 19 and step 24 of 29 are done. Details are in
 [ROADMAP.md](ROADMAP.md).
 
 ## For you
 
 ### Now
 
-- [ ] Install [version 0.1.6](https://github.com/archnemesis007/It-is-what-it-is-/releases/download/carousel-studio-0.1.6/Carousel-Studio-0.1.6.apk)
+- [ ] Install [version 0.1.7](https://github.com/archnemesis007/It-is-what-it-is-/releases/download/carousel-studio-0.1.7/Carousel-Studio-0.1.7.apk)
       over the one you have. Do not uninstall the old one first.
-- [ ] Go through [PHONE-TEST.txt](PHONE-TEST.txt), about 25 minutes. Short on time? Do parts 1, 2, 3, 6 and 9.
+- [ ] Go through [PHONE-TEST.txt](PHONE-TEST.txt), about 30 minutes. Short on time? Do parts 1, 2, 3, 9 and 11.
 - [ ] Send the filled-in file in the chat, with screenshots of anything broken.
 - [ ] Make a real carousel and post it. Note where you got stuck.
 - [ ] In the app, tap **Back up**, then **Send a copy** to your own cloud drive. Do this now and then.
@@ -38,12 +38,10 @@ Up to date for version 0.1.6. Steps 1 to 16 and step 24 of 29 are done. Details 
 
 - [ ] Fix whatever the phone test finds.
 
-### Creative library
+### Templates
 
-- [ ] Step 17: gradient editor for backgrounds, pick a colour from the canvas, more shapes and lines, turn a
-      shape into a photo frame, a tray of photos already used
-- [ ] Step 18: search and favourite templates, add a template to an open draft, save your own templates
-- [ ] Step 19: about 30 templates, three or four per session, starting with your screenshots
+- [ ] Build more from your screenshots, three or four per session
+- [ ] Change or remove any of the 34 you do not like
 
 ### Later
 

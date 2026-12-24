@@ -42,9 +42,12 @@ This repository is public, and so is everything ever committed to it, even after
 
 ## Recipes
 
-**Add a template.** Create `src/data/templates/<id>.json` (copy an existing one) and list it in
+**Add a template.** Create `src/data/templates/<id>.json` (copy an existing one), list it first in
 `index.ts`. `x`/`y` are the _centre_ of each layer. Slides are 360 wide; heights are in
-`SLIDE_HEIGHT`. Only list fields that differ from the defaults in `core/factory.ts`. Tests validate it.
+`SLIDE_HEIGHT`. Only list fields that differ from the defaults in `core/factory.ts`. Tests validate it. `rows`
+makes it a profile grid. Give it `tags` to be found by. Look at the finished picture on the home screen: text
+wraps when it is wider than its box, and a long word can hide behind a photo. Draw your own designs; do not
+copy a paid template or another creator's.
 
 **Add a property to an element** (for example `flipX`).
 
