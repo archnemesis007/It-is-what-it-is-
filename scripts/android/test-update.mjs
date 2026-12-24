@@ -55,6 +55,7 @@ async function previews(page) {
     )
     times.push(Date.now() - began)
   }
+  await pause(2000) // The emulator shows them a little after the page has them.
   return times.join(' and ') + ' ms'
 }
 

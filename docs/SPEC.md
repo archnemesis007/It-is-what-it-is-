@@ -131,18 +131,18 @@ All M5, and a natural Pro feature.
 
 ## 9. Preview and export
 
-| ID  | Feature                                                        | Status                               |
-| --- | -------------------------------------------------------------- | ------------------------------------ |
-| X1  | Swipe preview with counter and dots, using real export slices  | Built                                |
-| X2  | Profile grid preview with posting order                        | Built                                |
-| X3  | JPG or PNG at 1080 px wide                                     | Built                                |
-| X4  | 2160 px export (Pro)                                           | M7                                   |
-| X5  | Export selected slides only                                    | Built                                |
-| X6  | Progress while cutting                                         | Built                                |
-| X7  | Numbered ZIP                                                   | Built                                |
-| X8  | Share sheet where the browser supports it                      | Built, not yet tried on a real phone |
-| X9  | Save straight to the phone's gallery, in order; open Instagram | M6                                   |
-| X10 | Watermark on free exports                                      | M7                                   |
+| ID  | Feature                                                        | Status                                                                          |
+| --- | -------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| X1  | Swipe preview with counter and dots, using real export slices  | Built                                                                           |
+| X2  | Profile grid preview with posting order                        | Built                                                                           |
+| X3  | JPG or PNG at 1080 px wide                                     | Built                                                                           |
+| X4  | 2160 px export (Pro)                                           | M7                                                                              |
+| X5  | Export selected slides only                                    | Built                                                                           |
+| X6  | Progress while cutting                                         | Built                                                                           |
+| X7  | Numbered ZIP                                                   | Built                                                                           |
+| X8  | Share sheet where the browser supports it                      | Built, not yet tried on a real phone                                            |
+| X9  | Save straight to the phone's gallery, in order; open Instagram | Partial: the Android app saves and shares. Opening Instagram and iPhone need M6 |
+| X10 | Watermark on free exports                                      | M7                                                                              |
 
 ## 10. Saving and reliability
 
