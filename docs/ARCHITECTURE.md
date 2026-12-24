@@ -102,8 +102,8 @@ Use `canvasToBlob`, which stops waiting after 0.3 s.
 `loadDocFonts` before measuring or drawing.
 
 **Blend modes.** Each Konva `Layer` is its own `<canvas>`. Background and elements must share one, or
-Multiply and Screen have nothing to blend with. A blend mode set on a `Group` does nothing; set it on
-the shapes inside.
+Multiply and Screen have nothing to blend with. A blend mode on a `Group` works only if the group is
+`isolated`, as below.
 
 **Shrinking photos.** Browsers skip pixels by default, which makes grain look a third stronger in the editor
 than in the file. `PhotoBody` sets `imageSmoothingQuality` to stop this.
@@ -133,12 +133,21 @@ for film, phones and polaroids. Pass crop functions the window, never the elemen
 to `Mask`, `traceMask` and `ShapeStrip`. Borders are drawn at twice their width and clipped to the
 outline, so they follow any shape.
 
+**See-through and blended elements are flattened first.** `ElementView` draws them in an `isolated` Konva
+group, which fades or blends the finished picture once. Otherwise a photo would show through its own
+border. Never set opacity or a blend mode on the shapes inside.
+
+**Shadows are drawn in two ways.** A solid element casts an ordinary canvas shadow, which is quick. Canvas
+shadows show through see-through elements and blend along with them, so `CastShadow` draws those
+separately, from the element's real outline, and only outside it. A shadow keeps its direction on the slide
+when its element turns.
+
 **Updates.** `scripts/sw.js` keeps the whole app on the device. A new version downloads in the background
 and waits until someone taps Update on the home screen, or closes the app. It never interrupts the
 editor. Service workers are off in `npm run dev`, so test updates with `e2e/updates.spec.ts`.
 
-**Transparent photos with a shadow.** The shadow is cast by a filled frame behind the photo, which
-shows through transparent areas. Solve this with cut-outs (P17).
+**Transparent photos with a shadow.** A solid photo's shadow is cast by a filled frame behind it, which
+shows through transparent areas. For cut-outs (P17), draw it with `CastShadow` instead (`castsApart`).
 
 **Clipped groups and the selection box.** Konva measures a clipped group by all of its contents, including
 what the clip hides. `unmeasured` in `ElementView` keeps the hidden parts of a photo out of the box.

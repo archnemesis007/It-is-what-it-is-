@@ -55,28 +55,28 @@ for; nothing is gated today.
 
 ## 4. Photos
 
-| ID  | Feature                                                                           | Status                                     |
-| --- | --------------------------------------------------------------------------------- | ------------------------------------------ |
-| P1  | Add many at once, filling empty frames in reading order, extras placed freely     | Built                                      |
-| P2  | Replace, keeping frame, border and position                                       | Built                                      |
-| P3  | Crop mode: pan and zoom inside the frame                                          | Built                                      |
-| P4  | Straighten ±45°, fit or fill, reset, fixed crop ratios                            | Built                                      |
-| P5  | Flip and rotate 90°                                                               | Built                                      |
-| P6  | Frame shapes: rectangle, rounded, oval, arch                                      | Built                                      |
-| P7  | Frame shapes: diamond, hexagon, star, heart, blob, torn paper, stamp, film, phone | Built                                      |
-| P8  | Border width and colour                                                           | Built                                      |
-| P9  | Border styles (dashed, double); polaroid chin                                     | Built                                      |
-| P10 | Shadow                                                                            | Partial: templates use it, no controls. M3 |
-| P11 | Adjust: exposure, brightness, contrast, highlights, shadows                       | Built                                      |
-| P12 | Adjust: saturation, vibrance, warmth, tint                                        | Built                                      |
-| P13 | Adjust: fade, grain, vignette, sharpen, blur                                      | Built                                      |
-| P14 | One-tap looks with intensity: clean, film, disposable, golden, B&W, moody, faded  | Built                                      |
-| P15 | Apply look to all photos; copy and paste style                                    | Built                                      |
-| P16 | Blend modes                                                                       | Partial: drawn, no control. M3             |
-| P17 | Cut out the subject, with sticker outline and erase/restore brush (Pro)           | M5                                         |
-| P18 | Main colours pulled from each photo into every colour picker                      | Built                                      |
-| P19 | Face-aware centring when auto-filling                                             | M5                                         |
-| P20 | Imported photos: reuse without importing again                                    | M4                                         |
+| ID  | Feature                                                                           | Status |
+| --- | --------------------------------------------------------------------------------- | ------ |
+| P1  | Add many at once, filling empty frames in reading order, extras placed freely     | Built  |
+| P2  | Replace, keeping frame, border and position                                       | Built  |
+| P3  | Crop mode: pan and zoom inside the frame                                          | Built  |
+| P4  | Straighten ±45°, fit or fill, reset, fixed crop ratios                            | Built  |
+| P5  | Flip and rotate 90°                                                               | Built  |
+| P6  | Frame shapes: rectangle, rounded, oval, arch                                      | Built  |
+| P7  | Frame shapes: diamond, hexagon, star, heart, blob, torn paper, stamp, film, phone | Built  |
+| P8  | Border width and colour                                                           | Built  |
+| P9  | Border styles (dashed, double); polaroid chin                                     | Built  |
+| P10 | Shadow                                                                            | Built  |
+| P11 | Adjust: exposure, brightness, contrast, highlights, shadows                       | Built  |
+| P12 | Adjust: saturation, vibrance, warmth, tint                                        | Built  |
+| P13 | Adjust: fade, grain, vignette, sharpen, blur                                      | Built  |
+| P14 | One-tap looks with intensity: clean, film, disposable, golden, B&W, moody, faded  | Built  |
+| P15 | Apply look to all photos; copy and paste style                                    | Built  |
+| P16 | Blend modes                                                                       | Built  |
+| P17 | Cut out the subject, with sticker outline and erase/restore brush (Pro)           | M5     |
+| P18 | Main colours pulled from each photo into every colour picker                      | Built  |
+| P19 | Face-aware centring when auto-filling                                             | M5     |
+| P20 | Imported photos: reuse without importing again                                    | M4     |
 
 ## 5. Text
 

@@ -111,6 +111,13 @@ border's colour, or none if there is no border. **Reset** undoes all but the fra
 phone. Raise **Border** for a solid, dashed or double line. On a rectangle with a solid border,
 **Polaroid edge** makes the bottom thicker.
 
+**Add a shadow.** Tap a photo or a shape, then **Shadow**, and switch it on. Set its **Strength**, **Softness**,
+**Distance**, **Direction** and colour. Switching it off and on again brings back the same shadow.
+
+**Blend a photo.** Tap a photo, then **Blend**. A line under the choices says what each one does. **Multiply**
+suits photos of drawings or paper, whose white disappears. **Screen** suits lights on black. On a white
+background Multiply changes nothing you can see, so give the slide a colour first.
+
 **Copy a style.** **Copy style** takes a photo's look and **Adjust** settings together. Choose another photo and
 tap **Paste style**. To paste onto several, select them first; **Paste style** is then in the toolbar.
 

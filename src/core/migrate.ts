@@ -1,4 +1,4 @@
-import { SCHEMA_VERSION, type Adjustments, type Element, type Project } from './types'
+import { SCHEMA_VERSION, type Adjustments, type Element, type Project, type Shadow } from './types'
 
 /**
  * Upgrades a saved project to the current schema, one version at a time. Saved drafts outlive app
@@ -73,6 +73,16 @@ export function migrateProject(saved: Project): Project {
           }
         : element,
     )
+  }
+  if (project.schemaVersion < 9) {
+    // 9: shadows keep a distance and an angle, so that one at distance 0 still knows its direction.
+    project = withElements(project, 9, (element) => {
+      if (!element.shadow) return element
+      const { x, y, ...shadow } = element.shadow as Shadow & { x: number; y: number }
+      const distance = Math.hypot(x, y)
+      const angle = distance ? ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360 : 90
+      return { ...element, shadow: { ...shadow, distance, angle } }
+    })
   }
   return project
 }

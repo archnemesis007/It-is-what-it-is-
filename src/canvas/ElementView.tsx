@@ -4,7 +4,9 @@ import { Ellipse, Group, Image, Rect, Shape, Text, type KonvaNodeEvents } from '
 import { cropWindow, frameOnPhoto } from '@/core/crop'
 import { bodyColor, phoneCamera, windowOf } from '@/core/frames'
 import { settingsOf } from '@/core/looks'
+import { shadowOffset } from '@/core/shadow'
 import type { BlendMode, Element, PhotoElement, TextElement } from '@/core/types'
+import { CastShadow } from './CastShadow'
 import { traceHole, traceInset, traceMask, traceWindow, windowRadius } from './masks'
 import type { Photo } from './photo'
 import { backgroundBlocks, textAttributes } from './text'
@@ -21,14 +23,36 @@ export type EmptyFrames = 'hidden' | 'tone' | 'button'
 const compositeOf = (blend: BlendMode): GlobalCompositeOperation =>
   blend === 'normal' ? 'source-over' : blend
 
-const shadowAttributes = ({ shadow }: Element) =>
-  shadow && {
+/**
+ * See-through and blended elements are drawn as one flat picture first. Otherwise each piece would fade or
+ * blend on its own, and a photo would show through its own border.
+ */
+const isLayered = ({ opacity, blend }: Element) => opacity < 1 || blend !== 'normal'
+
+/** A fitted photo with nothing around it. Its shadow follows the photo, not the empty frame. */
+const isLoose = (element: Element) =>
+  element.type === 'photo' &&
+  !!element.assetId &&
+  element.crop.fit &&
+  element.border.width === 0 &&
+  !bodyColor(element)
+
+const castsApart = (element: Element) =>
+  !!element.shadow && (isLayered(element) || isLoose(element))
+
+/** For solid elements, whose shadow can be drawn along with them. */
+const shadowAttributes = (element: Element) => {
+  const { shadow } = element
+  if (!shadow || castsApart(element)) return undefined
+  const { x, y } = shadowOffset(shadow)
+  return {
     shadowColor: shadow.color,
     shadowOpacity: shadow.opacity,
     shadowBlur: shadow.blur,
-    shadowOffsetX: shadow.x,
-    shadowOffsetY: shadow.y,
+    shadowOffsetX: x,
+    shadowOffsetY: y,
   }
+}
 
 function PhotoBody({
   element,
@@ -51,11 +75,11 @@ function PhotoBody({
     },
   )
   if (!photo && emptyFrames === 'hidden') return null
-  const composite = compositeOf(element.blend)
   const body = bodyColor(element)
   const outline = (context: Konva.Context) => traceMask(context, mask, width, height, cornerRadius)
   // Gaps around a fitted photo show the border's colour, or the slide if there is no border.
-  const backed = element.shadow || !photo || (crop.fit && (body || border.width > 0))
+  const backed =
+    (element.shadow && !castsApart(element)) || !photo || (crop.fit && (body || border.width > 0))
   const { source, place } = photo ? cropWindow(crop, photo, window) : NOTHING
   // Crop is worked out against the original's size; the image in hand may be a smaller proxy.
   const ratio = photo ? photo.image.width / photo.width : 1
@@ -66,7 +90,6 @@ function PhotoBody({
         <Shape
           {...shadowAttributes(element)}
           fill={photo ? (body ?? border.color) : element.placeholder}
-          globalCompositeOperation={composite}
           sceneFunc={(context, shape) => {
             outline(context)
             context.fillShape(shape)
@@ -101,7 +124,6 @@ function PhotoBody({
                 width: source.width * ratio,
                 height: source.height * ratio,
               }}
-              globalCompositeOperation={composite}
             />
           </Group>
         </Group>
@@ -109,7 +131,6 @@ function PhotoBody({
       {body && (
         <Shape
           fill={body}
-          globalCompositeOperation={composite}
           sceneFunc={(context, shape) => {
             outline(context)
             // A hair smaller than the window, so that no gap shows where they meet.
@@ -125,7 +146,6 @@ function PhotoBody({
           {...phoneCamera(window)}
           cornerRadius={Math.min(width, height)}
           fill={body!}
-          globalCompositeOperation={composite}
           listening={false}
         />
       )}
@@ -155,7 +175,6 @@ function BorderLines({ element }: { element: PhotoElement }) {
   const line = double ? border.width / 3 : border.width
   const paint = {
     stroke: border.color,
-    globalCompositeOperation: compositeOf(element.blend),
     listening: false,
   }
   return (
@@ -222,7 +241,6 @@ function TextBackdrop({ element }: { element: TextElement }) {
       {...shadowAttributes(element)}
       fill={background.color}
       opacity={background.opacity}
-      globalCompositeOperation={compositeOf(element.blend)}
       listening={false}
       sceneFunc={(context, shape) => {
         context.beginPath()
@@ -240,7 +258,6 @@ function Body(props: { element: Element; photo: Photo | undefined; emptyFrames: 
   const { width, height } = element
   const paint = {
     ...shadowAttributes(element),
-    globalCompositeOperation: compositeOf(element.blend),
   }
   const box = { x: -width / 2, y: -height / 2, width, height }
   switch (element.type) {
@@ -289,19 +306,29 @@ export const ElementView = memo(function ElementView({
       x={element.x}
       y={element.y}
       rotation={element.rotation}
-      opacity={element.opacity}
       draggable={draggable}
       {...events}
     >
-      {/* Invisible. Gives the resize handles the true size, whatever the element draws. */}
-      <Rect
-        x={-element.width / 2}
-        y={-element.height / 2}
-        width={element.width}
-        height={element.height}
-        listening={false}
-      />
-      <Body element={element} photo={photo} emptyFrames={emptyFrames} />
+      {element.shadow && castsApart(element) && (
+        <CastShadow element={element} shadow={element.shadow} />
+      )}
+      <Group
+        isolated={isLayered(element)}
+        opacity={element.opacity}
+        globalCompositeOperation={compositeOf(element.blend)}
+      >
+        <Group name="body">
+          {/* Invisible. Gives the resize handles the true size, whatever the element draws. */}
+          <Rect
+            x={-element.width / 2}
+            y={-element.height / 2}
+            width={element.width}
+            height={element.height}
+            listening={false}
+          />
+          <Body element={element} photo={photo} emptyFrames={emptyFrames} />
+        </Group>
+      </Group>
     </Group>
   )
 })

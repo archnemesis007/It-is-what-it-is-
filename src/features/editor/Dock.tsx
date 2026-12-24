@@ -1,11 +1,13 @@
 import {
   AlignStartVertical,
+  Blend,
   BringToFront,
   Check,
   ClipboardPaste,
   Contrast,
   Copy,
   Crop,
+  Eclipse,
   Eye,
   Frame,
   Group,
@@ -42,8 +44,10 @@ import { AdjustPanel } from './panels/AdjustPanel'
 import { ArrangePanel, FramePanel, ShapePanel, TextPanel } from './panels/ElementPanels'
 import { GroupPanel } from './panels/GroupPanel'
 import { BackgroundPanel, RatioPanel } from './panels/ProjectPanels'
+import { BlendPanel } from './panels/BlendPanel'
 import { CropPanel } from './panels/CropPanel'
 import { LooksPanel } from './panels/LooksPanel'
+import { ShadowPanel } from './panels/ShadowPanel'
 import { SlidesPanel } from './panels/SlidesPanel'
 import { ViewPanel } from './panels/ViewPanel'
 
@@ -54,6 +58,8 @@ export type Panel =
   | 'looks'
   | 'adjust'
   | 'frame'
+  | 'shadow'
+  | 'blend'
   | 'text'
   | 'shape'
   | 'arrange'
@@ -67,6 +73,8 @@ const TITLES: Record<Panel, string> = {
   looks: 'Looks',
   adjust: 'Adjust',
   frame: 'Frame',
+  shadow: 'Shadow',
+  blend: 'Blend',
   text: 'Text',
   shape: 'Shape',
   arrange: 'Arrange',
@@ -77,9 +85,9 @@ const TITLES: Record<Panel, string> = {
 /** Panels that make sense for each kind of selection. Others close when the selection changes. */
 const PANELS_FOR: Record<Element['type'] | 'none' | 'several', Panel[]> = {
   none: ['background', 'slides', 'ratio', 'view'],
-  photo: ['looks', 'adjust', 'frame', 'arrange'],
+  photo: ['looks', 'adjust', 'frame', 'shadow', 'blend', 'arrange'],
   text: ['text', 'arrange'],
-  shape: ['shape', 'arrange'],
+  shape: ['shape', 'shadow', 'arrange'],
   several: ['align'],
 }
 
@@ -160,6 +168,8 @@ export function Dock({ panel, setPanel, onPickPhotos }: DockProps) {
             {selected?.type === 'photo' && open === 'looks' && <LooksPanel element={selected} />}
             {selected?.type === 'photo' && open === 'adjust' && <AdjustPanel element={selected} />}
             {selected?.type === 'photo' && open === 'frame' && <FramePanel element={selected} />}
+            {selected && open === 'shadow' && <ShadowPanel key={selected.id} element={selected} />}
+            {selected?.type === 'photo' && open === 'blend' && <BlendPanel element={selected} />}
             {selected?.type === 'text' && open === 'text' && (
               <TextPanel key={selected.id} element={selected} />
             )}
@@ -259,10 +269,17 @@ export function Dock({ panel, setPanel, onPickPhotos }: DockProps) {
                   </>
                 )}
                 {tool('frame', Frame)}
+                {tool('shadow', Eclipse)}
+                {selected.assetId && tool('blend', Blend)}
               </>
             )}
             {selected.type === 'text' && tool('text', Type, 'Edit text')}
-            {selected.type === 'shape' && tool('shape', Palette)}
+            {selected.type === 'shape' && (
+              <>
+                {tool('shape', Palette)}
+                {tool('shadow', Eclipse)}
+              </>
+            )}
             {tool('arrange', BringToFront)}
             <Tool icon={Copy} label="Duplicate" onClick={duplicateSelected} />
           </>

@@ -1,3 +1,4 @@
+import { shadowReach } from './shadow'
 import { boundingBox, intersects, slideHeight, type Rect } from './geometry'
 import { SLIDE_WIDTH, type Doc, type Element } from './types'
 
@@ -30,7 +31,7 @@ export function elementsIn(doc: Doc, rect: Rect): Element[] {
     if (element.hidden) return false
     const box = boundingBox(element)
     const { shadow } = element
-    const spread = shadow ? shadow.blur * 2 + Math.max(Math.abs(shadow.x), Math.abs(shadow.y)) : 0
+    const spread = shadow ? shadowReach(shadow) : 0
     return intersects(rect, {
       x: box.x - spread,
       y: box.y - spread,

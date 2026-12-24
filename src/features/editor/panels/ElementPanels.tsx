@@ -1,13 +1,7 @@
 import { CaretsToAxisDashedHorizontal, CaretsToAxisDashedVertical, RotateCw } from 'lucide-react'
 import { useState } from 'react'
 import { fitTextHeight } from '@/canvas/text'
-import {
-  flipPhoto,
-  moveLayers,
-  quarterTurn,
-  type ElementPatch,
-  type LayerMove,
-} from '@/core/elements'
+import { flipPhoto, moveLayers, quarterTurn, type LayerMove } from '@/core/elements'
 import { canHaveChin, hasCorners } from '@/core/frames'
 import { isLight } from '@/core/palette'
 import type { Element, PhotoElement, ShapeElement, TextBackground, TextElement } from '@/core/types'
@@ -19,17 +13,8 @@ import { ColorPicker } from '@/ui/ColorPicker'
 import { Slider } from '@/ui/Slider'
 import { NudgePad } from './NudgePad'
 import { ShapeStrip } from './ShapeStrip'
+import { useElementEdits } from './useElementEdits'
 import { usePhotoColors } from './usePhotoColors'
-
-/** Edits for one element: `set` is a single undo step, `preview` is part of a gesture. */
-function useElementEdits(id: string) {
-  const { patch, previewPatch, settle } = useEditor.getState()
-  return {
-    set: (change: ElementPatch) => patch(id, change),
-    preview: (change: ElementPatch) => previewPatch(id, change),
-    settle,
-  }
-}
 
 export function FramePanel({ element }: { element: PhotoElement }) {
   const { set, preview, settle } = useElementEdits(element.id)

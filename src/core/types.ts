@@ -7,7 +7,7 @@
  */
 
 /** Bump when the shape changes, and add a step to core/migrate.ts. */
-export const SCHEMA_VERSION = 8
+export const SCHEMA_VERSION = 9
 
 /** Every slide is this wide in logical px, whatever its ratio. Export multiplies by EXPORT_SCALE. */
 export const SLIDE_WIDTH = 360
@@ -36,8 +36,10 @@ export interface Shadow {
   color: string
   opacity: number
   blur: number
-  x: number
-  y: number
+  /** How far it falls, in logical px. */
+  distance: number
+  /** Which way, in degrees: 0 = right, 90 = down. Turning the element does not change it. */
+  angle: number
 }
 
 interface ElementBase {

@@ -804,7 +804,12 @@ function CropOverlay({ element, photo }: { element: PhotoElement; photo: Photo |
           </Group>
         </Group>
       </Group>
-      <ElementView element={element} photo={photo} emptyFrames="hidden" />
+      {/* Plain, or it would blend with the faint copy of itself. */}
+      <ElementView
+        element={{ ...element, opacity: 1, blend: 'normal', shadow: undefined }}
+        photo={photo}
+        emptyFrames="hidden"
+      />
       <Group x={element.x} y={element.y} rotation={element.rotation} listening={false}>
         {/* The edges, and thirds to line up a horizon or a face. */}
         {[0, 1 / 3, 2 / 3, 1].flatMap((part) => [

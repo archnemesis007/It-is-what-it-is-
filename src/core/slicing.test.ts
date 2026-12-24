@@ -42,7 +42,7 @@ describe('elementsIn', () => {
   })
 
   it('counts a shadow that falls across a seam', () => {
-    const shadow = { color: '#000000', opacity: 1, blur: 20, x: 0, y: 0 }
+    const shadow = { color: '#000000', opacity: 1, blur: 20, distance: 0, angle: 90 }
     const doc = createDoc({
       elements: [createPhoto({ x: 300, y: 200, width: 100, height: 100, shadow })],
     })

@@ -3,21 +3,25 @@ import { createDoc, createPhoto, createProject, createText } from './factory'
 import { migrateProject } from './migrate'
 import { SCHEMA_VERSION, type Project } from './types'
 
+const shadow = { color: '#15181a', opacity: 0.3, blur: 14, distance: 6, angle: 90 }
+
 const current = createProject(
   'Trip',
   createDoc({
     elements: [
-      createPhoto({ x: 1, y: 2, width: 3, height: 4 }),
+      createPhoto({ x: 1, y: 2, width: 3, height: 4, shadow }),
       createText({ x: 5, y: 6, width: 7, height: 8 }),
     ],
   }),
 )
 
 /** The same project as an earlier version of the app would have saved it. */
-function asVersion(version: 1 | 2 | 3 | 4 | 5 | 6 | 7): Project {
+function asVersion(version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8): Project {
   const saved = structuredClone(current)
   saved.schemaVersion = version
   for (const element of saved.doc.elements as unknown as Record<string, unknown>[]) {
+    if (element.shadow) element.shadow = { color: '#15181a', opacity: 0.3, blur: 14, x: 0, y: 6 }
+    if (version === 8) continue
     for (const part of [element.crop, element.border] as Record<string, unknown>[]) {
       for (const key of ['angle', 'fit', 'style', 'chin']) delete part?.[key]
     }
@@ -50,6 +54,8 @@ it('opens drafts saved by every earlier version', () => {
   expect(migrateProject(asVersion(6))).toEqual(current)
   // 7: before straightening, fitting and border styles.
   expect(migrateProject(asVersion(7))).toEqual(current)
+  // 8: when shadows kept how far they fell across and down.
+  expect(migrateProject(asVersion(8))).toEqual(current)
 })
 
 it('leaves current drafts alone and refuses newer ones', () => {
