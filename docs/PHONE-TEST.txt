@@ -1,10 +1,10 @@
 CAROUSEL STUDIO: PHONE TEST
-For version 0.1.5. Takes about 20 minutes.
+For version 0.1.6. Takes about 25 minutes.
 
 HOW TO USE THIS
 - Put Y (works), N (broken) or S (works but slow) in each [ ].
 - Add a few words next to anything that is not Y.
-- Short on time? Do parts 1, 2, 3 and 8. They matter most.
+- Short on time? Do parts 1, 2, 3, 6 and 9. They matter most.
 - Send this file back in the chat, with screenshots of problems.
   Crop out faces, names and messages first.
 
@@ -13,8 +13,8 @@ Phone and Android version (optional):
 
 1. INSTALL OR UPDATE
 [ ] The APK installs
-[ ] If you had 0.1.3, your old drafts are still there
-[ ] The bottom of the first screen says Version 0.1.5
+[ ] If you had an older version, your drafts are still there
+[ ] The bottom of the first screen says Version 0.1.6
 [ ] Nothing is hidden behind the clock, camera hole or bottom bar
 
 2. MAKE A CAROUSEL
@@ -41,7 +41,7 @@ Phone and Android version (optional):
 [ ] Frame: try a few shapes. Any that look wrong?
 [ ] Shadow: turn it on and change the sliders
 
-5. TEXT (new)
+5. TEXT
 [ ] Bold, italic, underline and strikethrough
 [ ] UPPER, lower and Title
 [ ] Justify on a long sentence
@@ -50,17 +50,29 @@ Phone and Android version (optional):
 [ ] The keyboard does not hide what you are typing
 [ ] If you write in another language, it shows correctly
 
-6. STICKERS, OVERLAYS, BACKGROUNDS
+6. FONTS AND CURVED TEXT (new)
+[ ] Edit text, then Font. The list opens quickly and scrolls smoothly.
+[ ] "Add a font file" with a .ttf or .otf from your phone. The text
+    changes to it.
+[ ] Close the app completely and reopen the draft. It still has your font.
+[ ] Curve, then Curved. Move Bend from one end to the other.
+    Does it lag?
+[ ] Curve, then Stacked
+[ ] Edit text, then Gradient. Change both colours and the direction.
+[ ] Export curved text. The saved picture matches the screen.
+[ ] If you write in another language, try it curved too
+
+7. STICKERS, OVERLAYS, BACKGROUNDS
 [ ] Stickers: add five. Any that look bad?
 [ ] Overlays: try one each of Light, Dust, Shadows and Paper
 [ ] Background: try a photo and a texture
 
-7. THE PHONE'S OWN BUTTONS
+8. THE PHONE'S OWN BUTTONS
 [ ] Back closes one thing at a time, and never loses your work
 [ ] Switch to another app and return. Your draft is as you left it.
 [ ] Close the app completely and reopen it. The draft is still there.
 
-8. BACKUP (new)
+9. BACKUP
 [ ] "Back up", then "Save backup". The file is in Downloads.
 [ ] "Send a copy" to your cloud drive or computer
 [ ] Tap Restore and pick that file. It says the drafts were
@@ -69,7 +81,7 @@ Phone and Android version (optional):
 [ ] To test it fully: duplicate a draft, back up, delete the
     duplicate, then Restore. The duplicate comes back.
 
-9. YOUR OPINION
+10. YOUR OPINION
 Slowest thing:
 
 Ugliest thing:
@@ -78,7 +90,7 @@ Hardest thing to find or understand:
 
 One thing you want next:
 
-Stickers, frames or looks to remove:
+Stickers, fonts, frames or looks to remove:
 
 Did the phone get hot, or did the app ever close by itself?
 
