@@ -62,6 +62,18 @@ export function migrateProject(saved: Project): Project {
       element.type === 'photo' ? { ...element, look: null } : element,
     )
   }
+  if (project.schemaVersion < 8) {
+    // 8: photos can be straightened or fitted, and borders have styles and a chin.
+    project = withElements(project, 8, (element) =>
+      element.type === 'photo'
+        ? {
+            ...element,
+            crop: { ...element.crop, angle: 0, fit: false },
+            border: { ...element.border, style: 'solid', chin: 0 },
+          }
+        : element,
+    )
+  }
   return project
 }
 

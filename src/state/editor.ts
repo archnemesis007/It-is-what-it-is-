@@ -73,6 +73,17 @@ const EMPTY_DOC: Doc = {
 const keepSelection = (doc: Doc, ids: string[]) =>
   ids.filter((id) => doc.elements.some((element) => element.id === id))
 
+/** Crop mode stays open through its own edits and undo, as long as there is still a photo to crop. */
+const stillCropping = (doc: Doc, { cropping, selectedIds }: EditorState) =>
+  cropping &&
+  doc.elements.some(
+    (element) =>
+      element.id === selectedIds[0] &&
+      element.type === 'photo' &&
+      !!element.assetId &&
+      !element.locked,
+  )
+
 const inPaintOrder = (doc: Doc, ids: string[]) =>
   doc.elements.flatMap(({ id }) => (ids.includes(id) ? id : []))
 
@@ -83,7 +94,7 @@ export const useEditor = create<EditorState>((set, get) => {
       return {
         history,
         selectedIds: keepSelection(history.present, state.selectedIds),
-        cropping: false,
+        cropping: stillCropping(history.present, state),
       }
     })
 
@@ -184,7 +195,12 @@ export const useEditor = create<EditorState>((set, get) => {
       get().apply((doc) => ({ ...doc, elements: [...doc.elements, element] }))
       set({ selectedIds: [element.id], selecting: false, selectedFromLayers: false })
     },
-    patch: (id, patch) => get().apply((doc) => patchElement(doc, id, patch)),
+    patch: (id, patch) =>
+      set((state) => {
+        const settled = commit(state.history)
+        const history = commit(settled, patchElement(settled.present, id, patch))
+        return { history, cropping: stillCropping(history.present, state) }
+      }),
     previewPatch: (id, patch) => get().previewEdit((doc) => patchElement(doc, id, patch)),
     removeSelected: () => {
       const { selectedIds, history, apply } = get()

@@ -3,7 +3,7 @@
 Build in this order, one session at a time. Every step leaves a working app. IDs such as C7 refer to
 [SPEC.md](SPEC.md).
 
-**Next: session 8.** The app already installs on a phone from a link and updates itself; see
+**Next: session 9.** The app already installs on a phone from a link and updates itself; see
 [RELEASES.md](RELEASES.md).
 
 ## The loop
@@ -11,7 +11,7 @@ Build in this order, one session at a time. Every step leaves a working app. IDs
 Repeat these six moves for every session. Set aside about an hour: the AI builds for part of it, and you
 spend the rest trying things and asking for fixes.
 
-1. **Ask.** Tell your AI tool: `Do session 8 of docs/ROADMAP.md. Only that session.` The steps below hold
+1. **Ask.** Tell your AI tool: `Do session 9 of docs/ROADMAP.md. Only that session.` The steps below hold
    the instructions, so there is nothing else to paste.
 2. **Try it.** The app runs at every stage, so you can always open it. Ask your AI tool for the live
    preview, or run `npm run dev`. Do each step's "Check" yourself, on a phone as well as a computer.
@@ -96,12 +96,7 @@ Before starting a step, see whether [REFERENCES.md](REFERENCES.md) names a proje
 
 ### Step 10: Looks (P14, P15). Done
 
-### Step 11: Frames and straighten (P7, P9, P4)
-
-Add the remaining frame shapes, the dashed and double borders, and the polaroid chin. In crop mode add
-straighten up to 45° either way, fit or fill, reset, and fixed crop ratios.
-
-**Check:** straighten a photo by 10°. No empty corners show.
+### Step 11: Frames and straighten (P7, P9, P4). Done
 
 ### Step 12: Shadows and blending (P10, P16)
 

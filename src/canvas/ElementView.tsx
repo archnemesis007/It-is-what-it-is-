@@ -1,9 +1,11 @@
 import type Konva from 'konva'
 import { memo } from 'react'
 import { Ellipse, Group, Image, Rect, Shape, Text, type KonvaNodeEvents } from 'react-konva'
-import { cropSource } from '@/core/crop'
+import { cropWindow, frameOnPhoto } from '@/core/crop'
+import { bodyColor, phoneCamera, windowOf } from '@/core/frames'
 import { settingsOf } from '@/core/looks'
-import type { BlendMode, Element, Mask, PhotoElement, TextElement } from '@/core/types'
+import type { BlendMode, Element, PhotoElement, TextElement } from '@/core/types'
+import { traceHole, traceInset, traceMask, traceWindow, windowRadius } from './masks'
 import type { Photo } from './photo'
 import { backgroundBlocks, textAttributes } from './text'
 import { useAdjusted } from './useAdjusted'
@@ -28,28 +30,6 @@ const shadowAttributes = ({ shadow }: Element) =>
     shadowOffsetY: shadow.y,
   }
 
-/** Traces a frame outline centred on the origin. */
-export function traceMask(
-  context: Konva.Context | CanvasRenderingContext2D,
-  mask: Mask,
-  width: number,
-  height: number,
-  cornerRadius: number,
-) {
-  const w = Math.max(width, 0)
-  const h = Math.max(height, 0)
-  context.beginPath()
-  if (mask === 'ellipse') {
-    context.ellipse(0, 0, w / 2, h / 2, 0, 0, Math.PI * 2)
-  } else {
-    const limit = Math.min(w, h) / 2
-    const bottom = Math.min(Math.max(cornerRadius, 0), limit)
-    const top = mask === 'arch' ? limit : bottom
-    context.roundRect(-w / 2, -h / 2, w, h, [top, top, bottom, bottom])
-  }
-  context.closePath()
-}
-
 function PhotoBody({
   element,
   photo,
@@ -59,80 +39,153 @@ function PhotoBody({
   photo: Photo | undefined
   emptyFrames: EmptyFrames
 }) {
-  const { width, height, mask, cornerRadius, border } = element
-  // Crop is stored against the original's size; the image in hand may be a smaller proxy.
-  const source = photo && cropSource(element.crop, photo, element)
-  const ratio = photo ? photo.image.width / photo.width : 1
+  const { width, height, mask, cornerRadius, border, crop, flipX, flipY } = element
+  const window = windowOf(element)
   const image = useAdjusted(
     photo?.image,
     settingsOf(element),
-    photo &&
-      source && {
-        x: source.x / photo.width,
-        y: source.y / photo.height,
-        width: source.width / photo.width,
-        height: source.height / photo.height,
-      },
+    photo && {
+      ...frameOnPhoto(crop, photo, window),
+      // A mirrored photo leans the other way from its own point of view.
+      angle: flipX === flipY ? crop.angle : -crop.angle,
+    },
   )
   if (!photo && emptyFrames === 'hidden') return null
   const composite = compositeOf(element.blend)
-  const box = { x: -width / 2, y: -height / 2, width, height }
+  const body = bodyColor(element)
+  const outline = (context: Konva.Context) => traceMask(context, mask, width, height, cornerRadius)
+  // Gaps around a fitted photo show the border's colour, or the slide if there is no border.
+  const backed = element.shadow || !photo || (crop.fit && (body || border.width > 0))
+  const { source, place } = photo ? cropWindow(crop, photo, window) : NOTHING
+  // Crop is worked out against the original's size; the image in hand may be a smaller proxy.
+  const ratio = photo ? photo.image.width / photo.width : 1
 
   return (
     <>
-      {(element.shadow || !photo) && (
+      {backed && (
         <Shape
           {...shadowAttributes(element)}
-          fill={photo ? border.color : element.placeholder}
+          fill={photo ? (body ?? border.color) : element.placeholder}
           globalCompositeOperation={composite}
           sceneFunc={(context, shape) => {
-            traceMask(context, mask, width, height, cornerRadius)
+            outline(context)
             context.fillShape(shape)
           }}
         />
       )}
-      {image && source && (
+      {image && (
         <Group
+          ref={unmeasured}
           clipFunc={(context) => {
             // By default browsers skip pixels when they shrink a photo, which makes grain and fine
             // detail look harsher on a small screen than in the exported file.
             context.setAttr('imageSmoothingQuality', 'high')
-            traceMask(context, mask, width, height, cornerRadius)
+            if (body) traceWindow(context, mask, window, element)
+            else outline(context)
           }}
         >
-          <Image
+          <Group
+            x={window.x + window.width / 2}
+            y={window.y + window.height / 2}
+            rotation={crop.angle}
             // Scaling about the centre mirrors the photo without moving it.
-            {...box}
-            x={element.flipX ? width / 2 : box.x}
-            y={element.flipY ? height / 2 : box.y}
-            scaleX={element.flipX ? -1 : 1}
-            scaleY={element.flipY ? -1 : 1}
-            image={image}
-            crop={{
-              x: source.x * ratio,
-              y: source.y * ratio,
-              width: source.width * ratio,
-              height: source.height * ratio,
-            }}
-            globalCompositeOperation={composite}
-          />
+            scaleX={flipX ? -1 : 1}
+            scaleY={flipY ? -1 : 1}
+          >
+            <Image
+              {...place}
+              image={image}
+              crop={{
+                x: source.x * ratio,
+                y: source.y * ratio,
+                width: source.width * ratio,
+                height: source.height * ratio,
+              }}
+              globalCompositeOperation={composite}
+            />
+          </Group>
         </Group>
       )}
-      {border.width > 0 && (
+      {body && (
         <Shape
-          stroke={border.color}
-          strokeWidth={border.width}
+          fill={body}
+          globalCompositeOperation={composite}
+          sceneFunc={(context, shape) => {
+            outline(context)
+            // A hair smaller than the window, so that no gap shows where they meet.
+            const inset = { x: window.x + 0.4, y: window.y + 0.4 }
+            const size = { width: window.width - 0.8, height: window.height - 0.8 }
+            traceHole(context, { ...inset, ...size }, windowRadius(mask, element))
+            context.fillShape(shape)
+          }}
+        />
+      )}
+      {mask === 'phone' && (
+        <Rect
+          {...phoneCamera(window)}
+          cornerRadius={Math.min(width, height)}
+          fill={body!}
           globalCompositeOperation={composite}
           listening={false}
+        />
+      )}
+      {border.width > 0 && <BorderLines element={element} />}
+      {!photo && emptyFrames === 'button' && <EmptyMark width={width} height={height} />}
+    </>
+  )
+}
+
+/**
+ * Konva measures a clipped group by everything in it, so a turned photo would make the selection box
+ * bigger than its frame. An empty size leaves it out.
+ */
+const unmeasured = (node: Konva.Group | null) => {
+  if (node) node.getClientRect = () => EMPTY
+}
+
+const EMPTY = { x: 0, y: 0, width: 0, height: 0 }
+const NOTHING = { source: EMPTY, place: EMPTY }
+
+/** Drawn at twice its width and clipped to the frame, so it follows any shape from the inside. */
+function BorderLines({ element }: { element: PhotoElement }) {
+  const { width, height, cornerRadius, border } = element
+  // Around the film, not around each of its holes.
+  const mask = element.mask === 'film' ? 'rect' : element.mask
+  const double = border.style === 'double'
+  const line = double ? border.width / 3 : border.width
+  const paint = {
+    stroke: border.color,
+    globalCompositeOperation: compositeOf(element.blend),
+    listening: false,
+  }
+  return (
+    <>
+      <Group
+        clipFunc={(context) => traceMask(context, mask, width, height, cornerRadius)}
+        listening={false}
+      >
+        <Shape
+          {...paint}
+          strokeWidth={line * 2}
+          dash={border.style === 'dashed' ? [line * 2.4, line * 1.6] : undefined}
           sceneFunc={(context, shape) => {
-            // Inset by half the stroke so the border stays inside the frame.
-            const inset = border.width
-            traceMask(context, mask, width - inset, height - inset, cornerRadius - inset / 2)
+            traceMask(context, mask, width, height, cornerRadius)
+            context.strokeShape(shape)
+          }}
+        />
+      </Group>
+      {double && (
+        <Shape
+          {...paint}
+          strokeWidth={line}
+          sceneFunc={(context, shape) => {
+            // A smaller stamp or tear would not line up with the outer one.
+            const inner = ['stamp', 'torn'].includes(mask) ? 'rect' : mask
+            traceInset(context, inner, width, height, cornerRadius, line * 2.5)
             context.strokeShape(shape)
           }}
         />
       )}
-      {!photo && emptyFrames === 'button' && <EmptyMark width={width} height={height} />}
     </>
   )
 }

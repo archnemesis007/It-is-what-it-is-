@@ -1,3 +1,4 @@
+import { DEFAULT_CROP } from './crop'
 import { newId } from './factory'
 import { slideIndexAt } from './geometry'
 import { regroupCopies } from './groups'
@@ -18,7 +19,11 @@ export function quarterTurn({ rotation }: Element): number {
  */
 export function flipPhoto(photo: PhotoElement, across: boolean) {
   const onItsSide = Math.abs(Math.round(photo.rotation / 90)) % 2 === 1
-  return across === onItsSide ? { flipY: !photo.flipY } : { flipX: !photo.flipX }
+  return {
+    ...(across === onItsSide ? { flipY: !photo.flipY } : { flipX: !photo.flipX }),
+    // In a mirror, a photo that leaned to the left leans to the right.
+    ...(photo.crop.angle !== 0 && { crop: { ...photo.crop, angle: -photo.crop.angle } }),
+  }
 }
 
 /** Applies a patch to one element. Callers pass only fields that exist on that element's type. */
@@ -104,7 +109,7 @@ export function autoFill(doc: Doc, assetIds: string[]): { doc: Doc; leftover: st
       elements: doc.elements.map((element) => {
         const assetId = assignment.get(element.id)
         return assetId && element.type === 'photo'
-          ? { ...element, assetId, crop: { zoom: 1, focusX: 0.5, focusY: 0.5 } }
+          ? { ...element, assetId, crop: DEFAULT_CROP }
           : element
       }),
     },

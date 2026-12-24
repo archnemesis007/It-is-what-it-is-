@@ -14,11 +14,14 @@ const current = createProject(
 )
 
 /** The same project as an earlier version of the app would have saved it. */
-function asVersion(version: 1 | 2 | 3 | 4 | 5 | 6): Project {
+function asVersion(version: 1 | 2 | 3 | 4 | 5 | 6 | 7): Project {
   const saved = structuredClone(current)
   saved.schemaVersion = version
   for (const element of saved.doc.elements as unknown as Record<string, unknown>[]) {
-    delete element.look
+    for (const part of [element.crop, element.border] as Record<string, unknown>[]) {
+      for (const key of ['angle', 'fit', 'style', 'chin']) delete part?.[key]
+    }
+    if (version < 7) delete element.look
     if (version < 6 && element.adjustments)
       element.adjustments = { exposure: 0, contrast: 0, saturation: 0 }
     if (version < 5) delete element.adjustments
@@ -45,6 +48,8 @@ it('opens drafts saved by every earlier version', () => {
   expect(migrateProject(asVersion(5))).toEqual(current)
   // 6: before looks.
   expect(migrateProject(asVersion(6))).toEqual(current)
+  // 7: before straightening, fitting and border styles.
+  expect(migrateProject(asVersion(7))).toEqual(current)
 })
 
 it('leaves current drafts alone and refuses newer ones', () => {

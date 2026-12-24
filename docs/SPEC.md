@@ -60,12 +60,12 @@ for; nothing is gated today.
 | P1  | Add many at once, filling empty frames in reading order, extras placed freely     | Built                                      |
 | P2  | Replace, keeping frame, border and position                                       | Built                                      |
 | P3  | Crop mode: pan and zoom inside the frame                                          | Built                                      |
-| P4  | Straighten ±45°, fit or fill, reset, fixed crop ratios                            | M3                                         |
+| P4  | Straighten ±45°, fit or fill, reset, fixed crop ratios                            | Built                                      |
 | P5  | Flip and rotate 90°                                                               | Built                                      |
 | P6  | Frame shapes: rectangle, rounded, oval, arch                                      | Built                                      |
-| P7  | Frame shapes: diamond, hexagon, star, heart, blob, torn paper, stamp, film, phone | M3                                         |
+| P7  | Frame shapes: diamond, hexagon, star, heart, blob, torn paper, stamp, film, phone | Built                                      |
 | P8  | Border width and colour                                                           | Built                                      |
-| P9  | Border styles (dashed, double); polaroid chin                                     | M3                                         |
+| P9  | Border styles (dashed, double); polaroid chin                                     | Built                                      |
 | P10 | Shadow                                                                            | Partial: templates use it, no controls. M3 |
 | P11 | Adjust: exposure, brightness, contrast, highlights, shadows                       | Built                                      |
 | P12 | Adjust: saturation, vibrance, warmth, tint                                        | Built                                      |

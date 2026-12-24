@@ -4,6 +4,7 @@ import { releaseCanvas, type Photo } from '@/canvas/photo'
 import { loadDocFonts } from '@/canvas/text'
 import { EXPORT_FILE_PREFIX } from '@/config/app'
 import { photoPlacement } from '@/core/crop'
+import { windowOf } from '@/core/frames'
 import { artboardSize } from '@/core/geometry'
 import { elementsIn, slicesOf } from '@/core/slicing'
 import { EXPORT_SCALE, type Doc } from '@/core/types'
@@ -21,7 +22,7 @@ function neededEdge(doc: Doc, assetId: string, photo: { width: number; height: n
     .filter((element) => element.type === 'photo' && element.assetId === assetId)
     .map((element) => {
       if (element.type !== 'photo') return 0
-      const { width, height } = photoPlacement(element.crop, photo, element)
+      const { width, height } = photoPlacement(element.crop, photo, windowOf(element))
       return Math.max(width, height) * EXPORT_SCALE
     })
   return Math.min(Math.ceil(Math.max(...edges)), MAX_PHOTO_EDGE)

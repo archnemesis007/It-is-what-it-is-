@@ -42,6 +42,7 @@ import { AdjustPanel } from './panels/AdjustPanel'
 import { ArrangePanel, FramePanel, ShapePanel, TextPanel } from './panels/ElementPanels'
 import { GroupPanel } from './panels/GroupPanel'
 import { BackgroundPanel, RatioPanel } from './panels/ProjectPanels'
+import { CropPanel } from './panels/CropPanel'
 import { LooksPanel } from './panels/LooksPanel'
 import { SlidesPanel } from './panels/SlidesPanel'
 import { ViewPanel } from './panels/ViewPanel'
@@ -118,10 +119,15 @@ export function Dock({ panel, setPanel, onPickPhotos }: DockProps) {
 
   if (cropping && selected?.type === 'photo') {
     return (
-      <Bar>
-        <p className="px-3 text-sm text-muted">Drag to move the photo. Pinch or scroll to zoom.</p>
-        <Tool icon={Check} label="Done" onClick={() => setCropping(false)} />
-      </Bar>
+      <div className="border-t border-line bg-panel">
+        <CropPanel element={selected} />
+        <Bar>
+          <p className="px-3 text-sm text-muted">
+            Drag to move the photo. Pinch or scroll to zoom.
+          </p>
+          <Tool icon={Check} label="Done" onClick={() => setCropping(false)} />
+        </Bar>
+      </div>
     )
   }
 

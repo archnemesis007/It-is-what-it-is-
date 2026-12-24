@@ -59,6 +59,8 @@ describe('moveLayers', () => {
 
 it('flips a photo the way it looks, even on its side', () => {
   const photo = createPhoto({ x: 0, y: 0, width: 40, height: 20 })
+  const leaning = createPhoto({ ...photo, crop: { angle: 7 } })
+  expect(flipPhoto(leaning, true)).toMatchObject({ flipX: true, crop: { angle: -7 } })
   expect(flipPhoto(photo, true)).toEqual({ flipX: true })
   expect(flipPhoto({ ...photo, flipX: true, rotation: 8 }, true)).toEqual({ flipX: false })
   expect(flipPhoto({ ...photo, rotation: -90 }, true)).toEqual({ flipY: true })

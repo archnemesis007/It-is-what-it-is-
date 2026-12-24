@@ -1,6 +1,9 @@
 import { NO_ADJUSTMENTS } from './adjustments'
+import { DEFAULT_CROP } from './crop'
 import {
   SCHEMA_VERSION,
+  type Border,
+  type Crop,
   type Doc,
   type PhotoElement,
   type Project,
@@ -47,19 +50,25 @@ const base = () => ({
 
 type Placement = { x: number; y: number; width: number; height: number }
 
-export function createPhoto(init: Placement & Partial<PhotoElement>): PhotoElement {
+/** Templates list only what differs, inside a border or crop too. */
+export type PhotoInit = Partial<Omit<PhotoElement, 'border' | 'crop'>> & {
+  border?: Partial<Border>
+  crop?: Partial<Crop>
+}
+
+export function createPhoto({ border, crop, ...init }: Placement & PhotoInit): PhotoElement {
   return {
     ...base(),
     type: 'photo',
     assetId: null,
-    crop: { zoom: 1, focusX: 0.5, focusY: 0.5 },
+    crop: { ...DEFAULT_CROP, ...crop },
     flipX: false,
     flipY: false,
     adjustments: NO_ADJUSTMENTS,
     look: null,
     mask: 'rect',
     cornerRadius: 0,
-    border: { width: 0, color: '#ffffff' },
+    border: { width: 0, color: '#ffffff', style: 'solid', chin: 0, ...border },
     placeholder: '#c9cdcf',
     ...init,
   }

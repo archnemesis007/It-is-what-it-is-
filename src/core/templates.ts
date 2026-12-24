@@ -1,12 +1,15 @@
-import { createDoc, createPhoto, createShape, createText } from './factory'
+import { createDoc, createPhoto, createShape, createText, type PhotoInit } from './factory'
 import type { Background, Doc, PhotoElement, Ratio, ShapeElement, TextElement } from './types'
 
 export const TEMPLATE_CATEGORIES = ['Photo dump', 'Minimal', 'Film', 'Editorial'] as const
 export type TemplateCategory = (typeof TEMPLATE_CATEGORIES)[number]
 
 type Placement = 'x' | 'y' | 'width' | 'height'
-type Layer<T extends PhotoElement | TextElement | ShapeElement> = Pick<T, 'type' | Placement> &
+type Layer<T extends TextElement | ShapeElement> = Pick<T, 'type' | Placement> &
   Partial<Omit<T, 'id' | 'type' | Placement>>
+
+type PhotoLayer = Pick<PhotoElement, 'type' | Placement> &
+  Omit<PhotoInit, 'id' | 'type' | Placement>
 
 /** A template file: only the fields that differ from the defaults in factory.ts. */
 export interface Template {
@@ -16,7 +19,7 @@ export interface Template {
   ratio: Ratio
   slideCount: number
   background: Background
-  layers: (Layer<PhotoElement> | Layer<TextElement> | Layer<ShapeElement>)[]
+  layers: (PhotoLayer | Layer<TextElement> | Layer<ShapeElement>)[]
 }
 
 export const photoCount = (template: Template): number =>

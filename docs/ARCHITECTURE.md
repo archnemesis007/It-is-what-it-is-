@@ -21,7 +21,8 @@ There is no server. TypeScript stays on 6.0 until `typescript-eslint` supports 7
 
 - A slide is 360 logical px wide at every ratio. Export multiplies by 3, giving 1080.
 - `x` runs from 0 to `slides × 360`. An element's `x`, `y` is its **centre**.
-- Crop is stored as zoom plus a focus point from 0 to 1, so it holds at any frame or photo size.
+- Crop is stored as zoom, a focus point from 0 to 1, an angle, and whether to fit or fill. It holds at
+  any frame or photo size.
 - `elements` is in paint order. The first is at the back.
 
 ## Decisions, and why
@@ -122,12 +123,25 @@ on the web. The native app should convert on import.
 **Browser storage.** Safari can delete a site's data after seven days without a visit. We ask for
 persistent storage, but it may be refused.
 
+**Straightening cannot leave empty corners.** Turning a photo inside its frame is the same as turning the
+frame over the photo, so `core/crop.ts` keeps the photo covering the box around the turned frame. Nothing
+else may work out a photo's position.
+
+**A frame has an outline and a window.** `canvas/masks.ts` traces the outline of every shape, and the shape
+picker's icons use it too. `windowOf` in `core/frames.ts` is where the photo shows: smaller than the element
+for film, phones and polaroids. Pass crop functions the window, never the element. To add a shape, add it
+to `Mask`, `traceMask` and `ShapeStrip`. Borders are drawn at twice their width and clipped to the
+outline, so they follow any shape.
+
 **Updates.** `scripts/sw.js` keeps the whole app on the device. A new version downloads in the background
 and waits until someone taps Update on the home screen, or closes the app. It never interrupts the
 editor. Service workers are off in `npm run dev`, so test updates with `e2e/updates.spec.ts`.
 
 **Transparent photos with a shadow.** The shadow is cast by a filled frame behind the photo, which
 shows through transparent areas. Solve this with cut-outs (P17).
+
+**Clipped groups and the selection box.** Konva measures a clipped group by all of its contents, including
+what the clip hides. `unmeasured` in `ElementView` keeps the hidden parts of a photo out of the box.
 
 **Hidden elements.** They stay in the document. Anything new that walks `doc.elements` (snapping,
 filling, exporting) must skip `hidden`.

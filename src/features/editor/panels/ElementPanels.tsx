@@ -8,6 +8,7 @@ import {
   type ElementPatch,
   type LayerMove,
 } from '@/core/elements'
+import { canHaveChin, hasCorners } from '@/core/frames'
 import { isLight } from '@/core/palette'
 import type { Element, PhotoElement, ShapeElement, TextBackground, TextElement } from '@/core/types'
 import { FONTS, loadFonts } from '@/data/fonts'
@@ -17,6 +18,7 @@ import { Choice } from '@/ui/Choice'
 import { ColorPicker } from '@/ui/ColorPicker'
 import { Slider } from '@/ui/Slider'
 import { NudgePad } from './NudgePad'
+import { ShapeStrip } from './ShapeStrip'
 import { usePhotoColors } from './usePhotoColors'
 
 /** Edits for one element: `set` is a single undo step, `preview` is part of a gesture. */
@@ -35,17 +37,8 @@ export function FramePanel({ element }: { element: PhotoElement }) {
   const { border } = element
   return (
     <div className="grid gap-4">
-      <Choice
-        label="Frame shape"
-        value={element.mask}
-        onChange={(mask) => set({ mask })}
-        options={[
-          { value: 'rect', label: 'Rectangle' },
-          { value: 'ellipse', label: 'Oval' },
-          { value: 'arch', label: 'Arch' },
-        ]}
-      />
-      {element.mask !== 'ellipse' && (
+      <ShapeStrip value={element.mask} onChange={(mask) => set({ mask })} />
+      {hasCorners(element.mask) && (
         <Slider
           label="Corners"
           value={element.cornerRadius}
@@ -63,6 +56,28 @@ export function FramePanel({ element }: { element: PhotoElement }) {
         onChange={(width) => preview({ border: { ...border, width } })}
         onSettle={settle}
       />
+      {border.width > 0 && (
+        <Choice
+          label="Border style"
+          value={border.style}
+          onChange={(style) => set({ border: { ...border, style } })}
+          options={[
+            { value: 'solid', label: 'Solid' },
+            { value: 'dashed', label: 'Dashed' },
+            { value: 'double', label: 'Double' },
+          ]}
+        />
+      )}
+      {canHaveChin(element) && (
+        <Slider
+          label="Polaroid edge"
+          value={border.chin}
+          min={0}
+          max={Math.round(element.height / 3)}
+          onChange={(chin) => preview({ border: { ...border, chin } })}
+          onSettle={settle}
+        />
+      )}
       {border.width > 0 && (
         <ColorPicker
           value={border.color}

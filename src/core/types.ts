@@ -7,7 +7,7 @@
  */
 
 /** Bump when the shape changes, and add a step to core/migrate.ts. */
-export const SCHEMA_VERSION = 7
+export const SCHEMA_VERSION = 8
 
 /** Every slide is this wide in logical px, whatever its ratio. Export multiplies by EXPORT_SCALE. */
 export const SLIDE_WIDTH = 360
@@ -65,11 +65,15 @@ interface ElementBase {
  * of whether the proxy or the original is being drawn.
  */
 export interface Crop {
-  /** 1 = the photo just covers the frame. */
+  /** 1 = the photo just covers the frame, or just fits inside it if `fit` is on. */
   zoom: number
   /** The point of the photo (0 to 1) that sits at the frame centre. */
   focusX: number
   focusY: number
+  /** Straightening: degrees clockwise that the photo is turned inside its frame. -45 to 45. */
+  angle: number
+  /** Shows the whole photo, even if that leaves gaps. Otherwise the photo always fills the frame. */
+  fit: boolean
 }
 
 /**
@@ -105,7 +109,27 @@ export interface Look {
   intensity: number
 }
 
-export type Mask = 'rect' | 'ellipse' | 'arch'
+export type Mask =
+  | 'rect'
+  | 'ellipse'
+  | 'arch'
+  | 'diamond'
+  | 'hexagon'
+  | 'star'
+  | 'heart'
+  | 'blob'
+  | 'torn'
+  | 'stamp'
+  | 'film'
+  | 'phone'
+
+export interface Border {
+  width: number
+  color: string
+  style: 'solid' | 'dashed' | 'double'
+  /** Extra height at the bottom, as on a polaroid. See `canHaveChin`. */
+  chin: number
+}
 
 export interface PhotoElement extends ElementBase {
   type: 'photo'
@@ -119,7 +143,7 @@ export interface PhotoElement extends ElementBase {
   look: Look | null
   mask: Mask
   cornerRadius: number
-  border: { width: number; color: string }
+  border: Border
   /** Tone shown while the frame is empty. Never exported. */
   placeholder: string
 }

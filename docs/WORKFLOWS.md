@@ -102,6 +102,15 @@ settings.
 set its **Intensity**. **Apply to all photos** gives every photo the same look, including frames that
 are still empty, but not locked photos. Each photo keeps its own **Adjust** settings.
 
+**Crop and straighten.** Double-tap a photo, or tap **Crop**. Drag to move it and pinch to zoom.
+**Straighten** turns it up to 45° either way and zooms in just enough to keep the corners full. Choose a
+shape such as **1:1** or **4:5** to change the frame. **Fit whole photo** shows all of it, with gaps in the
+border's colour, or none if there is no border. **Reset** undoes all but the frame's shape.
+
+**Choose a frame.** Tap a photo, then **Frame**: twelve shapes, including heart, torn paper, stamp, film and
+phone. Raise **Border** for a solid, dashed or double line. On a rectangle with a solid border,
+**Polaroid edge** makes the bottom thicker.
+
 **Copy a style.** **Copy style** takes a photo's look and **Adjust** settings together. Choose another photo and
 tap **Paste style**. To paste onto several, select them first; **Paste style** is then in the toolbar.
 
@@ -115,7 +124,8 @@ belongs to the slide that holds its centre, and moves, copies or goes with it. D
 thumbnail to reorder. Strips and photos that run behind two or more whole slides stretch and shrink
 instead. A panorama photo keeps its crop when a slide is added after its end.
 
-**Undo.** Each drag, slider movement, photo batch or crop session is one step.
+**Undo.** Each drag, slider movement, photo batch or crop button is one step. Moving and zooming in
+crop mode count as one step together.
 
 ## 4. Preview
 

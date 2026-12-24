@@ -16,8 +16,8 @@ const SHARPEN_SIGMA = 0.001
 
 export interface BakeSettings {
   adjustments: Adjustments
-  /** The part of the photo that shows, as fractions of it. The vignette follows this. */
-  frame: Rect
+  /** What shows, which the vignette follows: its middle and size as fractions of the photo. */
+  frame: Rect & { angle: number }
 }
 
 interface Program {
@@ -209,6 +209,7 @@ function develop(
   gl.activeTexture(gl.TEXTURE0)
   gl.uniform2f(uniform('size'), width, height)
   gl.uniform4f(uniform('frame'), frame.x, frame.y, frame.width, frame.height)
+  gl.uniform1f(uniform('tilt'), (frame.angle * Math.PI) / 180)
   for (const [name, value] of Object.entries(adjustments)) {
     gl.uniform1f(uniform(name), value / 100)
   }

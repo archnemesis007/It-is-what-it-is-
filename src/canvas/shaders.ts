@@ -50,8 +50,10 @@ uniform vec2 size;
 /** Where this tile starts in the photo. */
 uniform ivec2 origin;
 uniform int tileHeight;
-/** The part of the photo that shows: left, top, width, height, from 0 to 1. */
+/** The part of the photo that shows: middle x and y, width, height, from 0 to 1. */
 uniform vec4 frame;
+/** How far the photo is turned inside its frame. */
+uniform float tilt;
 
 uniform float exposure;
 uniform float brightness;
@@ -157,7 +159,9 @@ void main() {
   color = color * (1.0 - 0.25 * fade) + 0.17 * fade;
 
   if (vignette > 0.0) {
-    vec2 fromCentre = ((at / size - frame.xy) / frame.zw) * 2.0 - 1.0;
+    vec2 away = at - frame.xy * size;
+    away = vec2(away.x * cos(tilt) - away.y * sin(tilt), away.x * sin(tilt) + away.y * cos(tilt));
+    vec2 fromCentre = away / (frame.zw * size) * 2.0;
     color *= 1.0 - 0.8 * vignette * smoothstep(0.4, 1.4, length(fromCentre));
   }
   if (grain > 0.0) {

@@ -1,4 +1,5 @@
 import { autoFill, patchElement } from '@/core/elements'
+import { DEFAULT_CROP } from '@/core/crop'
 import { createPhoto } from '@/core/factory'
 import { artboardSize, slideHeight, slideIndexAt } from '@/core/geometry'
 import { SLIDE_WIDTH, type Doc } from '@/core/types'
@@ -61,7 +62,7 @@ export async function addPhotos(files: File[], targetId: string | null): Promise
       const [assetId, ...others] = assetIds
       doc = patchElement(doc, targetId, {
         assetId,
-        crop: { zoom: 1, focusX: 0.5, focusY: 0.5 },
+        crop: DEFAULT_CROP,
         flipX: false,
         flipY: false,
       })

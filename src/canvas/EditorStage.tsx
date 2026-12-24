@@ -1,9 +1,10 @@
 import Konva from 'konva'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { Group, Image, Layer, Rect, Stage, Transformer } from 'react-konva'
+import { Group, Image, Layer, Line, Rect, Stage, Transformer } from 'react-konva'
 import { NO_ADJUSTMENTS } from '@/core/adjustments'
 import { clampCrop, panCrop, photoPlacement } from '@/core/crop'
+import { windowOf } from '@/core/frames'
 import {
   artboardSize,
   boundingBox,
@@ -492,7 +493,7 @@ export function EditorStage({ onPickPhoto, onEditText }: EditorStageProps) {
   const zoomBy = (factor: number, at: Point) => {
     if (croppingPhoto) {
       changeCrop((element, photo) =>
-        clampCrop({ ...element.crop, zoom: element.crop.zoom * factor }, photo, element),
+        clampCrop({ ...element.crop, zoom: element.crop.zoom * factor }, photo, windowOf(element)),
       )
       return
     }
@@ -558,7 +559,7 @@ export function EditorStage({ onPickPhoto, onEditText }: EditorStageProps) {
       x: dx * Math.cos(angle) - dy * Math.sin(angle),
       y: dx * Math.sin(angle) + dy * Math.cos(angle),
     }
-    changeCrop((element, photo) => panCrop(element.crop, delta, photo, element))
+    changeCrop((element, photo) => panCrop(element.crop, delta, photo, windowOf(element), element))
   }
 
   const handlePointerUp = ({ target }: Konva.KonvaEventObject<PointerEvent>) => {
@@ -785,19 +786,46 @@ function Outline({ element }: { element: Element }) {
   )
 }
 
+const GRID_LINE = { stroke: '#ffffff', strokeWidth: 1, strokeScaleEnabled: false, opacity: 0.6 }
+
 /** The whole photo, faint, with the framed part at full strength on top. */
 function CropOverlay({ element, photo }: { element: PhotoElement; photo: Photo | undefined }) {
   // The vignette belongs to the framed part, not to the photo as a whole.
   const image = useAdjusted(photo?.image, { ...settingsOf(element), vignette: 0 })
   if (!photo || !image) return null
+  const window = windowOf(element)
+  const middle = { x: window.x + window.width / 2, y: window.y + window.height / 2 }
   return (
     <>
       <Group x={element.x} y={element.y} rotation={element.rotation}>
-        <Group scaleX={element.flipX ? -1 : 1} scaleY={element.flipY ? -1 : 1}>
-          <Image image={image} {...photoPlacement(element.crop, photo, element)} opacity={0.45} />
+        <Group {...middle} rotation={element.crop.angle}>
+          <Group scaleX={element.flipX ? -1 : 1} scaleY={element.flipY ? -1 : 1}>
+            <Image image={image} {...photoPlacement(element.crop, photo, window)} opacity={0.45} />
+          </Group>
         </Group>
       </Group>
       <ElementView element={element} photo={photo} emptyFrames="hidden" />
+      <Group x={element.x} y={element.y} rotation={element.rotation} listening={false}>
+        {/* The edges, and thirds to line up a horizon or a face. */}
+        {[0, 1 / 3, 2 / 3, 1].flatMap((part) => [
+          <Line
+            key={`x${part}`}
+            {...GRID_LINE}
+            points={[
+              ...[window.x + window.width * part, window.y],
+              ...[window.x + window.width * part, window.y + window.height],
+            ]}
+          />,
+          <Line
+            key={`y${part}`}
+            {...GRID_LINE}
+            points={[
+              ...[window.x, window.y + window.height * part],
+              ...[window.x + window.width, window.y + window.height * part],
+            ]}
+          />,
+        ])}
+      </Group>
     </>
   )
 }
