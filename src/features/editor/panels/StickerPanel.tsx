@@ -1,6 +1,8 @@
+import { Minus, Plus } from 'lucide-react'
 import { useState } from 'react'
-import { findSticker, isTape, today } from '@/core/stickers'
+import { findSticker, isThin, today } from '@/core/stickers'
 import type { StickerElement } from '@/core/types'
+import { IconButton } from '@/ui/Button'
 import { Choice } from '@/ui/Choice'
 import { ColorPicker } from '@/ui/ColorPicker'
 import { Slider } from '@/ui/Slider'
@@ -36,7 +38,15 @@ export function StickerPanel({ element }: { element: StickerElement }) {
           />
         </label>
       )}
-      {isTape(element) && (
+      {findSticker(element.sticker)?.numbered && (
+        <NumberField
+          value={element.number ?? 1}
+          onStep={(number) => set({ number })}
+          onType={(number) => preview({ number })}
+          onSettle={settle}
+        />
+      )}
+      {isThin(element) && (
         <Slider
           label="Thickness"
           value={element.height}
@@ -64,6 +74,54 @@ export function StickerPanel({ element }: { element: StickerElement }) {
         onPreview={(color) => preview(withColor(color))}
         onSettle={settle}
       />
+    </div>
+  )
+}
+
+interface NumberFieldProps {
+  value: number
+  /** A tap on a button, which is a change of its own to undo. */
+  onStep: (value: number) => void
+  onType: (value: number) => void
+  onSettle: () => void
+}
+
+function NumberField({ value, onStep, onType, onSettle }: NumberFieldProps) {
+  // Kept while typing, so the field can be empty for a moment.
+  const [typed, setTyped] = useState<string | null>(null)
+  return (
+    <div className="flex items-center justify-between gap-4 text-sm">
+      Number
+      <div className="flex items-center gap-1">
+        <IconButton
+          icon={Minus}
+          label="One less"
+          disabled={value <= 0}
+          onClick={() => onStep(value - 1)}
+        />
+        <input
+          aria-label="Number"
+          inputMode="numeric"
+          value={typed ?? value}
+          onFocus={(event) => event.target.select()}
+          onChange={(event) => {
+            const text = event.target.value.replace(/\D/g, '').slice(0, 3)
+            setTyped(text)
+            if (text) onType(Number(text))
+          }}
+          onBlur={() => {
+            setTyped(null)
+            onSettle()
+          }}
+          className="h-10 w-16 rounded-lg border border-line bg-transparent text-center text-base"
+        />
+        <IconButton
+          icon={Plus}
+          label="One more"
+          disabled={value >= 999}
+          onClick={() => onStep(value + 1)}
+        />
+      </div>
     </div>
   )
 }

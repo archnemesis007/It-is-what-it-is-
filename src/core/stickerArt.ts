@@ -33,7 +33,10 @@ export interface TextPart {
 
 export type Part = PathPart | TextPart
 
-export interface DateWords {
+/** What a sticker may write. */
+export interface Words {
+  /** "7" */
+  number: string
   /** "05" */
   day: string
   /** "12" */
@@ -44,7 +47,8 @@ export interface DateWords {
   year: string
 }
 
-export type StickerCategory = 'Tape' | 'Paper' | 'Arrows' | 'Dates' | 'Doodles' | 'Camera'
+export type StickerCategory =
+  'Tape' | 'Paper' | 'Film' | 'Arrows' | 'Dates' | 'Numbers' | 'Doodles' | 'Camera'
 
 export interface Sticker {
   /** Stored in drafts. */
@@ -68,7 +72,11 @@ export interface Sticker {
   raised?: boolean
   /** Shows a date that can be changed. */
   dated?: boolean
-  draw: (w: number, h: number, date: DateWords) => Part[]
+  /** Shows a number that can be changed. */
+  numbered?: boolean
+  /** A long thin strip: fewer handles, and a Thickness slider. */
+  thin?: boolean
+  draw: (w: number, h: number, words: Words) => Part[]
 }
 
 type Pair = readonly [number, number]
@@ -83,6 +91,10 @@ const circle = (x: number, y: number, r: number) =>
 const rounded = (x: number, y: number, w: number, h: number, r: number) =>
   `M${x + r} ${y}h${w - r * 2}a${r} ${r} 0 0 1 ${r} ${r}v${h - r * 2}a${r} ${r} 0 0 1 ${-r} ${r}` +
   `h${r * 2 - w}a${r} ${r} 0 0 1 ${-r} ${-r}v${r * 2 - h}a${r} ${r} 0 0 1 ${r} ${-r}Z`
+/** Cuts an opening out of a shape it is in the same path as, because it runs the other way round. */
+const opening = (x: number, y: number, w: number, h: number, r: number) =>
+  `M${round(x + r)} ${round(y)}a${r} ${r} 0 0 0 ${-r} ${r}v${round(h - r * 2)}a${r} ${r} 0 0 0 ${r} ${r}` +
+  `h${round(w - r * 2)}a${r} ${r} 0 0 0 ${r} ${-r}v${round(r * 2 - h)}a${r} ${r} 0 0 0 ${-r} ${-r}Z`
 const every = (from: number, to: number, step: number) =>
   Array.from(
     { length: Math.max(0, Math.floor((to - from) / step + 1e-6) + 1) },
@@ -169,6 +181,18 @@ function digit(value: string, x: number, y: number, w: number, h: number): strin
   return bars.map(([from, to], i) => (LIT[value]![i] === '1' ? line([from, to]) : '')).join('')
 }
 
+/** Makes long numbers smaller, so they stay inside. `wide` is the width of a digit at size 1. */
+const fitted = (number: string, size: number, room: number, wide: number) =>
+  Math.min(size, round(room / (number.length * wide)))
+
+/** The holes along film, eight to a picture as on real 35 mm film. */
+const perforations = (w: number, pictures: number, y: number, h: number) => {
+  const step = w / (pictures * 8)
+  return every(step * 0.25, w - step * 0.5, step)
+    .map((x) => opening(x, y, step * 0.5, h, 1))
+    .join('')
+}
+
 const star = (x: number, y: number, tips: number, outer: number, inner: number) =>
   shape(
     Array.from({ length: tips * 2 }, (_, i): Pair => {
@@ -190,7 +214,7 @@ export const STICKERS: Sticker[] = [
     name: 'Washi tape',
     category: 'Tape',
     words: 'strip masking sticky',
-    ...{ width: 130, height: 28, colors: ['#e9d08b'], stretch: 'height' },
+    ...{ width: 130, height: 28, colors: ['#e9d08b'], stretch: 'height', thin: true },
     draw: (w, h) => [
       { path: shape(toothed(w, h)), fill: 'main', opacity: 0.88 },
       ...tapeEdges(w, h),
@@ -201,7 +225,7 @@ export const STICKERS: Sticker[] = [
     name: 'Striped tape',
     category: 'Tape',
     words: 'strip washi lines candy',
-    ...{ width: 130, height: 28, colors: ['#f3b9ae', '#ffffff'], stretch: 'height' },
+    ...{ width: 130, height: 28, colors: ['#f3b9ae', '#ffffff'], stretch: 'height', thin: true },
     draw: (w, h) => [
       { path: shape(toothed(w, h)), fill: 'main', opacity: 0.9 },
       {
@@ -226,7 +250,7 @@ export const STICKERS: Sticker[] = [
     name: 'Dotted tape',
     category: 'Tape',
     words: 'strip washi spots polka',
-    ...{ width: 130, height: 28, colors: ['#9dbfa9', '#ffffff'], stretch: 'height' },
+    ...{ width: 130, height: 28, colors: ['#9dbfa9', '#ffffff'], stretch: 'height', thin: true },
     draw: (w, h) => [
       { path: shape(toothed(w, h)), fill: 'main', opacity: 0.9 },
       {
@@ -244,7 +268,7 @@ export const STICKERS: Sticker[] = [
     name: 'Checked tape',
     category: 'Tape',
     words: 'strip washi gingham squares picnic',
-    ...{ width: 130, height: 28, colors: ['#ffffff', '#5b82b8'], stretch: 'height' },
+    ...{ width: 130, height: 28, colors: ['#ffffff', '#5b82b8'], stretch: 'height', thin: true },
     draw: (w, h) => [
       { path: shape(toothed(w, h)), fill: 'main', opacity: 0.92 },
       {
@@ -267,7 +291,7 @@ export const STICKERS: Sticker[] = [
     name: 'Clear tape',
     category: 'Tape',
     words: 'strip sellotape transparent see-through',
-    ...{ width: 120, height: 30, colors: ['#f2efe2'], stretch: 'height' },
+    ...{ width: 120, height: 30, colors: ['#f2efe2'], stretch: 'height', thin: true },
     draw: (w, h) => [
       { path: shape(toothed(w, h)), fill: 'main', opacity: 0.45 },
       { path: rect(3, h * 0.22, w - 6, h * 0.1), fill: 'light', opacity: 0.35 },
@@ -402,6 +426,83 @@ export const STICKERS: Sticker[] = [
     },
   },
 
+  // Film. The pictures and holes are real openings, so photos behind show through.
+  {
+    id: 'film-strip',
+    name: 'Film strip',
+    category: 'Film',
+    words: 'negative 35mm analog frames cinema roll photos',
+    ...{ width: 228, height: 100, colors: ['#1b1714', '#f0a63c'], stretch: 'height', hollow: true },
+    draw: (w, h) => {
+      const pictures = Math.max(1, Math.round(w / 76))
+      const step = w / pictures
+      const windows = every(0, pictures - 1, 1).map((i) => opening(i * step + 3, 22, step - 6, h - 44, 2)) // prettier-ignore
+      const holes = perforations(w, pictures, 11, 7) + perforations(w, pictures, h - 18, 7)
+      return [
+        { path: rect(0, 0, w, h) + windows.join('') + holes, fill: 'main' },
+        ...every(0, pictures - 1, 1).flatMap((i) =>
+          [String(i + 1), `${i + 1}A`].map((text, j): Part => ({
+            ...{ text, x: round((i + 0.25 + j * 0.5) * step), y: j ? h - 5 : 5.8, size: 7 },
+            ...{ font: 'Schibsted Grotesk Variable', bold: true, fill: 'second' },
+          })),
+        ),
+      ]
+    },
+  },
+  {
+    id: 'film-edge',
+    name: 'Film edge',
+    category: 'Film',
+    words: 'negative 35mm analog holes border strip cinema',
+    ...{ width: 190, height: 22, colors: ['#1b1714'], stretch: 'height', thin: true },
+    draw: (w, h) => {
+      const holes = perforations(w, Math.max(1, Math.round((w / 95) * 8) / 8), 6, h - 12)
+      return [{ path: rect(0, 0, w, h) + holes, fill: 'main' }]
+    },
+  },
+  {
+    id: 'film-slide',
+    name: 'Slide mount',
+    category: 'Film',
+    words: 'negative 35mm analog frame transparency projector photo',
+    ...{ width: 130, height: 130, colors: ['#f7f4ec', '#c8321f'], hollow: true, raised: true },
+    draw: (w, h) => [
+      { path: rounded(0, 0, w, h, 6) + opening(17, 33, 96, 64, 4), fill: 'main' },
+      { path: rounded(15, 31, 100, 68, 5), stroke: 'dark', line: 1, opacity: 0.18 },
+      { path: circle(20, 115, 4.5), fill: 'second' },
+      { path: line([[32, 115], [80, 115]]) + line([[17, 17], [60, 17]]), stroke: 'dark', line: 1.4, opacity: 0.3 }, // prettier-ignore
+    ],
+  },
+  {
+    id: 'film-roll',
+    name: 'Film roll',
+    category: 'Film',
+    words: 'canister cartridge 35mm analog camera',
+    ...{ width: 130, height: 92, colors: ['#f0a63c', '#1b1714'] },
+    draw: () => [
+      { path: rect(50, 17, 78, 64) + [21, 72].flatMap((y) => [58, 68, 78, 88, 98, 108, 118].map((x) => opening(x, y, 5, 5, 1))).join(''), fill: 'second' }, // prettier-ignore
+      { path: rounded(20, 1, 18, 12, 2) + rounded(2, 8, 54, 9, 3) + rounded(2, 81, 54, 9, 3), fill: 'second' }, // prettier-ignore
+      { path: rect(5, 17, 48, 64), fill: 'main' },
+      { path: rect(5, 17, 8, 64) + rect(46, 17, 7, 64), fill: 'dark', opacity: 0.12 },
+      { path: rect(17, 17, 5, 64), fill: 'light', opacity: 0.35 },
+      { text: '400', x: 34, y: 50, size: 22, font: 'Anton', fill: 'second' },
+    ],
+  },
+  {
+    id: 'film-countdown',
+    name: 'Film countdown',
+    category: 'Film',
+    words: 'leader cinema movie old number timer intro',
+    ...{ width: 150, height: 112, colors: ['#e9e2d0', '#1b1714'], numbered: true },
+    draw: (w, h, { number }) => [
+      { path: rounded(0, 0, w, h, 5), fill: 'main' },
+      { path: `M75 56V1H${w - 5}A5 5 0 0 1 ${w} 6V56Z`, fill: 'second', opacity: 0.16 },
+      { path: line([[1, 56], [w - 1, 56]]) + line([[75, 1], [75, h - 1]]), stroke: 'second', line: 1.2, opacity: 0.6 }, // prettier-ignore
+      { path: circle(75, 56, 48) + circle(75, 56, 41), stroke: 'second', line: 2, opacity: 0.75 },
+      { text: number, x: 75, y: 64, size: fitted(number, 62, 70, 0.48), font: 'Anton', fill: 'second' }, // prettier-ignore
+    ],
+  },
+
   // Arrows
   {
     id: 'arrow-curve',
@@ -524,6 +625,85 @@ export const STICKERS: Sticker[] = [
       { text: `${Number(day)} ${month} ’${year.slice(2)}`, x: 60, y: 25, size: 30, font: 'Caveat', fill: 'main' }, // prettier-ignore
       ink('M10 47C40 42 80 45 110 41', 2.6),
     ],
+  },
+
+  // Numbers
+  {
+    id: 'number-big',
+    name: 'Big number',
+    category: 'Numbers',
+    words: 'plain count list step bold digit',
+    ...{ width: 80, height: 92, colors: ['#15181a'], numbered: true },
+    draw: (w, h, { number }) => [
+      { text: number, x: w / 2, y: h / 2 + 11, size: fitted(number, 82, 76, 0.48), font: 'Anton', fill: 'main' }, // prettier-ignore
+    ],
+  },
+  {
+    id: 'number-disc',
+    name: 'Number circle',
+    category: 'Numbers',
+    words: 'count list step round badge digit',
+    ...{ width: 72, height: 72, colors: ['#c8321f', '#ffffff'], numbered: true },
+    draw: (_w, _h, { number }) => [
+      { path: circle(36, 36, 35), fill: 'main' },
+      { text: number, x: 36, y: 38, size: fitted(number, 42, 52, 0.62), font: 'Schibsted Grotesk Variable', bold: true, fill: 'second' }, // prettier-ignore
+    ],
+  },
+  {
+    id: 'number-ringed',
+    name: 'Ringed number',
+    category: 'Numbers',
+    words: 'count list step handwriting drawn scribble digit',
+    ...{ width: 92, height: 84, colors: ['#15181a', '#c8321f'], numbered: true },
+    draw: (_w, _h, { number }) => [
+      { text: number, x: 43, y: 43, size: fitted(number, 62, 58, 0.46), font: 'Caveat', bold: true, fill: 'main' }, // prettier-ignore
+      {
+        path: 'M62 7C34 -1 5 16 4 42C3 68 28 81 50 80C74 79 89 62 88 40C87 18 66 5 38 8',
+        stroke: 'second',
+        line: 3,
+      },
+    ],
+  },
+  {
+    id: 'number-typed',
+    name: 'Typed number',
+    category: 'Numbers',
+    words: 'count list typewriter label no digit',
+    ...{ width: 104, height: 44, colors: ['#ffffff', '#15181a'], numbered: true, raised: true },
+    draw: (w, h, { number }) => [
+      { path: rect(0, 0, w, h), fill: 'main' },
+      { path: rect(4, 4, w - 8, h - 8), stroke: 'second', line: 1 },
+      { text: `No. ${number}`, x: w / 2, y: h / 2 + 1.5, size: number.length > 2 ? 19 : 24, font: 'Courier Prime', bold: true, fill: 'second' }, // prettier-ignore
+    ],
+  },
+  {
+    id: 'number-burst',
+    name: 'Number burst',
+    category: 'Numbers',
+    words: 'count list step star badge sale digit',
+    ...{ width: 96, height: 96, colors: ['#f7e27a', '#15181a'], numbered: true },
+    draw: (_w, _h, { number }) => [
+      { path: star(48, 48, 14, 47, 38), fill: 'main' },
+      { text: number, x: 48, y: 54, size: fitted(number, 46, 58, 0.48), font: 'Anton', fill: 'second' }, // prettier-ignore
+    ],
+  },
+  {
+    id: 'number-digital',
+    name: 'Digital number',
+    category: 'Numbers',
+    words: 'count counter clock score timer screen digit',
+    ...{ width: 100, height: 56, colors: ['#ff8b2e', '#1b1714'], numbered: true },
+    draw: (w, h, { number }) => {
+      // A 1 lights only the right side of its place, so make up for the gap.
+      const gap = number.startsWith('1') ? 9 : 0
+      const start = w / 2 - (number.length * 27 - 9 + gap) / 2
+      const lit = [...number].map((value, i) => digit(value, start + i * 27, 11, 18, 34)).join('')
+      return [
+        { path: rounded(0, 0, w, h, 7), fill: 'second' },
+        { path: lit, stroke: 'main', line: 8, opacity: 0.2 },
+        { path: lit, stroke: 'main', line: 3.8 },
+      ]
+    },
   },
 
   // Doodles

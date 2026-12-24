@@ -9,7 +9,7 @@ const LAYER_KEYS: Record<string, string[]> = {
   photo: ['assetId', 'crop', 'mask', 'cornerRadius', 'border', 'placeholder'],
   text: ['text', 'fontFamily', 'fontSize', 'color', 'align', 'letterSpacing', 'lineHeight'],
   shape: ['shape', 'fill', 'cornerRadius'],
-  sticker: ['sticker', 'colors', 'flipX', 'flipY', 'date'],
+  sticker: ['sticker', 'colors', 'flipX', 'flipY', 'date', 'number'],
 }
 const SHARED_KEYS = [
   'type',

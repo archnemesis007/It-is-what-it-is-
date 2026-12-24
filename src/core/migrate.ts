@@ -88,6 +88,12 @@ export function migrateProject(saved: Project): Project {
     // 10: stickers. Nothing to change, but older versions of the app cannot draw them.
     project = { ...project, schemaVersion: 10 }
   }
+  if (project.schemaVersion < 11) {
+    // 11: stickers that show a number.
+    project = withElements(project, 11, (element) =>
+      element.type === 'sticker' ? { ...element, number: null } : element,
+    )
+  }
   return project
 }
 

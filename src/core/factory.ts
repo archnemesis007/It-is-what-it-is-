@@ -100,7 +100,7 @@ export function createShape(init: Placement & Partial<ShapeElement>): ShapeEleme
 
 /** A sticker as it comes from the library, at the size it was drawn. */
 export const createSticker = (
-  { id, width, height, colors, dated, raised }: Sticker,
+  { id, width, height, colors, dated, numbered, raised }: Sticker,
   init: Pick<Placement, 'x' | 'y'> & Partial<StickerElement>,
 ): StickerElement => ({
   ...base(),
@@ -112,6 +112,7 @@ export const createSticker = (
   flipX: false,
   flipY: false,
   date: dated ? today() : null,
+  number: numbered ? 1 : null,
   ...(raised && { shadow: { ...DEFAULT_SHADOW, opacity: 0.25, blur: 10, distance: 4 } }),
   ...init,
 })

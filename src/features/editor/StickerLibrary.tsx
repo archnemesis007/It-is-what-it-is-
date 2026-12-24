@@ -40,7 +40,7 @@ export function StickerLibrary({ onClose, onAdded }: StickerLibraryProps) {
         <input
           type="search"
           aria-label="Search stickers"
-          placeholder="Search, such as tape or heart"
+          placeholder="Search, such as tape or film"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none"
@@ -100,7 +100,7 @@ function StickerPicture({ sticker }: { sticker: Sticker }) {
   const [width, height] = [sticker.width * scale, sticker.height * scale]
   useEffect(() => {
     let shown = true
-    const element = { sticker: sticker.id, width, height, date: null }
+    const element = { sticker: sticker.id, width, height, date: null, number: null }
     const paint = () => {
       const context = canvas.current?.getContext('2d')
       if (!shown || !context) return

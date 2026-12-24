@@ -1,17 +1,13 @@
-import {
-  STICKERS,
-  type DateWords,
-  type Part,
-  type Sticker,
-  type StickerCategory,
-} from './stickerArt'
+import { STICKERS, type Part, type Sticker, type StickerCategory, type Words } from './stickerArt'
 import type { Element, StickerElement } from './types'
 
 export const STICKER_CATEGORIES: StickerCategory[] = [
   'Tape',
   'Paper',
+  'Film',
   'Arrows',
   'Dates',
+  'Numbers',
   'Doodles',
   'Camera',
 ]
@@ -26,9 +22,9 @@ export const stretchesFreely = (element: Element): boolean =>
   element.type === 'shape' ||
   (element.type === 'sticker' && !!findSticker(element.sticker)?.stretch)
 
-/** Tape is thin and gets pulled longer, so it has its own handles and a Thickness slider. */
-export const isTape = (element: Element): boolean =>
-  element.type === 'sticker' && findSticker(element.sticker)?.category === 'Tape'
+/** Tape and other thin strips get pulled longer, so they have their own handles and a Thickness slider. */
+export const isThin = (element: Element): boolean =>
+  element.type === 'sticker' && !!findSticker(element.sticker)?.thin
 
 const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
 
@@ -38,9 +34,15 @@ export const today = (now = new Date()): string =>
     .map((part) => String(part).padStart(2, '0'))
     .join('-')
 
-function dateWords(date: string): DateWords {
+function wordsFor(date: string, number: number): Words {
   const [year = '', monthNumber = '', day = ''] = date.split('-')
-  return { year, monthNumber, day, month: MONTHS[Number(monthNumber) - 1] ?? '' }
+  return {
+    number: String(number),
+    year,
+    monthNumber,
+    day,
+    month: MONTHS[Number(monthNumber) - 1] ?? '',
+  }
 }
 
 export interface StickerDrawing {
@@ -50,13 +52,19 @@ export interface StickerDrawing {
   scaleY: number
 }
 
-type Drawn = Pick<StickerElement, 'sticker' | 'width' | 'height' | 'date'>
+export type Drawn = Pick<StickerElement, 'sticker' | 'width' | 'height' | 'date' | 'number'>
 
 /** The drawing at the element's size, from its top left corner. */
-export function drawSticker({ sticker, width, height, date }: Drawn): StickerDrawing | null {
+export function drawSticker({
+  sticker,
+  width,
+  height,
+  date,
+  number,
+}: Drawn): StickerDrawing | null {
   const found = findSticker(sticker)
   if (!found) return null
-  const words = dateWords(date ?? today())
+  const words = wordsFor(date ?? today(), number ?? 1)
   const [byWidth, byHeight] = [width / found.width, height / found.height]
   if (!found.stretch) {
     const parts = found.draw(found.width, found.height, words)

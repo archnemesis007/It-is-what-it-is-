@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
-import { createDoc, createPhoto, createProject, createText } from './factory'
+import { createDoc, createPhoto, createProject, createSticker, createText } from './factory'
 import { migrateProject } from './migrate'
+import { STICKERS } from './stickerArt'
 import { SCHEMA_VERSION, type Project } from './types'
 
 const shadow = { color: '#15181a', opacity: 0.3, blur: 14, distance: 6, angle: 90 }
@@ -59,6 +60,15 @@ it('opens drafts saved by every earlier version', () => {
   expect(migrateProject(asVersion(8))).toEqual(current)
   // 9: before stickers.
   expect(migrateProject(asVersion(9))).toEqual(current)
+})
+
+it('opens drafts from before stickers could show a number', () => {
+  const doc = createDoc({ elements: [createSticker(STICKERS[0]!, { x: 1, y: 2 })] })
+  const now = createProject('Trip', doc)
+  const saved = structuredClone(now)
+  saved.schemaVersion = 10
+  delete (saved.doc.elements[0] as unknown as Record<string, unknown>).number
+  expect(migrateProject(saved)).toEqual(now)
 })
 
 it('leaves current drafts alone and refuses newer ones', () => {

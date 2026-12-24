@@ -1,6 +1,5 @@
-import { drawSticker, type StickerDrawing } from '@/core/stickers'
+import { drawSticker, type Drawn, type StickerDrawing } from '@/core/stickers'
 import type { Paint } from '@/core/stickerArt'
-import type { StickerElement } from '@/core/types'
 
 const SHADES = { dark: '#15181a', light: '#ffffff' }
 
@@ -45,11 +44,7 @@ export function paintSticker(
 const REACH = 26
 
 /** Marks where a hollow sticker can be tapped: along its lines, but not in the space between them. */
-export function traceTaps(
-  context: CanvasRenderingContext2D,
-  element: Pick<StickerElement, 'sticker' | 'width' | 'height' | 'date'>,
-  color: string,
-) {
+export function traceTaps(context: CanvasRenderingContext2D, element: Drawn, color: string) {
   const drawing = drawSticker(element)
   if (!drawing) return
   context.save()

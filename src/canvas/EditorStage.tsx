@@ -5,7 +5,7 @@ import { Group, Image, Layer, Line, Rect, Stage, Transformer } from 'react-konva
 import { NO_ADJUSTMENTS } from '@/core/adjustments'
 import { clampCrop, panCrop, photoPlacement } from '@/core/crop'
 import { windowOf } from '@/core/frames'
-import { isTape, stretchesFreely } from '@/core/stickers'
+import { isThin, stretchesFreely } from '@/core/stickers'
 import {
   artboardSize,
   boundingBox,
@@ -54,7 +54,7 @@ const editor = () => useEditor.getState()
 const findElement = (id: string) =>
   editor().history.present.elements.find((element) => element.id === id)
 
-/** Below this height on screen, handles on tape would overlap and leave nowhere to grab it. */
+/** Below this height on screen, handles on a thin strip would overlap and leave nowhere to grab it. */
 const THIN = 64
 
 /** Turns the scale the handles applied into real dimensions, so borders and text stay crisp. */
@@ -739,7 +739,7 @@ export function EditorStage({ onPickPhoto, onEditText }: EditorStageProps) {
                       'middle-left',
                       'middle-right',
                     ]
-                  : selected && isTape(selected) && selected.height * viewport.scale < THIN
+                  : selected && isThin(selected) && selected.height * viewport.scale < THIN
                     ? ['middle-left', 'middle-right']
                     : undefined
             }

@@ -9,8 +9,13 @@ import {
   today,
 } from './stickers'
 
-const pathOf = (id: string, width: number, height: number, date: string | null = '2026-12-05') =>
-  drawSticker({ sticker: id, width, height, date })!
+const pathOf = (
+  id: string,
+  width: number,
+  height: number,
+  date: string | null = '2026-12-05',
+  number: number | null = null,
+) => drawSticker({ sticker: id, width, height, date, number })!
 
 describe('the sticker library', () => {
   it('has something in every category, each with its own id and name', () => {
@@ -58,11 +63,38 @@ it('writes the date it is given', () => {
   )
   expect(texts).toEqual(['DEC', '5'])
   expect(today(new Date(2026, 2, 7))).toBe('2026-03-07')
-  expect(stickerFonts({ sticker: 'date-written', width: 9, height: 9, date: null })).toEqual([
-    'Caveat',
-  ])
+  expect(
+    stickerFonts({ sticker: 'date-written', width: 9, height: 9, date: null, number: null }),
+  ).toEqual(['Caveat'])
 })
 
 it('ignores stickers it does not know', () => {
-  expect(drawSticker({ sticker: 'from-the-future', width: 9, height: 9, date: null })).toBeNull()
+  expect(
+    drawSticker({ sticker: 'from-the-future', width: 9, height: 9, date: null, number: null }),
+  ).toBeNull()
+})
+
+it('writes the number it is given, smaller when it is long, and never outside', () => {
+  const textOf = (id: string, number: number) => {
+    const { width, height } = findSticker(id)!
+    const { parts } = pathOf(id, width, height, null, number)
+    return parts.flatMap((part) => ('text' in part ? part : []))[0]!
+  }
+  expect(textOf('number-big', 7).text).toBe('7')
+  expect(textOf('number-typed', 12).text).toBe('No. 12')
+  expect(textOf('number-disc', 100).size).toBeLessThan(textOf('number-disc', 7).size)
+  for (const { numbered, draw } of STICKERS) {
+    const words = { day: '05', monthNumber: '12', month: 'Dec', year: '2026' }
+    const [one, two] = ['1', '2'].map((number) =>
+      JSON.stringify(draw(99, 99, { ...words, number })),
+    )
+    expect(one === two).toBe(!numbered)
+  }
+})
+
+it('adds pictures to a film strip as it gets longer', () => {
+  const texts = (width: number) =>
+    pathOf('film-strip', width, 100).parts.flatMap((part) => ('text' in part ? part.text : []))
+  expect(texts(228)).toEqual(['1', '1A', '2', '2A', '3', '3A'])
+  expect(texts(228 * 2)).toHaveLength(12)
 })

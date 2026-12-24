@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { createBlank, exportPng, readRow } from './helpers'
+import { createBlank, exportPng, rampImage, readRow } from './helpers'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 
@@ -149,5 +149,58 @@ test('taps reach what is inside a viewfinder', async ({ page }) => {
   await expect(button(page, 'Stickers')).toBeHidden()
   await page.keyboard.press('Escape')
   await tapMiddle(page)
+  await expect(button(page, 'Colour')).toBeVisible()
+})
+
+test('number stickers count up, and take a typed number', async ({ page }) => {
+  await createBlank(page, 1)
+  await addSticker(page, 'Big number')
+  const field = page.getByRole('textbox', { name: 'Number' })
+  await expect(field).toHaveValue('1')
+  await button(page, 'One more').click()
+  await button(page, 'One more').click()
+  await expect(field).toHaveValue('3')
+  await button(page, 'Undo').click()
+  await expect(field).toHaveValue('2')
+  // Emptied, then typed. Letters are ignored, and leaving it empty changes nothing.
+  await field.fill('')
+  await expect(field).toHaveValue('')
+  await field.fill('4x8')
+  await expect(field).toHaveValue('48')
+  await field.fill('')
+  await field.blur()
+  await expect(field).toHaveValue('48')
+
+  const dark = ([row]: number[][]) => row!.filter((green) => green < 60).length
+  const two = dark(await rows(page, [675]))
+  await expect(page.getByText('Saved on this device')).toBeVisible()
+  await page.reload()
+  await expect(page.locator('canvas').first()).toBeVisible()
+  expect(dark(await rows(page, [675]))).toBe(two)
+  await tapMiddle(page)
+  await button(page, 'Colour').click()
+  await expect(field).toHaveValue('48')
+  await field.fill('1')
+  await field.blur()
+  expect(dark(await rows(page, [675]))).toBeLessThan(two)
+})
+
+test('photos show, and can be tapped, through a film strip', async ({ page }) => {
+  await createBlank(page, 1)
+  await page.getByTestId('photo-input').setInputFiles([await rampImage(page, 'ramp.png')])
+  await expect(button(page, 'Adjust')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await addSticker(page, 'Film strip')
+  await button(page, 'Close panel').click()
+  await page.keyboard.press('Escape')
+  // Green is 90 all over the photo. Between two pictures is film.
+  const [row] = await rows(page, [675])
+  expect(row![540]).toBe(90)
+  expect(row![540 + 38 * 3]!).toBeLessThan(40)
+  await tapMiddle(page)
+  await expect(button(page, 'Adjust')).toBeVisible()
+  await page.keyboard.press('Escape')
+  const box = (await page.getByTestId('stage').boundingBox())!
+  await tapMiddle(page, 38 * Math.min((box.width - 64) / 360, (box.height - 64) / 450))
   await expect(button(page, 'Colour')).toBeVisible()
 })

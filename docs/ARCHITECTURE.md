@@ -147,8 +147,7 @@ given size, so tape gets longer without stretching its stripes. `stretch` says w
 the pattern; without it the sticker keeps its proportions. Parts are painted `main` or `second`, which the
 person can recolour, or `dark` or `light`, for shading. `canvas/paintSticker.ts` draws them for the canvas,
 the export and the library. Sticker shadows always go through `CastShadow`, as a sticker can have
-see-through parts. A `hollow` one, such as the viewfinder, lets taps through to what is inside it. Date
-stickers use fonts, so `loadDocFonts` loads those too.
+see-through parts. A `hollow` one, such as the viewfinder or a film strip, lets taps through to what is inside it. A hole in a drawing is an `opening` in the same path as the shape around it. `dated` and `numbered` stickers write a date or number the person can change. They use fonts, so `loadDocFonts` loads those too.
 
 **Updates.** `scripts/sw.js` keeps the whole app on the device. A new version downloads in the background
 and waits until someone taps Update on the home screen, or closes the app. It never interrupts the

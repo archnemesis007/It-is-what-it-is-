@@ -7,7 +7,7 @@
  */
 
 /** Bump when the shape changes, and add a step to core/migrate.ts. */
-export const SCHEMA_VERSION = 10
+export const SCHEMA_VERSION = 11
 
 /** Every slide is this wide in logical px, whatever its ratio. Export multiplies by EXPORT_SCALE. */
 export const SLIDE_WIDTH = 360
@@ -192,6 +192,8 @@ export interface StickerElement extends ElementBase {
   flipY: boolean
   /** "2026-12-05", for stickers that show a date. */
   date: string | null
+  /** 0 to 999, for stickers that show a number. */
+  number: number | null
 }
 
 export type Element = PhotoElement | TextElement | ShapeElement | StickerElement

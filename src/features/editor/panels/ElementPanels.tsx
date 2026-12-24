@@ -4,7 +4,6 @@ import { fitTextHeight } from '@/canvas/text'
 import { flip, moveLayers, quarterTurn, type LayerMove } from '@/core/elements'
 import { canHaveChin, hasCorners } from '@/core/frames'
 import { isLight } from '@/core/palette'
-import { findSticker } from '@/core/stickers'
 import type {
   Element,
   PhotoElement,
@@ -273,10 +272,10 @@ const MOVES: { move: LayerMove; label: string }[] = [
   { move: 'back', label: 'To back' },
 ]
 
-/** Empty frames have nothing to mirror, and a mirrored date could not be read. */
+/** Empty frames have nothing to mirror, and a mirrored date or number could not be read. */
 const canFlip = (element: Element): element is PhotoElement | StickerElement =>
   (element.type === 'photo' && !!element.assetId) ||
-  (element.type === 'sticker' && !findSticker(element.sticker)?.dated)
+  (element.type === 'sticker' && element.date === null && element.number === null)
 
 export function ArrangePanel({ element }: { element: Element }) {
   const { set, preview, settle } = useElementEdits(element.id)
