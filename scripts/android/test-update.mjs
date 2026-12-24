@@ -153,7 +153,11 @@ async function run() {
   await app.button('Save to gallery').isEnabled()
   await app.page.getByText('All 3 slides').waitFor()
   await app.device.close()
-  console.log('::notice title=Update tested::The draft and its photo survived the update unchanged.')
+  console.log(
+    `::notice title=Update tested::${before.name} (${before.code}) to ${after.name} (${after.code}): ` +
+      `${drafts.projects.length} draft and ${drafts.photos.length} photo unchanged. ` +
+      `Saved to the gallery: ${saved.map(({ name, size }) => `${name} ${size}`).join(', ')}`,
+  )
 }
 
 run().then(

@@ -118,6 +118,29 @@ jobs:
           path: screens
           if-no-files-found: ignore
 
+  # Artifacts need a GitHub login and a host that some coding agents cannot reach. A blob can be read with
+  # `gh api repos/{owner}/{repo}/git/blobs/<id>`, and is in no branch.
+  screens:
+    needs: test
+    if: always() && needs.test.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: screens
+          path: screens
+      - run: |
+          for file in screens/*.png; do
+            jq -n --rawfile content <(base64 -w0 "$file") '{encoding: "base64", content: $content}' >blob.json
+            list+="$(basename "$file") $(gh api "repos/$GITHUB_REPOSITORY/git/blobs" --input blob.json --jq .sha)%0A"
+          done
+          echo "::notice title=Screenshots::$list"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   publish:
     needs: [build, test]
     runs-on: ubuntu-latest
