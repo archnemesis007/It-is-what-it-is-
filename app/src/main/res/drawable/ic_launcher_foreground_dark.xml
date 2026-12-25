@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Smiley with a locked eye, measured from the supplied logo. Dark variant. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- left eye -->
+    <path
+        android:fillColor="#2E323D"
+        android:pathData="M41.7,47.4 m-8.7,0 a8.7,8.7 0 1,1 17.4,0 a8.7,8.7 0 1,1 -17.4,0" />
+    <!-- right eye -->
+    <path
+        android:fillColor="#2E323D"
+        android:pathData="M66.2,47.4 m-8.7,0 a8.7,8.7 0 1,1 17.4,0 a8.7,8.7 0 1,1 -17.4,0" />
+    <!-- padlock shackle -->
+    <path
+        android:strokeColor="#0ADF80"
+        android:strokeWidth="1.3"
+        android:strokeLineCap="butt"
+        android:pathData="M64.3,47.9 L64.3,45.75 A2,2 0 0 1 68.3,45.75 L68.3,47.9" />
+    <!-- padlock body -->
+    <path
+        android:fillColor="#0ADF80"
+        android:pathData="M64.3,47.7 L68.3,47.7 A1.4,1.4 0 0 1 69.7,49.1 L69.7,50.7 A1.4,1.4 0 0 1 68.3,52.1 L64.3,52.1 A1.4,1.4 0 0 1 62.9,50.7 L62.9,49.1 A1.4,1.4 0 0 1 64.3,47.7 Z" />
+    <!-- padlock keyhole (reads as a hole, so it uses the eye color) -->
+    <path
+        android:fillColor="#2E323D"
+        android:pathData="M66.3,49.4 m-0.9,0 a0.9,0.9 0 1,1 1.8,0 a0.9,0.9 0 1,1 -1.8,0 M65.9,49.8 L66.7,49.8 L66.7,51 L65.9,51 Z" />
+    <!-- smile -->
+    <path
+        android:strokeColor="#424651"
+        android:strokeWidth="2.3"
+        android:strokeLineCap="round"
+        android:pathData="M41.8,63.7 Q54,72.7 66.2,63.7" />
+</vector>
