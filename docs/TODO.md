@@ -1,17 +1,17 @@
 # To do
 
-Up to date for version 0.1.11. Steps 1 to 19 and step 24 of 29 are done. Details are in
+Up to date for version 0.1.13. Steps 1 to 19 and step 24 of 29 are done. Details are in
 [ROADMAP.md](ROADMAP.md).
 
 ## For you
 
 ### Now
 
-- [ ] Install [seamless 0.1.11](https://github.com/archnemesis007/It-is-what-it-is-/releases/download/seamless-0.1.11/Seamless-0.1.11.apk)
-      over the version you have. Your drafts stay, and photos stored by older versions shrink once, in
-      the background, the first time the home screen opens. Check Settings > Apps > seamless: the size
-      should fall, not grow, as you use it.
-- [ ] Go through [PHONE-TEST.txt](PHONE-TEST.txt), about 30 minutes. Short on time? Do parts 1, 2, 3, 9, 11, 13 and 14.
+- [ ] Install [seamless 0.1.13](https://github.com/archnemesis007/It-is-what-it-is-/releases/download/seamless-0.1.13/Seamless-0.1.13.apk)
+      over the version you have. Your drafts stay. The WebView HTTP cache is now off and cleared at
+      startup (Android counts it as user data), so check Settings > Apps > seamless after scrolling
+      through every template: it should be well under the 11 MB you saw.
+- [ ] Go through [PHONE-TEST.txt](PHONE-TEST.txt), about 30 minutes. Short on time? Do parts 1, 2, 3, 9, 11, 13, 14 and 15.
 - [ ] Send the filled-in file in the chat, with screenshots of anything broken.
 - [ ] Make a real carousel and post it. Note where you got stuck.
 - [ ] In the app, tap **Back up**, then **Send a copy** to your own cloud drive. Do this now and then.
