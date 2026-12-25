@@ -19,7 +19,8 @@ jobs:
   build:
     # The oldest supported runner keeps the AppImage usable on older glibc.
     runs-on: ubuntu-22.04
-    timeout-minutes: 40
+    # A cold build of 478 crates is the slow part; warm runs are far quicker.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,6 +28,12 @@ jobs:
       - name: Install the Rust toolchain
         # Cargo.toml uses edition 2024; the runner's preinstalled cargo may be older.
         uses: dtolnay/rust-toolchain@stable
+      - name: Cache the compiled dependencies
+        # 478 crates from Cargo.lock; a cold build is ~10x slower than a warm one.
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: linux
+          cache-on-failure: true
       - name: Install build and test packages
         run: |
           sudo apt-get update
