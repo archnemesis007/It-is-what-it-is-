@@ -4,6 +4,44 @@ The copy in this repository builds the same two binaries as upstream: `QUANT` (W
 `quant-linux` (Linux). Only the Linux binary can be built here — the Windows one needs MSVC and
 the Windows SDK C++/WinRT headers.
 
+## Released
+
+[**v1.24.1**](https://github.com/archnemesis007/It-is-what-it-is-/releases/tag/v1.24.1) — published
+by run [`51820022607`](https://github.com/archnemesis007/It-is-what-it-is-/actions/runs/51820022607).
+Stable download:
+
+```
+https://github.com/archnemesis007/It-is-what-it-is-/releases/latest/download/QUANT-1.24.1-x86_64.AppImage
+```
+
+| Asset | Size |
+| --- | --- |
+| `QUANT-1.24.1-x86_64.AppImage` | 8.74 MB |
+| `SHA256SUMS` | — |
+| `LICENSE`, `COPY-NOTICE.md`, `THIRD_PARTY.md` | — |
+
+```sh
+curl -LO https://github.com/archnemesis007/It-is-what-it-is-/releases/latest/download/QUANT-1.24.1-x86_64.AppImage
+chmod +x QUANT-1.24.1-x86_64.AppImage
+./QUANT-1.24.1-x86_64.AppImage
+```
+
+### Cutting the next release
+
+`.github/workflows/release-linux.yml` runs on any `v*` tag (or manually via
+*Run workflow* with a tag name):
+
+```sh
+sed -i 's/^version = "1.24.1"/version = "1.24.2"/' Cargo.toml   # if the version changed
+git commit -am "Bump version"
+git tag -a v1.24.2 -m "Linux build"
+git push origin arena/b7fe9290-it-is-what-it-is --follow-tags
+```
+
+It builds on `ubuntu-22.04`, checks the AppImage answers `--version` / `--list-tools` and
+opens a window under Xvfb, then attaches the AppImage, `SHA256SUMS` and the licence files to
+the release. Tag pushes no longer trigger the plain `Linux build` / `Windows` workflows.
+
 ## Status: the CI build is green
 
 Run [`51817912634`](https://github.com/archnemesis007/It-is-what-it-is-/actions/runs/51817912634)
