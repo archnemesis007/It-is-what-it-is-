@@ -23,6 +23,18 @@ test('the Android app cannot reach a network', () => {
   ).toContain('cleartextTrafficPermitted="false"')
 })
 
+test('the WebView keeps no HTTP disk cache of the bundled app', () => {
+  // Android counts WebView caches as user data, and they grew by megabytes just from opening the
+  // templates. Every file is served from inside the APK, so the cache buys nothing: LOAD_NO_CACHE
+  // refuses new entries, and the startup clear removes what older versions left behind.
+  const main = readFileSync(
+    'android/app/src/main/java/com/archnemesis007/seamless/MainActivity.java',
+    'utf8',
+  )
+  expect(main).toContain('setCacheMode(WebView.LOAD_NO_CACHE)')
+  expect(main).toContain('clearCache(true)')
+})
+
 test('an Android update finds the drafts of the version before it', () => {
   // Android keeps drafts under the app's id and the page's address. This id replaced
   // app.seamless.carouselstudio in 0.1.8 on purpose when the app was renamed seamless; drafts in the old

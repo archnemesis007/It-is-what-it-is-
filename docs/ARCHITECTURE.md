@@ -100,7 +100,11 @@ plain install-over for every release after. The signing key did not change: same
 and the database name must never change anyway. The app also cannot reach a network: no INTERNET or other
 network permission in the manifest (a unit test and the build both fail if one appears, the build checking
 the merged manifest of the finished APK), and cleartext traffic refused by `network_security_config.xml`.
-There is nothing to fetch; fonts, templates and stickers are bundled.
+There is nothing to fetch; fonts, templates and stickers are bundled. The WebView is also set to
+`LOAD_NO_CACHE` with its HTTP cache cleared on startup (`MainActivity`): Android counts WebView caches
+as user data, and they grew by megabytes merely from opening the templates, for files that are served
+from inside the APK anyway. Chromium's own code and GPU caches remain in its profile directory; they
+are bounded and plateau, unlike stored work.
 
 **Photos are stored once, capped.** Each imported photo keeps a 1200 px proxy for editing and a copy
 capped at a 2048 px longest edge for export, not the untouched upload: a phone photo can be several
