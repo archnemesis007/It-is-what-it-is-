@@ -23,8 +23,8 @@
     </com.google.android.material.appbar.AppBarLayout>
 
     <fragment
-        android:name="io.github.archnemesis007.touchgrass.ui.SettingsFragment"
-        android:tag="io.github.archnemesis007.touchgrass.ui.SettingsFragment"
+        android:name="com.archnemesis007.touchgrass.ui.SettingsFragment"
+        android:tag="com.archnemesis007.touchgrass.ui.SettingsFragment"
         android:layout_width="0dp"
         android:layout_height="0dp"
         app:layout_constraintTop_toBottomOf="@id/settings_appbar"

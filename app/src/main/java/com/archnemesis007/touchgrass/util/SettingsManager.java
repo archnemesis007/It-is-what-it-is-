@@ -1,0 +1,212 @@
+package com.archnemesis007.touchgrass.util;
+
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.util.Log;
+
+import com.archnemesis007.touchgrass.receivers.AdminReceiver;
+import com.archnemesis007.touchgrass.services.FreezeService;
+import com.archnemesis007.touchgrass.services.PaymentStubService;
+import com.archnemesis007.touchgrass.ui.DummyActivity;
+
+public class SettingsManager {
+    private static final String TAG = "SettingsManager";
+    private static SettingsManager sInstance = null;
+
+    public static void initialize(Context context) {
+        sInstance = new SettingsManager(context);
+    }
+
+    public static SettingsManager getInstance() {
+        return sInstance;
+    }
+
+    private LocalStorageManager mStorage = LocalStorageManager.getInstance();
+    private Context mContext;
+
+    private SettingsManager(Context context) {
+        mContext = context;
+    }
+
+    // Enforce all settings in the profile that owns the sandbox.
+    public void applyAll() {
+        applyPaymentStub();
+        if (Utility.isProfileOwner(mContext)) {
+            applyBlockContactsSearchingPolicy();
+            PrivacyController.applyClipboardPolicy(mContext);
+            FreezeService.update(mContext);
+        }
+        // The main profile pushes a complete snapshot after its sandbox binder is
+        // connected (see MainActivity). Do not also push it from applyAll(): this
+        // method is also called by DummyActivity while forwarding other intents.
+    }
+
+    private void applyBlockContactsSearchingPolicy() {
+        if (!Utility.isProfileOwner(mContext)) return;
+        try {
+            mContext.getSystemService(android.app.admin.DevicePolicyManager.class)
+                    .setCrossProfileContactsSearchDisabled(
+                            new ComponentName(mContext, AdminReceiver.class),
+                            getBlockContactsSearchingEnabled());
+        } catch (RuntimeException e) {
+            Log.e(TAG, "Could not apply the contact-search policy", e);
+        }
+    }
+
+    private void applyOrSync() {
+        if (Utility.isProfileOwner(mContext)) {
+            applyAll();
+        } else {
+            syncSettingsToProfile();
+        }
+    }
+
+    /**
+     * Send the main-profile settings to the sandbox in one intent. A missing scope is
+     * deliberately omitted: the receiver removes its old scope instead of inventing one.
+     */
+    public void syncSettingsToProfile() {
+        if (Utility.isProfileOwner(mContext)) return;
+        Intent intent = new Intent(DummyActivity.SYNCHRONIZE_PREFERENCE);
+        intent.putExtra("sync_all", true);
+        intent.putExtra(LocalStorageManager.PREF_BLOCK_CONTACTS_SEARCHING,
+                getBlockContactsSearchingEnabled());
+        intent.putExtra(LocalStorageManager.PREF_AUTO_FREEZE_SERVICE,
+                getAutoFreezeServiceEnabled());
+        intent.putExtra(LocalStorageManager.PREF_AUTO_FREEZE_DELAY, getAutoFreezeDelay());
+        intent.putExtra(LocalStorageManager.PREF_DONT_FREEZE_FOREGROUND,
+                getSkipForegroundEnabled());
+        intent.putExtra(LocalStorageManager.PREF_SHARE_CLIPBOARD,
+                getClipboardSharingEnabled());
+        if (hasAutoFreezeScope()) {
+            intent.putExtra(LocalStorageManager.PREF_AUTO_FREEZE_SCOPE, getAutoFreezeScope());
+        }
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            Utility.transferIntentToProfile(mContext, intent);
+            mContext.startActivity(intent);
+        } catch (RuntimeException e) {
+            // Setup may not have created the work profile yet. MainActivity retries
+            // after its sandbox binder connects, and a later settings change retries too.
+            // An unavailable profile must not crash the settings UI.
+            Log.w(TAG, "Could not synchronize settings with the sandbox", e);
+        }
+    }
+
+    // Set the blocked state of cross-profile contacts searching
+    public void setBlockContactsSearchingEnabled(boolean enabled) {
+        mStorage.setBoolean(LocalStorageManager.PREF_BLOCK_CONTACTS_SEARCHING, enabled);
+        applyOrSync();
+    }
+
+    // Get the blocked state of cross-profile contacts searching
+    public boolean getBlockContactsSearchingEnabled() {
+        return mStorage.getBoolean(LocalStorageManager.PREF_BLOCK_CONTACTS_SEARCHING);
+    }
+
+    // Set the enabled state of the auto freeze service in the profile that owns it.
+    public void setAutoFreezeServiceEnabled(boolean enabled) {
+        mStorage.setBoolean(LocalStorageManager.PREF_AUTO_FREEZE_SERVICE, enabled);
+        if (Utility.isProfileOwner(mContext)) {
+            FreezeService.update(mContext);
+        } else {
+            // Include the scope as well as the enabled flag; otherwise an older
+            // sandbox can receive "on" while still having no scope.
+            syncSettingsToProfile();
+        }
+    }
+
+    // Get the enabled state of the auto freeze service
+    public boolean getAutoFreezeServiceEnabled() {
+        return mStorage.getBoolean(LocalStorageManager.PREF_AUTO_FREEZE_SERVICE);
+    }
+
+    // Set the delay for auto freeze service (in seconds)
+    public void setAutoFreezeDelay(int seconds) {
+        mStorage.setInt(LocalStorageManager.PREF_AUTO_FREEZE_DELAY, seconds);
+        applyOrSync();
+    }
+
+    // Get the delay for auto freeze service
+    public int getAutoFreezeDelay() {
+        int ret = mStorage.getInt(LocalStorageManager.PREF_AUTO_FREEZE_DELAY);
+        if (ret == Integer.MIN_VALUE) {
+            // Default delay is 0 seconds
+            ret = 0;
+        }
+        return ret;
+    }
+
+    // Choose which apps are included when the screen locks.
+    public void setAutoFreezeScope(int scope) {
+        if (scope < PrivacyController.FREEZE_LAUNCHED_ONLY
+                || scope > PrivacyController.FREEZE_ALL) return;
+        mStorage.setInt(LocalStorageManager.PREF_AUTO_FREEZE_SCOPE, scope);
+        if (Utility.isProfileOwner(mContext)) {
+            FreezeService.update(mContext);
+        } else {
+            // Send the current enabled flag too, so selecting a scope can safely
+            // activate a previously saved enabled-without-scope state.
+            syncSettingsToProfile();
+        }
+    }
+
+    public int getAutoFreezeScope() {
+        int scope = mStorage.getInt(LocalStorageManager.PREF_AUTO_FREEZE_SCOPE);
+        if (scope < PrivacyController.FREEZE_LAUNCHED_ONLY
+                || scope > PrivacyController.FREEZE_ALL) {
+            // No scope was explicitly selected. Do not silently choose one.
+            return PrivacyController.FREEZE_SCOPE_UNSET;
+        }
+        return scope;
+    }
+
+    public boolean hasAutoFreezeScope() {
+        return getAutoFreezeScope() != PrivacyController.FREEZE_SCOPE_UNSET;
+    }
+
+    // Clipboard sharing is off by default. The wall is enforced in the work profile.
+    public void setClipboardSharingEnabled(boolean enabled) {
+        mStorage.setBoolean(LocalStorageManager.PREF_SHARE_CLIPBOARD, enabled);
+        if (Utility.isProfileOwner(mContext)) {
+            PrivacyController.applyClipboardPolicy(mContext);
+        } else {
+            syncSettingsToProfile();
+        }
+    }
+
+    public boolean getClipboardSharingEnabled() {
+        return mStorage.getBoolean(LocalStorageManager.PREF_SHARE_CLIPBOARD);
+    }
+
+    // Set the enabled state of "skip foreground"
+    public void setSkipForegroundEnabled(boolean enabled) {
+        mStorage.setBoolean(LocalStorageManager.PREF_DONT_FREEZE_FOREGROUND, enabled);
+        applyOrSync();
+    }
+
+    // Get the enabled state of "skip foreground"
+    public boolean getSkipForegroundEnabled() {
+        return mStorage.getBoolean(LocalStorageManager.PREF_DONT_FREEZE_FOREGROUND);
+    }
+
+    public boolean getPaymentStubEnabled() {
+        return mStorage.getBoolean(LocalStorageManager.PREF_PAYMENT_STUB);
+    }
+
+    public void setPaymentStubEnabled(boolean enabled) {
+        mStorage.setBoolean(LocalStorageManager.PREF_PAYMENT_STUB, enabled);
+        applyPaymentStub();
+    }
+
+    // Enable / disable the payment stub component based on settings in local storage
+    public void applyPaymentStub() {
+        boolean enabled = mStorage.getBoolean(LocalStorageManager.PREF_PAYMENT_STUB);
+        mContext.getPackageManager().setComponentEnabledSetting(
+                new ComponentName(mContext, PaymentStubService.class),
+                enabled ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                PackageManager.DONT_KILL_APP);
+    }
+}

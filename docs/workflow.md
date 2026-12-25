@@ -175,7 +175,7 @@ You marked GitHub builds "not now", so nothing is set up until Stage 1. I can't 
 
 ### Stage 1 · TouchGrass = Shelter under your name
 
-- **I build:** Shelter renamed to TouchGrass (app ID `io.github.archnemesis007.touchgrass`), the GitHub APK build, the signing key and a manual release-download handoff.
+- **I build:** Shelter renamed to TouchGrass (app ID `io.github.archnemesis007.touchgrass` — renamed again to `com.archnemesis007.touchgrass` in December 2026; the old ID cannot be updated in place), the GitHub APK build, the signing key and a manual release-download handoff.
 - **You check:** it installs, makes the sandbox, adds an app and freezes it. Then you manually download and install a second test build, and check that the sandbox stays. This is also the Play Protect test; it has not passed on the real phone yet.
 
 ### Stage 2 · Home screen and internet switch

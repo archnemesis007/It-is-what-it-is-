@@ -14,7 +14,7 @@ import xml.etree.ElementTree as ET
 from contextlib import contextmanager
 from pathlib import Path
 
-APP = "io.github.archnemesis007.touchgrass"
+APP = "com.archnemesis007.touchgrass"
 CANARY = "io.github.archnemesis007.canary"
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "smoke-results"

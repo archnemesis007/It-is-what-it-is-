@@ -7,13 +7,15 @@ def versionNameFromCi = System.getenv('VERSION_NAME')
 def keystore = System.getenv('SIGNING_KEYSTORE')
 
 android {
-    namespace 'io.github.archnemesis007.touchgrass'
+    namespace 'com.archnemesis007.touchgrass'
     compileSdk 35
     buildToolsVersion = '35.0.0'
 
     defaultConfig {
-        // Never change the application ID: Android would treat it as a different app.
-        applicationId 'io.github.archnemesis007.touchgrass'
+        // Renamed from io.github.archnemesis007.touchgrass in December 2026 on request.
+        // Android treats a new application ID as a new app: older installs cannot be
+        // updated in place, and their sandbox must be removed and set up again.
+        applicationId 'com.archnemesis007.touchgrass'
         minSdkVersion 24
         targetSdkVersion 35
         versionCode versionCodeFromCi ? versionCodeFromCi.toInteger() : 1

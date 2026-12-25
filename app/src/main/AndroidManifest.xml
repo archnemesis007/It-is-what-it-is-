@@ -80,19 +80,19 @@
             android:theme="@style/Theme.AppCompat.Translucent.NoTitleBar"
             android:exported="true">
             <intent-filter>
-                <action android:name="io.github.archnemesis007.touchgrass.action.FINALIZE_PROVISION" />
-                <action android:name="io.github.archnemesis007.touchgrass.action.START_SERVICE" />
-                <action android:name="io.github.archnemesis007.touchgrass.action.REQUEST_VPN_PERMISSION" />
-                <action android:name="io.github.archnemesis007.touchgrass.action.REQUEST_EXACT_ALARM" />
-                <action android:name="io.github.archnemesis007.touchgrass.action.TRY_START_SERVICE" />
-                <action android:name="io.github.archnemesis007.touchgrass.action.INSTALL_PACKAGE" />
-                <action android:name="io.github.archnemesis007.touchgrass.action.UNINSTALL_PACKAGE" />
-                <action android:name="io.github.archnemesis007.touchgrass.action.UNFREEZE_AND_LAUNCH" />
-                <action android:name="io.github.archnemesis007.touchgrass.action.PUBLIC_UNFREEZE_AND_LAUNCH" />
-                <action android:name="io.github.archnemesis007.touchgrass.action.PUBLIC_FREEZE_ALL" />
-                <action android:name="io.github.archnemesis007.touchgrass.action.FREEZE_ALL_IN_LIST" />
-                <action android:name="io.github.archnemesis007.touchgrass.action.SYNCHRONIZE_PREFERENCE" />
-                <action android:name="io.github.archnemesis007.touchgrass.action.PACKAGEINSTALLER_CALLBACK" />
+                <action android:name="com.archnemesis007.touchgrass.action.FINALIZE_PROVISION" />
+                <action android:name="com.archnemesis007.touchgrass.action.START_SERVICE" />
+                <action android:name="com.archnemesis007.touchgrass.action.REQUEST_VPN_PERMISSION" />
+                <action android:name="com.archnemesis007.touchgrass.action.REQUEST_EXACT_ALARM" />
+                <action android:name="com.archnemesis007.touchgrass.action.TRY_START_SERVICE" />
+                <action android:name="com.archnemesis007.touchgrass.action.INSTALL_PACKAGE" />
+                <action android:name="com.archnemesis007.touchgrass.action.UNINSTALL_PACKAGE" />
+                <action android:name="com.archnemesis007.touchgrass.action.UNFREEZE_AND_LAUNCH" />
+                <action android:name="com.archnemesis007.touchgrass.action.PUBLIC_UNFREEZE_AND_LAUNCH" />
+                <action android:name="com.archnemesis007.touchgrass.action.PUBLIC_FREEZE_ALL" />
+                <action android:name="com.archnemesis007.touchgrass.action.FREEZE_ALL_IN_LIST" />
+                <action android:name="com.archnemesis007.touchgrass.action.SYNCHRONIZE_PREFERENCE" />
+                <action android:name="com.archnemesis007.touchgrass.action.PACKAGEINSTALLER_CALLBACK" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
@@ -128,7 +128,7 @@
 
         <!-- A FileProvider that proxies opened Fd from the other profile -->
         <provider
-            android:name="io.github.archnemesis007.touchgrass.util.FileProviderProxy"
+            android:name="com.archnemesis007.touchgrass.util.FileProviderProxy"
             android:authorities="${applicationId}.files"
             android:grantUriPermissions="true"
             android:exported="false">
