@@ -1,16 +1,17 @@
 SEAMLESS: PHONE TEST
-For version 0.1.10. Takes about 30 minutes.
-New in this version: the app is locked offline. It has no internet
-permission at all, so it cannot use mobile data or Wi-Fi, and plain HTTP
-is refused too. Nothing is downloaded: fonts, templates and stickers are
-all inside the app. (There is no 0.1.9: an emulator test failed before
-that build could be published, so 0.1.10 is the next number.)
-Already did the test for 0.1.8? Only parts 1 and 13 are new.
+For version 0.1.11. Takes about 30 minutes.
+New in this version: photos no longer take silly amounts of space. Older
+versions kept every photo twice: the untouched gallery file (often several
+MB) plus an editing copy. Now each photo is stored once, capped at 2048 px
+on its longest side (your gallery file is never touched), importing the
+same photo again reuses that copy, and photos stored full-size by older
+versions shrink once in the background when the home screen opens.
+Already did the test for 0.1.10? Only parts 1 and 14 are new.
 
 HOW TO USE THIS
 - Put Y (works), N (broken) or S (works but slow) in each [ ].
 - Add a few words next to anything that is not Y.
-- Short on time? Do parts 1, 2, 3, 9, 11 and 13. They matter most.
+- Short on time? Do parts 1, 2, 3, 9, 11, 13 and 14. They matter most.
 - Send this file back in the chat, with screenshots of problems.
   Crop out faces, names and messages first.
 
@@ -18,11 +19,11 @@ Phone and Android version (optional):
 
 
 1. INSTALL OR UPDATE
-[ ] The APK installs over seamless 0.1.8. Your drafts are still there.
+[ ] The APK installs over seamless 0.1.10. Your drafts are still there.
     (First install instead? It goes next to Carousel Studio, opens empty,
     and Carousel Studio can be deleted: you made nothing in it.)
 [ ] The icon is the purple-pink-orange logo, named "seamless"
-[ ] The bottom of the home screen (scroll down) says Version 0.1.10 and
+[ ] The bottom of the home screen (scroll down) says Version 0.1.11 and
     "Works fully offline; the app has no internet permission."
 [ ] Nothing is hidden behind the clock, camera hole or bottom bar
 
@@ -138,3 +139,13 @@ Anything else still called by an old name?
 [ ] Mobile data usage for seamless shows 0 bytes.
 [ ] Aeroplane mode on: templates, photos and export all still work.
 [ ] Aeroplane mode off again.
+
+14. NEW IN 0.1.11 (PHOTO SPACE)
+[ ] Note the size in Settings > Apps > seamless > App size / User data.
+    Open seamless and leave the home screen for a minute, then look again:
+    photos stored by older versions shrink once, so it should fall.
+[ ] Import the same photo twice (two frames, or twice into a draft).
+    The size grows by about one photo, not two.
+[ ] Export a slide using a large photo, zoomed in a frame. Still sharp?
+[ ] Use the app for a bit, then check the size again. Growing slowly with
+    each new photo is expected; jumping by several MB per photo is not.
