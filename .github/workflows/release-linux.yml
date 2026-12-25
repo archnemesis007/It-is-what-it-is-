@@ -1,0 +1,127 @@
+name: Release (Linux)
+
+# Builds the AppImage and attaches it to a GitHub release.
+#   push a tag:      git tag v1.24.1 && git push origin v1.24.1
+#   or run it by hand with a tag name in the "tag" input.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (created if missing)
+        required: true
+        default: v1.24.1
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  release:
+    # Oldest runner -> oldest glibc -> the AppImage runs on more distributions.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install the Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Cache the compiled dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: linux
+      - name: Install build packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libasound2-dev libxkbcommon-dev libwayland-dev libx11-dev \
+            libgl1-mesa-dev libegl1-mesa-dev ffmpeg desktop-file-utils \
+            xvfb xdotool imagemagick libgl1-mesa-dri \
+            libxkbcommon-x11-0 libxcursor1 libxi6
+      - name: Offline preflight
+        run: python3 scripts/preflight.py
+      - name: Download linuxdeploy
+        env:
+          URL: https://github.com/linuxdeploy/linuxdeploy/releases/download/1-alpha-20251107-1/linuxdeploy-x86_64.AppImage
+          SHA256: c20cd71e3a4e3b80c3483cef793cda3f4e990aca14014d23c544ca3ce1270b4d
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/linuxdeploy" "$URL"
+          echo "$SHA256  $RUNNER_TEMP/linuxdeploy" | sha256sum -c
+          chmod +x "$RUNNER_TEMP/linuxdeploy"
+      - name: Build the AppImage
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: 1
+        run: |
+          desktop-file-validate packaging/linux/quant-linux.desktop
+          LINUXDEPLOY="$RUNNER_TEMP/linuxdeploy" packaging/linux/build-appimage.sh
+      - name: Check the AppImage runs
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: 1
+          LIBGL_ALWAYS_SOFTWARE: 1
+        run: |
+          appimage=$(ls dist/QUANT-*-x86_64.AppImage)
+          "$appimage" --version
+          "$appimage" --list-tools | head -5
+          Xvfb :9 -screen 0 1280x800x24 &
+          sleep 2
+          export DISPLAY=:9
+          "$appimage" &
+          app=$!
+          sleep 15
+          kill -0 "$app"
+          xdotool search --name QUANT
+          kill "$app"
+      - name: Collect release files
+        run: |
+          mkdir -p release
+          cp dist/QUANT-*-x86_64.AppImage release/
+          cp LICENSE COPY-NOTICE.md THIRD_PARTY.md release/
+          (cd release && sha256sum QUANT-*.AppImage > SHA256SUMS && cat SHA256SUMS)
+          ls -l release
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -eu
+          tag="${INPUT_TAG:-${GITHUB_REF_NAME}}"
+          version=$(sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          cat > notes.md <<EOF
+          Linux build of the QUANT copy in this repository, version ${version}.
+
+          This is a copy of [noqter/QUANT](https://github.com/noqter/QUANT) (MIT,
+          copyright 2026 noqter and QUANT contributors) — not the upstream project, and not
+          affiliated with it. \`COPY-NOTICE.md\` records what was copied and what was left out;
+          upstream's MIT \`LICENSE\` is attached and reproduced in the tree. Third-party
+          components keep their own licences (\`THIRD_PARTY.md\`, \`tools/*-LICENSE.txt\`).
+
+          Built on Ubuntu 22.04 by GitHub Actions from \`${GITHUB_SHA}\`.
+
+          ## Run it
+
+          \`\`\`
+          chmod +x QUANT-${version}-x86_64.AppImage
+          ./QUANT-${version}-x86_64.AppImage
+          \`\`\`
+
+          The AppImage contains the app only. \`ffmpeg\`, \`yt-dlp\` and \`node\` come from the
+          system and are needed by the media, download and phone tools.
+
+          **Not** wired up: the in-app updater still points at upstream's release feed and
+          their signing key, so it cannot update this build.
+          EOF
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" release/* --clobber
+          else
+            gh release create "$tag" release/* --title "QUANT ${version} (Linux build)" \
+              --notes-file notes.md
+          fi
+          gh release view "$tag" --json url,assets --jq '{url, assets: [.assets[].name]}'

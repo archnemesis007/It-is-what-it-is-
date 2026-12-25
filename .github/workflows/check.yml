@@ -1,5 +1,10 @@
 name: Windows
-on: [push, pull_request, workflow_dispatch]
+on:
+  # Tag pushes are handled by release-linux.yml; do not build twice.
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
