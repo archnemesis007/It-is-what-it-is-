@@ -495,16 +495,17 @@ public class DummyActivity extends Activity {
 
             session = pi.openSession(sessionId);
             mInstallSession = session;
+            final PackageInstaller.Session stagedSession = session;
             doInstallPackageQ(uri, split_apks, session, () -> {
                 // We have finished piping the streams, show the progress as 10%
-                session.setStagingProgress(0.1f);
+                stagedSession.setStagingProgress(0.1f);
 
                 // Commit the session
                 Intent intent = new Intent(this, DummyActivity.class);
                 intent.setAction(PACKAGEINSTALLER_CALLBACK);
                 PendingIntent pendingIntent = PendingIntent.getActivity(this, 0,
                         intent, PendingIntent.FLAG_MUTABLE);
-                session.commit(pendingIntent.getIntentSender());
+                stagedSession.commit(pendingIntent.getIntentSender());
             });
         } catch (IOException | RuntimeException e) {
             Log.e("DummyActivity", "Could not stage the APK install", e);
@@ -572,22 +573,7 @@ public class DummyActivity extends Activity {
         }
 
         new Thread(() -> {
-            boolean staged = true;
-            for (Uri uri : uris) {
-                try (InputStream is = getContentResolver().openInputStream(uri);
-                     OutputStream os = session.openWrite(UUID.randomUUID().toString(), 0, is.available())
-                ) {
-                    Utility.pipe(is, os);
-                    session.fsync(os);
-                } catch (IOException e) {
-                    // Committing a partially staged APK would fail anyway while the
-                    // staged data stays behind. Stop and abandon the session instead.
-                    Log.e("DummyActivity", "Could not stage " + uri, e);
-                    staged = false;
-                    break;
-                }
-            }
-
+            boolean staged = pipeUrisIntoSession(uris, session);
             runOnUiThread(() -> {
                 if (staged) {
                     callback.run();
@@ -600,6 +586,24 @@ public class DummyActivity extends Activity {
                 }
             });
         }).start();
+    }
+
+    // Pipe every APK into the session. Committing a partially staged APK would
+    // fail anyway while its staged data stays behind, so stop at the first error
+    // and let the caller abandon the session.
+    private boolean pipeUrisIntoSession(ArrayList<Uri> uris, PackageInstaller.Session session) {
+        for (Uri uri : uris) {
+            try (InputStream is = getContentResolver().openInputStream(uri);
+                 OutputStream os = session.openWrite(UUID.randomUUID().toString(), 0, is.available())
+            ) {
+                Utility.pipe(is, os);
+                session.fsync(os);
+            } catch (IOException e) {
+                Log.e("DummyActivity", "Could not stage " + uri, e);
+                return false;
+            }
+        }
+        return true;
     }
 
     private void actionUninstallPackage() {
