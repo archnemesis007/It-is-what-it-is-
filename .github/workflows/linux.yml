@@ -53,6 +53,8 @@ jobs:
       - name: Test the Linux app
         if: ${{ !cancelled() }}
         run: |
+          # Actions runs bash with -e, which would abort before the annotations below.
+          set +e
           set -o pipefail
           cargo test --locked --bin quant-linux 2>&1 | tee linux-tests.log
           status=${PIPESTATUS[0]}
