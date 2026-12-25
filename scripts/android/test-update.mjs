@@ -180,7 +180,13 @@ async function moveByBackup(app) {
 
 async function run() {
   adb('install', older)
-  const beforePkg = adb('shell', 'pm', 'path', OLD_APP).includes('package:') ? OLD_APP : APP
+  // `pm path` fails outright when a package is not installed, which is the normal seamless case.
+  let beforePkg = APP
+  try {
+    beforePkg = adb('shell', 'pm', 'path', OLD_APP).includes('package:') ? OLD_APP : APP
+  } catch {
+    beforePkg = APP
+  }
   const before = version(beforePkg)
   console.log('Older version:', before, beforePkg)
   let app = await start(beforePkg)
