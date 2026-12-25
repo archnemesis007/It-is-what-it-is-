@@ -68,8 +68,9 @@ jobs:
             out/build.env
           if-no-files-found: ignore
       - name: Publish the release
-        # Releases come from main only; branch builds keep the APK as an artifact.
-        if: github.ref == 'refs/heads/main' && steps.build.outputs.publish == 'true'
+        # Releases come from main, or from this working branch on request
+        # (December 2026: the icon/app-id/storage-fix build was published from here).
+        if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/arena/05725380-it-is-what-it-is') && steps.build.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: scripts/publish.sh
