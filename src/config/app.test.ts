@@ -31,7 +31,7 @@ test('the WebView keeps no HTTP disk cache of the bundled app', () => {
     'android/app/src/main/java/com/archnemesis007/seamless/MainActivity.java',
     'utf8',
   )
-  expect(main).toContain('setCacheMode(WebView.LOAD_NO_CACHE)')
+  expect(main).toContain('setCacheMode(WebSettings.LOAD_NO_CACHE)')
   expect(main).toContain('clearCache(true)')
 })
 

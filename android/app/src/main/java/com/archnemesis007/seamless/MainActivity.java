@@ -1,6 +1,7 @@
 package com.archnemesis007.seamless;
 
 import android.os.Bundle;
+import android.webkit.WebSettings;
 import android.webkit.WebView;
 import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
@@ -20,7 +21,7 @@ public class MainActivity extends BridgeActivity {
             // Android counts WebView caches as user data, and they grew by megabytes just from opening
             // the templates. Refuse new entries, and clear what older versions left behind.
             WebView webView = bridge.getWebView();
-            webView.getSettings().setCacheMode(WebView.LOAD_NO_CACHE);
+            webView.getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE);
             webView.clearCache(true);
         }
         getOnBackPressedDispatcher()
