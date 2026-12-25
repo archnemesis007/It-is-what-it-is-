@@ -1,6 +1,10 @@
 SEAMLESS: PHONE TEST
-For version 0.1.13. One complete test of the app as it is now.
+For version 0.1.14. One complete test of the app as it is now.
 Takes about 30 minutes. This replaces all the older test files.
+New in 0.1.14: dark mode follows your phone's light/dark setting, a
+Settings screen (gear on the home screen) with app size and photo
+counts, deleting a draft frees its photos at once, and the home
+screen footer is just the version again.
 
 HOW TO USE THIS
 - Put Y (works), N (broken) or S (works but slow) in each [ ].
@@ -20,8 +24,7 @@ Phone and Android version (optional):
     Studio once seamless works, as you made nothing in it.)
 [y] The icon is the purple-pink-orange logo, named "seamless"
 [y] The home screen heading says "seamless" (lowercase, on purpose)
-[y] Scroll to the bottom of the home screen: it says Version 0.1.13
-    and "Works fully offline; the app has no internet permission."
+[y] Scroll to the bottom of the home screen: it says Version 0.1.14
 [y] Nothing is hidden behind the clock, camera hole or bottom bar
 
 2. MAKE A CAROUSEL
@@ -113,6 +116,18 @@ Offline:
 [ ] Mobile data usage for seamless shows 0 bytes.
 [ ] Aeroplane mode on: templates, photos and export all still work.
 [ ] Aeroplane mode off again.
+Settings and dark mode:
+[ ] The gear (Settings) on the home screen opens Settings. Storage
+    shows space used and counts of drafts, templates, photos and
+    added fonts.
+[ ] Make a throwaway draft with a new photo, delete the draft, then
+    open Settings: that photo is no longer stored. (Android's own
+    size number may take a while to fall while the database
+    reclaims the space.)
+[ ] Appearance in Settings says dark mode follows your phone's
+    system setting. Switch your phone light/dark: seamless follows
+    straight away, no restart needed. Tell me if anything stayed
+    light that should not have.
 Size (write the numbers down; this is the part I most want back):
 [ ] User data before opening seamless: ______ MB
 [ ] Open seamless, leave the home screen for a minute (older
