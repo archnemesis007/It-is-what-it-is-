@@ -1,15 +1,17 @@
 # To do
 
-Up to date for version 0.1.7. Steps 1 to 19 and step 24 of 29 are done. Details are in
+Up to date for version 0.1.8. Steps 1 to 19 and step 24 of 29 are done. Details are in
 [ROADMAP.md](ROADMAP.md).
 
 ## For you
 
 ### Now
 
-- [ ] Install [version 0.1.7](https://github.com/archnemesis007/It-is-what-it-is-/releases/download/carousel-studio-0.1.7/Carousel-Studio-0.1.7.apk)
-      over the one you have. Do not uninstall the old one first.
-- [ ] Go through [PHONE-TEST.txt](PHONE-TEST.txt), about 30 minutes. Short on time? Do parts 1, 2, 3, 9 and 11.
+- [ ] Install [seamless 0.1.8](https://github.com/archnemesis007/It-is-what-it-is-/releases/download/seamless-0.1.8/Seamless-0.1.8.apk).
+      It is a new app (the name, logo and app id all changed), so it goes next to Carousel Studio instead
+      of over it. You have not made anything in Carousel Studio yet, so there is nothing to move across:
+      once seamless opens, delete Carousel Studio.
+- [ ] Go through [PHONE-TEST.txt](PHONE-TEST.txt), about 30 minutes. Short on time? Do parts 1, 2, 3, 9, 11 and 12.
 - [ ] Send the filled-in file in the chat, with screenshots of anything broken.
 - [ ] Make a real carousel and post it. Note where you got stuck.
 - [ ] In the app, tap **Back up**, then **Send a copy** to your own cloud drive. Do this now and then.

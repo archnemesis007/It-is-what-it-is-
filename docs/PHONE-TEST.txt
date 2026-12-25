@@ -1,6 +1,12 @@
-CAROUSEL STUDIO: PHONE TEST
-For version 0.1.7. Takes about 30 minutes.
-Already did the one for 0.1.6? Only part 11 is new.
+SEAMLESS: PHONE TEST
+For version 0.1.8. Takes about 30 minutes.
+This version was renamed: new name (seamless), new logo and a new app id
+(com.archnemesis007.seamless). So it installs as a new app next to the old
+Carousel Studio, not over it. You have not made anything in Carousel Studio
+yet, so there is nothing to move: install seamless, check it opens, then
+delete Carousel Studio. (If you ever did make drafts in the old app, they
+stay there; back them up in the old app and restore the file in seamless.)
+Already did the test for 0.1.7? Only parts 1 and 12 are new.
 
 HOW TO USE THIS
 - Put Y (works), N (broken) or S (works but slow) in each [ ].
@@ -12,10 +18,13 @@ HOW TO USE THIS
 Phone and Android version (optional):
 
 
-1. INSTALL OR UPDATE
-[ ] The APK installs
-[ ] If you had an older version, your drafts are still there
-[ ] The bottom of the first screen says Version 0.1.7
+1. INSTALL (A NEW APP, NOT AN UPDATE)
+[ ] The APK installs, next to Carousel Studio (two icons for a while)
+[ ] The icon is the purple-pink-orange logo, and the name under it is "seamless"
+[ ] seamless opens empty (no drafts yet: they do not carry over from Carousel Studio)
+[ ] The top of the home screen says "seamless"
+[ ] The bottom of the first screen says Version 0.1.8
+[ ] Delete Carousel Studio now, if you like. You have made nothing in it.
 [ ] Nothing is hidden behind the clock, camera hole or bottom bar
 
 2. MAKE A CAROUSEL
@@ -116,3 +125,10 @@ Shapes and colours
 [ ] In any colour list, tap the dropper and drag over the canvas.
     The colour you let go on is used.
 
+12. NEW IN 0.1.8 (THE RENAME)
+[ ] The app drawer icon is the purple-pink-orange logo, named seamless
+[ ] "seamless" is the heading on the home screen (lowercase, on purpose)
+[ ] Slides saved to the gallery are in the seamless folder
+[ ] A backup file is named seamless-...carousel
+[ ] Carousel Studio deleted (optional, once seamless works)
+Anything else still called by an old name?
