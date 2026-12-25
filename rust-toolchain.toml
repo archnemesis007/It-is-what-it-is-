@@ -1,0 +1,4 @@
+[toolchain]
+# Cargo.toml uses edition 2024, which needs Rust 1.85 or newer.
+channel = "stable"
+profile = "minimal"

@@ -1,0 +1,22 @@
+# Builds the Linux binary in a container so the host needs no Rust toolchain.
+#   ./scripts/docker-build.sh            -> dist/quant-linux
+#   ./scripts/docker-build.sh --shell    -> interactive shell in the build image
+#
+# The image is Debian bookworm (glibc 2.36). For a binary that runs on older
+# distributions, build on an older base (see BUILD-LINUX.md).
+FROM rust:1-bookworm
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        pkg-config libasound2-dev libxkbcommon-dev libxkbcommon-x11-dev \
+        libwayland-dev libx11-dev libxcursor-dev libxi-dev \
+        libgl1-mesa-dev libegl1-mesa-dev ffmpeg nodejs \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /src
+COPY . .
+
+RUN cargo build --locked --release --bin quant-linux \
+    && ./target/release/quant-linux --version \
+    && ./target/release/quant-linux --list-tools > /list-tools.txt
+
+CMD ["bash", "-lc", "mkdir -p /out && cp target/release/quant-linux /out/ && cp /list-tools.txt /out/ && cargo --version"]

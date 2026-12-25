@@ -1,7 +1,20 @@
-name: Linux
-on: [push, pull_request, workflow_dispatch]
+name: Linux build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
 permissions:
   contents: read
+
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
 jobs:
   build:
     # The oldest supported runner keeps the AppImage usable on older glibc.
@@ -11,6 +24,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Install the Rust toolchain
+        # Cargo.toml uses edition 2024; the runner's preinstalled cargo may be older.
+        uses: dtolnay/rust-toolchain@stable
       - name: Install build and test packages
         run: |
           sudo apt-get update
@@ -20,6 +36,8 @@ jobs:
             xvfb xdotool imagemagick libgl1-mesa-dri \
             libxkbcommon-x11-0 libxcursor1 libxi6 \
             poppler-utils tesseract-ocr ghostscript libreoffice-writer-nogui
+      - name: Offline preflight
+        run: python3 scripts/preflight.py
       - name: Test the shared engine
         # tests::pictures needs ONNX Runtime and the U-2-Net model.
         env:
@@ -71,6 +89,7 @@ jobs:
           name: QUANT-linux-x86_64
           path: dist/*.AppImage
           if-no-files-found: error
+
   start:
     # A newer system without the build packages or any AppImage workaround.
     needs: build
