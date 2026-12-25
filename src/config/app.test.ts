@@ -8,6 +8,21 @@ test('the browser tab and the installed app use the same name as the interface',
   expect(readFileSync('index.html', 'utf8')).toContain(`<title>${APP_NAME}</title>`)
 })
 
+test('the Android app cannot reach a network', () => {
+  // No INTERNET permission means Android itself stops the app using mobile data or Wi-Fi, whatever the
+  // code tries. Everything is bundled in the app, so there is nothing to fetch. The build also fails if
+  // a library's merged manifest adds a network permission (scripts/android/build.sh).
+  const manifest = readFileSync('android/app/src/main/AndroidManifest.xml', 'utf8')
+  expect(manifest).not.toContain('android.permission.INTERNET')
+  expect(manifest).not.toContain('ACCESS_NETWORK_STATE')
+  expect(manifest).not.toContain('ACCESS_WIFI_STATE')
+  expect(manifest).toContain('android:usesCleartextTraffic="false"')
+  expect(manifest).toContain('android:networkSecurityConfig="@xml/network_security_config"')
+  expect(
+    readFileSync('android/app/src/main/res/xml/network_security_config.xml', 'utf8'),
+  ).toContain('cleartextTrafficPermitted="false"')
+})
+
 test('an Android update finds the drafts of the version before it', () => {
   // Android keeps drafts under the app's id and the page's address. This id replaced
   // app.seamless.carouselstudio in 0.1.8 on purpose when the app was renamed seamless; drafts in the old

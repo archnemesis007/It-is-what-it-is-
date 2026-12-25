@@ -97,7 +97,10 @@ through a backup file. `scripts/android/test-update.mjs` proves that crossing fo
 plain install-over for every release after. The signing key did not change: same password, same seed in
 `key.mjs`, same certificate in `android/`. Internal storage names (the `carousel-studio` database, the
 `carousel-studio-app-` cache prefix) stayed as they are; nothing is gained by renaming invisible strings,
-and the database name must never change anyway.
+and the database name must never change anyway. The app also cannot reach a network: no INTERNET or other
+network permission in the manifest (a unit test and the build both fail if one appears, the build checking
+the merged manifest of the finished APK), and cleartext traffic refused by `network_security_config.xml`.
+There is nothing to fetch; fonts, templates and stickers are bundled.
 
 ## Traps
 

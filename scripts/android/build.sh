@@ -32,8 +32,8 @@ assemble "$now" "$VERSION_NAME" "Seamless-$VERSION_NAME.apk"
 # The promise that photos never leave the phone rests on this.
 tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -1)
 "$tools/aapt2" dump permissions "unsigned/Seamless-$VERSION_NAME.apk"
-if "$tools/aapt2" dump permissions "unsigned/Seamless-$VERSION_NAME.apk" | grep -q 'permission.INTERNET'; then
-  echo '::error title=Internet permission::A library added the INTERNET permission. Remove it.'
+if "$tools/aapt2" dump permissions "unsigned/Seamless-$VERSION_NAME.apk" | grep -qE 'permission\.(INTERNET|ACCESS_NETWORK_STATE|ACCESS_WIFI_STATE|CHANGE_NETWORK_STATE|CHANGE_WIFI_STATE|CHANGE_WIFI_MULTICAST_STATE)'; then
+  echo '::error title=Network permission::A library added a network permission. Remove it: seamless works fully offline and must never reach a network.'
   exit 1
 fi
 echo "version=$VERSION_NAME" >>"$GITHUB_OUTPUT"

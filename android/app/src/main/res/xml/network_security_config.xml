@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No network at all: the app has no INTERNET permission, and cleartext (plain HTTP) is refused too, in
+     case a library ever asks for it. Everything the app shows comes from its own bundled files, so there
+     is nothing to fetch and no reason to send anything. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

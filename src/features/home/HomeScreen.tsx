@@ -173,7 +173,9 @@ export function HomeScreen() {
         />
       </section>
 
-      <footer className="mt-16 text-xs text-muted">Version {APP_VERSION}</footer>
+      <footer className="mt-16 text-xs text-muted">
+        Version {APP_VERSION}. Works fully offline; the app has no internet permission.
+      </footer>
 
       {creating && (
         <CreateDialog

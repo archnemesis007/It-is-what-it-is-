@@ -87,7 +87,8 @@ change a project's shape without a migration: people's drafts go through it. See
 became `com.archnemesis007.seamless` in the 0.1.8 rename to seamless, and that change stranded the old
 app's drafts except through a backup), the
 `server` part of `capacitor.config.json`, `scripts/android/key.mjs` or `android/signing-certificate.crt`:
-installed apps would lose their drafts or refuse updates. Never add the INTERNET permission. Releases must
+installed apps would lose their drafts or refuse updates. Never add the INTERNET permission or any other network permission, and never weaken
+`res/xml/network_security_config.xml`: the app works fully offline. Releases must
 keep `--latest=false`, as another app looks for its updates at the latest release. What only the app can do
 is in `src/platform/`.
 

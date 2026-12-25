@@ -65,9 +65,11 @@ An older version cannot go over a newer one, so fix a bad version with a newer o
 
 ### What it cannot do
 
-It has no internet permission, so it cannot send photos anywhere, and it cannot tell you about new versions.
-Look at Releases for those. Drafts made in the browser do not move into the app by themselves: use **Back
-up** there, then **Restore** in the app.
+It has no internet permission, so it cannot use mobile data or Wi-Fi at all, cannot send photos anywhere,
+and cannot tell you about new versions. Look at Releases for those. The build fails if a library's merged
+manifest ever adds a network permission, and cleartext (plain HTTP) traffic is refused as well; there is
+nothing to fetch anyway, as fonts, templates and stickers are bundled in the app. Drafts made in the
+browser do not move into the app by themselves: use **Back up** there, then **Restore** in the app.
 
 ## App Store and Play Store, later
 
