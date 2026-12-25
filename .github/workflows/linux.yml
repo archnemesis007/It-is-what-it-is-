@@ -52,7 +52,17 @@ jobs:
         run: cargo test --locked --lib -- --skip tests::pictures
       - name: Test the Linux app
         if: ${{ !cancelled() }}
-        run: cargo test --locked --bin quant-linux
+        run: |
+          set -o pipefail
+          cargo test --locked --bin quant-linux 2>&1 | tee linux-tests.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            # Put the failure in the check run itself: the raw log archive lives on
+            # actions.githubusercontent.com, which is not always reachable.
+            tail -c 5000 linux-tests.log | tr -d '\r' |
+              python3 -c 'import sys,urllib.parse as u;print("::error title=quant-linux tests::"+u.quote(sys.stdin.read(),safe=""))'
+            exit "$status"
+          fi
       - name: Download linuxdeploy
         env:
           URL: https://github.com/linuxdeploy/linuxdeploy/releases/download/1-alpha-20251107-1/linuxdeploy-x86_64.AppImage
@@ -87,7 +97,7 @@ jobs:
           # An empty screen has a single colour.
           test "$(identify -format %k dist/window.png)" -gt 100
       - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && hashFiles('dist/window.png') != '' }}
         with:
           name: window
           path: dist/window.png
