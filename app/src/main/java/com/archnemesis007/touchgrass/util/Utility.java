@@ -11,6 +11,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.pm.ShortcutInfo;
@@ -36,6 +37,7 @@ import com.archnemesis007.touchgrass.ui.DummyActivity;
 import com.archnemesis007.touchgrass.ui.MainActivity;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.FileDescriptor;
 import java.io.IOException;
 import java.io.InputStream;
@@ -68,6 +70,87 @@ public class Utility {
             sb.append(list[list.length - 1]);
             return sb.toString();
         }
+    }
+
+    // === Install storage hygiene ===
+    // A live install finishes within minutes; anything older than this is a leftover
+    // from a killed process that still holds a whole staged APK on the storage.
+    private static final long INSTALL_ARTIFACT_STALE_MS = 60L * 60 * 1000;
+    public static final String INSTALL_CACHE_APK = "direct-install-base.apk";
+    private static final String TAG_UTILITY_STORAGE = "Utility";
+
+    // Remember a PackageInstaller session this process created, so a later process
+    // can reclaim its staged data if this one dies before committing or abandoning.
+    public static void trackInstallSession(Context context, int sessionId) {
+        LocalStorageManager.getInstance().appendStringList(
+                LocalStorageManager.PREF_INSTALL_SESSIONS,
+                sessionId + "@" + System.currentTimeMillis());
+    }
+
+    public static void forgetInstallSession(Context context, int sessionId) {
+        String prefix = sessionId + "@";
+        List<String> keep = new ArrayList<>();
+        for (String entry : LocalStorageManager.getInstance()
+                .getStringList(LocalStorageManager.PREF_INSTALL_SESSIONS)) {
+            if (entry != null && !entry.startsWith(prefix)) keep.add(entry);
+        }
+        LocalStorageManager.getInstance().setStringList(
+                LocalStorageManager.PREF_INSTALL_SESSIONS, keep.toArray(new String[0]));
+    }
+
+    // Free the storage that killed installs leave behind: the badging copy of a
+    // direct APK install and staged PackageInstaller sessions of dead processes.
+    // Safe to call from both profiles at any time; fresh artifacts are kept.
+    public static void sweepStaleInstallArtifacts(Context context) {
+        long now = System.currentTimeMillis();
+
+        try {
+            File copy = new File(context.getCacheDir(), INSTALL_CACHE_APK);
+            if (copy.exists() && now - copy.lastModified() > INSTALL_ARTIFACT_STALE_MS
+                    && !copy.delete()) {
+                Log.w(TAG_UTILITY_STORAGE, "Could not delete the stale install APK copy");
+            }
+        } catch (RuntimeException e) {
+            Log.w(TAG_UTILITY_STORAGE, "Could not inspect the install APK copy", e);
+        }
+
+        PackageInstaller pi = null;
+        try {
+            pi = context.getPackageManager().getPackageInstaller();
+        } catch (RuntimeException e) {
+            Log.w(TAG_UTILITY_STORAGE, "PackageInstaller is unavailable for the sweep", e);
+        }
+
+        List<String> keep = new ArrayList<>();
+        for (String entry : LocalStorageManager.getInstance()
+                .getStringList(LocalStorageManager.PREF_INSTALL_SESSIONS)) {
+            if (entry == null) continue;
+            int separator = entry.lastIndexOf('@');
+            if (separator <= 0) continue;
+            int sessionId;
+            long created;
+            try {
+                sessionId = Integer.parseInt(entry.substring(0, separator));
+                created = Long.parseLong(entry.substring(separator + 1));
+            } catch (NumberFormatException ignored) {
+                continue;
+            }
+            if (now - created <= INSTALL_ARTIFACT_STALE_MS) {
+                keep.add(entry);
+                continue;
+            }
+            if (pi != null) {
+                try {
+                    pi.abandonSession(sessionId);
+                    Log.i(TAG_UTILITY_STORAGE, "Reclaimed stale install session " + sessionId);
+                } catch (RuntimeException e) {
+                    // The session may already be gone; dropping the entry is correct either way.
+                    Log.w(TAG_UTILITY_STORAGE, "Could not reclaim session " + sessionId, e);
+                }
+            }
+        }
+        LocalStorageManager.getInstance().setStringList(
+                LocalStorageManager.PREF_INSTALL_SESSIONS, keep.toArray(new String[0]));
     }
 
     // Affiliate an Intent to another profile (i.e. the Work profile that we manage)

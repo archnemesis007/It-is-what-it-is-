@@ -15,6 +15,8 @@ Stage 2 was approved for implementation on `arena/05725380-it-is-what-it-is`. Th
 
 The existing sandbox cloning/install flow, work profile, and manual GitHub Releases handoff are unchanged. Updates remain manual: **Settings → Check for updates** opens the release page; TouchGrass does not download or install its own APK.
 
+**Install storage hygiene:** a killed install used to leak its staged `PackageInstaller` session (holding the whole APK) and the badging copy in the cache. Sessions are now tracked and abandoned when staging fails or the process dies (a sweep runs at process start and before each install), and the badging copy is swept when stale. The progress dialog now closes and its session callback unregisters on every completion path.
+
 ## Validation status
 
 - Changed Java sources pass a Java syntax parse; XML resources, resource/manifest references, Python compilation, shell syntax, and `git diff --check` pass.

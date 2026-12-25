@@ -125,6 +125,11 @@ public class DummyActivity extends Activity {
     private DevicePolicyManager mPolicyManager = null;
     private String mInstallPackage = null;
     private boolean mInstallIsNewPackage = false;
+    // The Q+ install session this activity is staging, and its progress listener.
+    // Kept so a failed or abandoned install frees its staged APK data and UI.
+    private PackageInstaller.Session mInstallSession = null;
+    private int mInstallSessionId = -1;
+    private InstallationProgressListener mInstallListener = null;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -474,25 +479,84 @@ public class DummyActivity extends Activity {
     // Keep this case only for Q for now.
     private void actionInstallPackageQ(Uri uri, String[] split_apks) throws IOException {
         PackageInstaller pi = getPackageManager().getPackageInstaller();
+        // Reclaim the staged data of any install killed earlier before staging new data.
+        Utility.sweepStaleInstallArtifacts(this);
         PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
                 PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-        int sessionId = pi.createSession(params);
+        PackageInstaller.Session session = null;
+        try {
+            int sessionId = pi.createSession(params);
+            mInstallSessionId = sessionId;
+            Utility.trackInstallSession(this, sessionId);
 
-        // Show the progress dialog first
-        pi.registerSessionCallback(new InstallationProgressListener(this, pi, sessionId));
+            // Show the progress dialog first
+            mInstallListener = new InstallationProgressListener(this, pi, sessionId);
+            pi.registerSessionCallback(mInstallListener);
 
-        PackageInstaller.Session session = pi.openSession(sessionId);
-        doInstallPackageQ(uri, split_apks, session, () -> {
-            // We have finished piping the streams, show the progress as 10%
-            session.setStagingProgress(0.1f);
+            session = pi.openSession(sessionId);
+            mInstallSession = session;
+            doInstallPackageQ(uri, split_apks, session, () -> {
+                // We have finished piping the streams, show the progress as 10%
+                session.setStagingProgress(0.1f);
 
-            // Commit the session
-            Intent intent = new Intent(this, DummyActivity.class);
-            intent.setAction(PACKAGEINSTALLER_CALLBACK);
-            PendingIntent pendingIntent = PendingIntent.getActivity(this, 0,
-                    intent, PendingIntent.FLAG_MUTABLE);
-            session.commit(pendingIntent.getIntentSender());
-        });
+                // Commit the session
+                Intent intent = new Intent(this, DummyActivity.class);
+                intent.setAction(PACKAGEINSTALLER_CALLBACK);
+                PendingIntent pendingIntent = PendingIntent.getActivity(this, 0,
+                        intent, PendingIntent.FLAG_MUTABLE);
+                session.commit(pendingIntent.getIntentSender());
+            });
+        } catch (IOException | RuntimeException e) {
+            Log.e("DummyActivity", "Could not stage the APK install", e);
+            // A half-open session would keep its (possibly complete) staged APK on
+            // the storage forever. Abandon it and tell the caller the install failed.
+            if (session != null) {
+                installFailed(session);
+            } else {
+                if (mInstallSessionId != -1) {
+                    try {
+                        pi.abandonSession(mInstallSessionId);
+                    } catch (RuntimeException ignored) {
+                    }
+                }
+                stopInstallUi();
+                appInstallFinished(Activity.RESULT_CANCELED);
+            }
+        }
+    }
+
+    // Abandon a session whose staging failed so Android frees its staged data,
+    // then answer the caller as canceled instead of leaving it waiting.
+    private void installFailed(PackageInstaller.Session session) {
+        try {
+            session.abandon();
+        } catch (RuntimeException e) {
+            Log.w("DummyActivity", "Could not abandon the failed install session", e);
+        }
+        try {
+            session.close();
+        } catch (RuntimeException ignored) {
+        }
+        mInstallSession = null;
+        stopInstallUi();
+        appInstallFinished(Activity.RESULT_CANCELED);
+    }
+
+    // Detach the install progress UI and forget the session tracking. Idempotent.
+    private void stopInstallUi() {
+        if (mInstallListener != null) {
+            try {
+                getPackageManager().getPackageInstaller().unregisterSessionCallback(mInstallListener);
+            } catch (RuntimeException ignored) {
+            }
+            mInstallListener.stop();
+            mInstallListener = null;
+        }
+        if (mInstallSessionId != -1) {
+            Utility.forgetInstallSession(this, mInstallSessionId);
+            mInstallSessionId = -1;
+        }
+        mInstallSession = null;
     }
 
     // The background part of the installation process on Q (reading APKs etc)
@@ -508,6 +572,7 @@ public class DummyActivity extends Activity {
         }
 
         new Thread(() -> {
+            boolean staged = true;
             for (Uri uri : uris) {
                 try (InputStream is = getContentResolver().openInputStream(uri);
                      OutputStream os = session.openWrite(UUID.randomUUID().toString(), 0, is.available())
@@ -515,11 +580,25 @@ public class DummyActivity extends Activity {
                     Utility.pipe(is, os);
                     session.fsync(os);
                 } catch (IOException e) {
-
+                    // Committing a partially staged APK would fail anyway while the
+                    // staged data stays behind. Stop and abandon the session instead.
+                    Log.e("DummyActivity", "Could not stage " + uri, e);
+                    staged = false;
+                    break;
                 }
             }
 
-            runOnUiThread(callback);
+            runOnUiThread(() -> {
+                if (staged) {
+                    callback.run();
+                    // The committed session lives on in the system; only the local
+                    // handles must be released.
+                    session.close();
+                    mInstallSession = null;
+                } else {
+                    installFailed(session);
+                }
+            });
         }).start();
     }
 
@@ -551,6 +630,9 @@ public class DummyActivity extends Activity {
     }
 
     private void appInstallFinished(int resultCode) {
+        // Release the progress dialog, the session callback and the session tracking
+        // on every completion path (the committed session notifies onFinished too).
+        stopInstallUi();
         if (resultCode == RESULT_OK && mInstallIsNewPackage && mInstallPackage != null) {
             if (!PrivacyController.denyPermissionsForNewApp(this, mInstallPackage)) {
                 Toast.makeText(this, R.string.permission_new_app_failed, Toast.LENGTH_LONG).show();

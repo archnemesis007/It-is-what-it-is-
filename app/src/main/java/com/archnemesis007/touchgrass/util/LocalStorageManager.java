@@ -21,6 +21,7 @@ public class LocalStorageManager {
     public static final String PREF_INTERNET_PASS_LIST = "internet_pass_list";
     public static final String PREF_AUTO_FREEZE_SCOPE = "auto_freeze_scope";
     public static final String PREF_SHARE_CLIPBOARD = "share_clipboard";
+    public static final String PREF_INSTALL_SESSIONS = "install_sessions";
 
     private static final String LIST_DIVIDER = ",";
 

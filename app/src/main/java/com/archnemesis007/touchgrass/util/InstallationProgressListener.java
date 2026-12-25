@@ -22,6 +22,7 @@ public class InstallationProgressListener extends PackageInstaller.SessionCallba
     // however, this class will remove itself once the session has been finished.
     public InstallationProgressListener(Activity activity, PackageInstaller pi, int sessionId) {
         mPi = pi;
+        mSessionId = sessionId;
 
         ViewGroup layout = (ViewGroup) LayoutInflater.from(activity)
                 .inflate(R.layout.progress_dialog, (ViewGroup) activity.getWindow().getDecorView(), false);
@@ -63,5 +64,14 @@ public class InstallationProgressListener extends PackageInstaller.SessionCallba
 
         mDialog.hide();
         mPi.unregisterSessionCallback(this);
+    }
+
+    // Dismiss the dialog when the activity ends without an onFinished callback,
+    // e.g. when the caller gives up on a failed or abandoned session.
+    public void stop() {
+        try {
+            mDialog.dismiss();
+        } catch (RuntimeException ignored) {
+        }
     }
 }

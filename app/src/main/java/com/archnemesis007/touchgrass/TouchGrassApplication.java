@@ -11,6 +11,7 @@ import java.util.List;
 import com.archnemesis007.touchgrass.services.SandboxService;
 import com.archnemesis007.touchgrass.util.LocalStorageManager;
 import com.archnemesis007.touchgrass.util.SettingsManager;
+import com.archnemesis007.touchgrass.util.Utility;
 
 public class TouchGrassApplication extends Application {
     private final List<ServiceConnection> mSandboxServiceConnections = new ArrayList<>();
@@ -20,6 +21,9 @@ public class TouchGrassApplication extends Application {
         super.onCreate();
         LocalStorageManager.initialize(this);
         SettingsManager.initialize(this);
+        // A killed install leaves a staged APK or a badging copy behind; free it at
+        // process start in whichever profile we are running in.
+        Utility.sweepStaleInstallArtifacts(this);
     }
 
     // The sandbox side (foreground) keeps every connection: each DummyActivity waits for its own
