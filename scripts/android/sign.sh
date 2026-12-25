@@ -22,11 +22,11 @@ if [[ -f $certificate ]]; then
   node scripts/android/key.mjs "$work"
 else
   # A second certificate would cut everyone off from updates.
-  if gh release list --limit 200 --json tagName --jq '.[].tagName' | grep -q '^carousel-studio-'; then
+  if gh release list --limit 200 --json tagName --jq '.[].tagName' | grep -Eq '^(carousel-studio|seamless)-'; then
     fail "Certificate missing" "$certificate was deleted. Restore it from the history of this repository."
   fi
   node scripts/android/key.mjs "$work"
-  openssl req -x509 -new -key "$work/key.pem" -sha256 -days 10957 -subj '/CN=Carousel Studio' \
+  openssl req -x509 -new -key "$work/key.pem" -sha256 -days 10957 -subj '/CN=seamless' \
     -out "$work/certificate.crt"
   cp "$work/certificate.crt" "$certificate"
   git add "$certificate"

@@ -1,6 +1,9 @@
 /**
  * Proves on an emulator that updating keeps everyone's work: installs the older app, makes a draft with a
- * photo, installs the newer app over it, and checks that nothing changed. Also tries what only the Android
+ * photo, installs the newer app over it, and checks that nothing changed. When the older app is Carousel
+ * Studio and the newer is seamless, installing over it is impossible (the rename changed the app's id, so
+ * Android sees a new app), and the draft crosses in a backup file instead, which is checked too. Also tries
+ * what only the Android
  * app can do. Nothing is published unless this passes.
  *
  * node test-update.mjs <older.apk> <newer.apk>
@@ -10,7 +13,12 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { _android } from '@playwright/test'
 
-const APP = 'app.seamless.carouselstudio'
+/** seamless, and the app it replaced in 0.1.8 when it was renamed. The older APK in a run may be either
+ * the last seamless release (a normal update) or the last Carousel Studio one (the rename). */
+const OLD_APP = 'app.seamless.carouselstudio'
+const OLD_NAME = 'Carousel Studio'
+const APP = 'com.archnemesis007.seamless'
+const APP_NAME = 'seamless'
 const [older, newer] = process.argv.slice(2)
 const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 2 ** 26 })
 const pause = (ms) => new Promise((done) => setTimeout(done, ms))
@@ -26,18 +34,18 @@ const screen = (name) =>
     execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 2 ** 26 }),
   )
 
-const version = () => {
-  const text = adb('shell', 'dumpsys', 'package', APP)
+const version = (pkg = APP) => {
+  const text = adb('shell', 'dumpsys', 'package', pkg)
   return { code: Number(/versionCode=(\d+)/.exec(text)[1]), name: /versionName=(\S+)/.exec(text)[1] }
 }
 
-async function start() {
-  adb('shell', 'am', 'start', '-W', '-n', `${APP}/.MainActivity`)
+async function start(pkg = APP) {
+  adb('shell', 'am', 'start', '-W', '-n', `${pkg}/.MainActivity`)
   // A new connection each time: the page belongs to the process that was just started.
   const [device] = await _android.devices()
-  const page = await (await device.webView({ pkg: APP }, { timeout: 60_000 })).page()
+  const page = await (await device.webView({ pkg }, { timeout: 60_000 })).page()
   page.setDefaultTimeout(30_000)
-  await page.getByRole('heading', { name: 'Carousel Studio' }).waitFor()
+  await page.getByRole('heading', { name: pkg === OLD_APP ? OLD_NAME : APP_NAME }).waitFor()
   return { device, page, button: (name) => page.getByRole('button', { name, exact: true }) }
 }
 
@@ -119,7 +127,7 @@ async function backUpAndRestore(app) {
   app = await start()
   assert.deepEqual((await stored(app.page)).projects, [])
   await app.button('Restore').click()
-  const backup = /^Carousel-Studio-.*\.carousel$/
+  const backup = /^(Carousel-Studio|seamless)-.*\.carousel$/
   if (!(await tap(backup, 5))) {
     await tap(/^Show roots$/)
     await tap(/^Downloads$/)
@@ -133,11 +141,49 @@ async function backUpAndRestore(app) {
   return restored
 }
 
+/** The rename case: the new app has a new id, so it installs alongside the old one, empty. The draft
+ * crosses over the only way it can, in a backup file, and the old app is removed only after that works.
+ * The page is on the home screen, in the old app. */
+async function moveByBackup(app) {
+  await app.button('Back up').click()
+  await app.button('Save backup').click()
+  await app.page.getByText('to your Downloads folder').waitFor()
+  screen('7-backed-up')
+  await app.device.close()
+
+  adb('install', newer)
+  app = await start(APP)
+  assert.deepEqual((await stored(app.page)).projects, [])
+  await app.button('Restore').click()
+  const backup = /^(Carousel-Studio|seamless)-.*\.carousel$/
+  if (!(await tap(backup, 5))) {
+    await tap(/^Show roots$/)
+    await tap(/^Downloads$/)
+    assert(await tap(backup), 'The backup is not in the file picker')
+  }
+  await app.page.getByText('Restored 1 draft.').waitFor()
+  await previews(app.page)
+  screen('8-restored')
+  const restored = await stored(app.page)
+  // The restored draft has to open and export in the new app too.
+  await app.button('Open Untitled carousel').click()
+  await app.page.locator('canvas').first().waitFor()
+  await pause(2000)
+  screen('6-after-update')
+  await app.button('Export').click()
+  await app.button('Save to gallery').isEnabled()
+  await app.page.getByText('All 3 slides').waitFor()
+  await app.button('Close').click()
+  adb('uninstall', OLD_APP)
+  return restored
+}
+
 async function run() {
   adb('install', older)
-  const before = version()
-  console.log('Older version:', before)
-  let app = await start()
+  const beforePkg = adb('shell', 'pm', 'path', OLD_APP).includes('package:') ? OLD_APP : APP
+  const before = version(beforePkg)
+  console.log('Older version:', before, beforePkg)
+  let app = await start(beforePkg)
 
   await app.button('New blank').click()
   await app.button('Create').click()
@@ -174,7 +220,7 @@ async function run() {
   console.log(rows)
   const saved = [...rows.matchAll(/_id=(\d+), _display_name=([^,]+), relative_path=([^,]+), is_pending=(\d), _size=(\d+)/g)]
     .map(([, id, name, folder, pending, size]) => ({ id: +id, name, folder, pending, size: +size }))
-    .filter(({ folder }) => folder === 'Pictures/Carousel Studio/')
+    .filter(({ folder }) => folder === `Pictures/${beforePkg === OLD_APP ? OLD_NAME : APP_NAME}/`)
     .sort((a, b) => b.id - a.id)
   assert.deepEqual(
     saved.map(({ name }) => name),
@@ -199,6 +245,25 @@ async function run() {
   const drafts = await stored(app.page)
   assert.equal(drafts.projects.length, 1)
   assert.equal(drafts.photos.length, 1)
+  // The newer version may have upgraded the draft's format, so only what never changes is compared below.
+  const essence = ({ projects }) =>
+    projects.map(({ id, name, updatedAt, doc }) => [id, name, updatedAt, doc.elements.length])
+  if (beforePkg !== APP) {
+    const restored = await moveByBackup(app)
+    assert.deepEqual(restored.photos, drafts.photos)
+    assert.deepEqual(essence(restored), essence(drafts))
+    const after = version(APP)
+    console.log('Newer version:', after)
+    assert(after.code > before.code)
+    console.log(
+      `::notice title=Update tested::${before.name} (${before.code}, ${OLD_APP}) to ${after.name} (${after.code}, ${APP}): ` +
+        `the app changed its id, so ${drafts.projects.length} draft and ${drafts.photos.length} photo were carried over ` +
+        `by a backup made in the old app and restored in the new one. ` +
+        `Saved to the gallery: ${saved.map(({ name, size }) => `${name} ${size}`).join(', ')}. ` +
+        `Home previews of drafts and templates: ${home}`,
+    )
+    return
+  }
   await pressBack()
   assert.doesNotMatch(
     adb('shell', 'dumpsys', 'activity', 'activities').match(/ResumedActivity.*/g)?.join() ?? '',
@@ -226,9 +291,6 @@ async function run() {
   await app.button('Close').click()
   const restored = await backUpAndRestore(app)
   assert.deepEqual(restored.photos, drafts.photos)
-  // The newer version may have upgraded the draft's format, so only what never changes is compared.
-  const essence = ({ projects }) =>
-    projects.map(({ id, name, updatedAt, doc }) => [id, name, updatedAt, doc.elements.length])
   assert.deepEqual(essence(restored), essence(drafts))
   console.log(
     `::notice title=Update tested::${before.name} (${before.code}) to ${after.name} (${after.code}): ` +

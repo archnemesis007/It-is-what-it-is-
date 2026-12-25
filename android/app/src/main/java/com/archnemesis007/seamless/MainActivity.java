@@ -1,4 +1,4 @@
-package app.seamless.carouselstudio;
+package com.archnemesis007.seamless;
 
 import android.os.Bundle;
 import androidx.activity.OnBackPressedCallback;

@@ -90,6 +90,15 @@ any that no draft uses.
 | Open Instagram with `instagram://library` | Share sheet; native gallery save later | A web page cannot save to the gallery or pass files through that link                                                                              |
 | Konva filters for adjustments             | A shared "bake" step (above)           | Konva re-filters on the CPU whenever a node changes size, and exports blurry unless every cache is rebuilt                                         |
 
+**The app was renamed seamless in 0.1.8, with a new id.** A name and a logo are easy to change and drafts
+follow. An Android id is not: `com.archnemesis007.seamless` (was `app.seamless.carouselstudio`) is a new
+app to Android, so it installs alongside the old one and starts empty, and existing drafts cross only
+through a backup file. `scripts/android/test-update.mjs` proves that crossing for the rename release and a
+plain install-over for every release after. The signing key did not change: same password, same seed in
+`key.mjs`, same certificate in `android/`. Internal storage names (the `carousel-studio` database, the
+`carousel-studio-app-` cache prefix) stayed as they are; nothing is gained by renaming invisible strings,
+and the database name must never change anyway.
+
 ## Traps
 
 **Canvas size.** iOS before 18 returns a blank canvas, without an error, above

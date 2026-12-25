@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Carousel Studio</string>
+    <string name="app_name">seamless</string>
     <string name="share_slides">Share slides</string>
     <string name="share_backup">Send a copy of the backup</string>
 </resources>

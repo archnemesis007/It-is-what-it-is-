@@ -38,10 +38,13 @@ build the backup file (step 24) first.
 ## The Android app (APK)
 
 GitHub makes an APK after every push that changes the app, in about 6 to 7 minutes. It appears under
-**Releases** as "Carousel Studio 0.1.x". Anyone can download it, as this repository is public.
+**Releases** as "seamless 0.1.x". Anyone can download it, as this repository is public.
 
 **Install:** open the release on an Android phone (Android 10 or newer), download the APK and open it. Allow
 your browser to install apps if asked. If Play Protect warns about an unknown app, choose to install anyway.
+The one exception is the first seamless release: it replaced Carousel Studio with a new app id, so it
+installs alongside the old app instead of over it. Back up in Carousel Studio, restore in seamless, then
+uninstall Carousel Studio. Every seamless release after that installs over seamless as usual.
 
 **Update:** do the same with the newer APK. Android puts it over the old one and keeps every draft. Never
 uninstall first. If you do uninstall, tick **Keep app data** when Android offers it.

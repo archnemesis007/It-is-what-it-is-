@@ -49,7 +49,7 @@ test('a backup brings every draft and photo back, and never replaces anything', 
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Save backup' }).click(),
   ])
-  expect(download.suggestedFilename()).toMatch(/^Carousel-Studio-\d{4}-\d\d-\d\d-\d{4}\.carousel$/)
+  expect(download.suggestedFilename()).toMatch(/^seamless-\d{4}-\d\d-\d\d-\d{4}\.carousel$/)
   const buffer = await readFile(await download.path())
   const file = { name: 'b.carousel', mimeType: 'application/octet-stream', buffer }
 

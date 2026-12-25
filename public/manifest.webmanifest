@@ -1,6 +1,6 @@
 {
-  "name": "Carousel Studio",
-  "short_name": "Carousel Studio",
+  "name": "seamless",
+  "short_name": "seamless",
   "description": "Design one continuous canvas and export it as a seamless Instagram carousel.",
   "start_url": "./",
   "scope": "./",

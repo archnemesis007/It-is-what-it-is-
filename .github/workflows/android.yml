@@ -91,7 +91,7 @@ jobs:
       - name: Get the version people have now
         run: |
           tag=$(gh release list --limit 200 --json tagName,createdAt \
-            --jq '[.[] | select(.tagName | startswith("carousel-studio-"))] | max_by(.createdAt) | .tagName // empty')
+            --jq '[.[] | select(.tagName | startswith("carousel-studio-") or startswith("seamless-"))] | max_by(.createdAt) | .tagName // empty')
           if [[ -n $tag ]]; then gh release download "$tag" --pattern '*.apk' --output signed/older.apk --clobber; fi
           echo "Updating from ${tag:-a build of the same code, as nothing is published yet}"
         env:
@@ -110,7 +110,7 @@ jobs:
           ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: node scripts/android/test-update.mjs signed/older.apk "signed/Carousel-Studio-${{ needs.build.outputs.version }}.apk"
+          script: node scripts/android/test-update.mjs signed/older.apk "signed/Seamless-${{ needs.build.outputs.version }}.apk"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -154,10 +154,10 @@ jobs:
           path: signed
       # Never the "latest" release: other apps published here look for their own updates there.
       - run: |
-          gh release create "carousel-studio-$VERSION" "signed/Carousel-Studio-$VERSION.apk" \
+          gh release create "seamless-$VERSION" "signed/Seamless-$VERSION.apk" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
-            --title "Carousel Studio $VERSION" \
-            --notes 'Download the APK on an Android phone (Android 10 or newer) and open it. If you have an older version, install this over it: your drafts stay. Do not uninstall first.'
+            --title "seamless $VERSION" \
+            --notes 'Download the APK on an Android phone (Android 10 or newer) and open it. If seamless is already installed, install this over it: your drafts stay. seamless replaced the old Carousel Studio app with a new name, logo and app id, so the first seamless release installs alongside Carousel Studio instead of over it; anything made in Carousel Studio stays in that app unless it is backed up and restored in seamless, after which Carousel Studio can be uninstalled.'
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.build.outputs.version }}

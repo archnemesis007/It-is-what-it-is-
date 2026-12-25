@@ -1,6 +1,6 @@
 {
-  "appId": "app.seamless.carouselstudio",
-  "appName": "Carousel Studio",
+  "appId": "com.archnemesis007.seamless",
+  "appName": "seamless",
   "webDir": "dist",
   "loggingBehavior": "none",
   "server": { "androidScheme": "https", "hostname": "localhost" },

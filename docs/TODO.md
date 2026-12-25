@@ -27,7 +27,7 @@ Up to date for version 0.1.7. Steps 1 to 19 and step 24 of 29 are done. Details 
 
 ### Decide, when you are ready
 
-- [ ] The app's name. "Carousel Studio" is a placeholder.
+- [x] The app's name. It is now "seamless", with a new logo and app id (0.1.8).
 - [ ] Stickers, fonts, frames or looks to remove.
 - [ ] Whether you also want a website version. It needs GitHub Pages turned on.
 - [ ] Android only, or iPhone as well. An iPhone app needs a paid Apple developer account.

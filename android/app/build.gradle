@@ -1,11 +1,12 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "app.seamless.carouselstudio"
+    namespace = "com.archnemesis007.seamless"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        // Never change this: to Android it would be a different app, without anyone's drafts.
-        applicationId "app.seamless.carouselstudio"
+        // seamless has had this id since 0.1.8, when it replaced Carousel Studio. Never change it
+        // casually: to Android a different id is a different app, and its drafts stay behind in this one.
+        applicationId "com.archnemesis007.seamless"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Set by .github/workflows/android.yml. Android installs an update only if its code is higher.

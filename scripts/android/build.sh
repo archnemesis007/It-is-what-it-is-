@@ -27,12 +27,12 @@ assemble() {
   cp android/app/build/outputs/apk/release/app-release-unsigned.apk "unsigned/$3"
 }
 assemble $((now - 1)) "$VERSION_NAME-older" older.apk
-assemble "$now" "$VERSION_NAME" "Carousel-Studio-$VERSION_NAME.apk"
+assemble "$now" "$VERSION_NAME" "Seamless-$VERSION_NAME.apk"
 
 # The promise that photos never leave the phone rests on this.
 tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -1)
-"$tools/aapt2" dump permissions "unsigned/Carousel-Studio-$VERSION_NAME.apk"
-if "$tools/aapt2" dump permissions "unsigned/Carousel-Studio-$VERSION_NAME.apk" | grep -q 'permission.INTERNET'; then
+"$tools/aapt2" dump permissions "unsigned/Seamless-$VERSION_NAME.apk"
+if "$tools/aapt2" dump permissions "unsigned/Seamless-$VERSION_NAME.apk" | grep -q 'permission.INTERNET'; then
   echo '::error title=Internet permission::A library added the INTERNET permission. Remove it.'
   exit 1
 fi

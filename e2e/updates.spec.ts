@@ -80,7 +80,7 @@ test('works offline, then updates when asked without losing drafts', async ({ pa
   // What happens when someone returns to the app.
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
   await expect(page.getByRole('button', { name: 'Update' })).toBeVisible()
-  await expect(page).toHaveTitle('Carousel Studio')
+  await expect(page).toHaveTitle('seamless')
 
   await page.getByRole('button', { name: 'Update' }).click()
   await expect(page).toHaveTitle('Version two')

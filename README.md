@@ -1,8 +1,7 @@
-# Carousel Studio
+# seamless
 
 A seamless Instagram carousel maker in the style of SCRL. You design on **one continuous canvas**;
-the app cuts it into 1080 px slides when you export. "Carousel Studio" is a placeholder name, set in
-`src/config/app.ts`.
+the app cuts it into 1080 px slides when you export. The name is set in `src/config/app.ts`.
 
 ## Run it
 
