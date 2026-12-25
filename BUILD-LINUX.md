@@ -4,7 +4,20 @@ The copy in this repository builds the same two binaries as upstream: `QUANT` (W
 `quant-linux` (Linux). Only the Linux binary can be built here — the Windows one needs MSVC and
 the Windows SDK C++/WinRT headers.
 
-## Why there is no compiled binary in this repo yet
+## Status: the CI build is green
+
+Run [`51817912634`](https://github.com/archnemesis007/It-is-what-it-is-/actions/runs/51817912634)
+on this branch (`9adcd71`) completed in **6 minutes** and produced
+`QUANT-linux-x86_64` (8 MB zip, AppImage inside) as an artifact — download it from the
+run's **Artifacts** panel. That run did the whole chain: preflight, `cargo test --lib`,
+`cargo test --bin quant-linux` (55 passed, 8 ignored), release build, AppImage via
+linuxdeploy, `--version` and `--list-tools` on the AppImage, a window screenshot under
+Xvfb, and a second launch on Ubuntu 24.04. The `Windows` workflow also passes on the same
+commit (`cargo check --all-targets` plus four test binaries on `windows-latest`).
+
+Building locally is still the fastest loop; the section below explains both routes.
+
+## Why there is no compiled binary in this repo
 
 This sandbox has no Rust toolchain and can reach only `github.com`, `api.github.com`,
 `registry.npmjs.org` and `pypi.org`. `static.rust-lang.org` (rustup) and
@@ -82,7 +95,18 @@ binary out. The container has no display or sound server, so run the binary on t
 | `node ui/bridge.test.cjs` | not a standalone test — it reads a JSON config (TLS cert/key, relay, html, script) from stdin and is driven by the Rust test in `src/connect.rs` |
 | Windows-API audit of the Linux closure (`linux_main.rs`, `linux_app.rs`, `symbols.rs`, `src/linux/*`, `lib.rs` + its modules) | clean — every `windows`/`windows_sys` use in `src/system.rs`, `src/document.rs` and `src/engine.rs` sits inside `#[cfg(windows)]` modules, so it cannot reach the Linux build |
 | `bash -n scripts/*.sh`, workflow YAML parse | parse clean |
-| `cargo build` | **not possible here** (no toolchain, no crates.io) |
+| `cargo build` | **not possible in the sandbox** (no toolchain, no crates.io) — done on GitHub Actions instead, see Status above |
+
+## Two changes this copy needed to build
+
+1. `src/linux/vision.rs` — the two tesseract tests OCR `docs/tools/ytvideo.png` and
+   `unwrap()` it. This tree has no screenshots, so both panicked; they now return early when
+   the image is absent. Put the file (or the whole `docs/tools/` folder) back and the tests
+   run for real again.
+2. `.github/workflows/linux.yml` — added the toolchain step (edition 2024 needs a recent
+   stable), a cargo cache, a 60 min timeout, the preflight step, and failure annotations so
+   test failures are readable from the check run; the test step uses `set +e` because
+   Actions runs bash with `-e` and would otherwise exit before printing anything.
 
 ## After the first successful build
 
