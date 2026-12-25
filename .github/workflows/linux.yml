@@ -1,7 +1,9 @@
 name: Linux build
 
 on:
+  # Tag pushes are handled by release-linux.yml; do not build twice.
   push:
+    branches: ["**"]
   pull_request:
   workflow_dispatch:
 
