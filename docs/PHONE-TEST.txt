@@ -1,31 +1,27 @@
 SEAMLESS: PHONE TEST
-For version 0.1.13. Takes about 30 minutes.
-New in this version: opening and scrolling through every template no
-longer grows the app's user data by megabytes. The template pictures
-themselves were never saved (they are drawn in memory while you scroll);
-the growth was the WebView's HTTP cache of the app's own bundled fonts
-and scripts, which Android counts as user data. That cache is now off
-and is cleared when the app starts. (There is no 0.1.12: that build
-failed to compile, so 0.1.13 is the next number.)
-Already did the test for 0.1.11? Only parts 1 and 15 are new.
+For version 0.1.13. One complete test of the app as it is now.
+Takes about 30 minutes. This replaces all the older test files.
 
 HOW TO USE THIS
 - Put Y (works), N (broken) or S (works but slow) in each [ ].
 - Add a few words next to anything that is not Y.
-- Short on time? Do parts 1, 2, 3, 9, 11, 13, 14 and 15. They matter most.
+- Short on time? Do parts 1, 2, 3, 8 and 9. They matter most.
 - Send this file back in the chat, with screenshots of problems.
-  Crop out faces, names and messages first.
+  Crop out faces, names and message text out of screenshots first.
 
 Phone and Android version (optional):
 
 
-1. INSTALL OR UPDATE
-[ ] The APK installs over seamless 0.1.11. Your drafts are still there.
-    (First install instead? It goes next to Carousel Studio, opens empty,
-    and Carousel Studio can be deleted: you made nothing in it.)
+1. INSTALL
+[ ] The APK installs over the seamless you have. Your drafts are
+    still there.
+    (First install instead? It goes next to Carousel Studio because
+    the app id changed in 0.1.8. It opens empty; delete Carousel
+    Studio once seamless works, as you made nothing in it.)
 [ ] The icon is the purple-pink-orange logo, named "seamless"
-[ ] The bottom of the home screen (scroll down) says Version 0.1.13 and
-    "Works fully offline; the app has no internet permission."
+[ ] The home screen heading says "seamless" (lowercase, on purpose)
+[ ] Scroll to the bottom of the home screen: it says Version 0.1.13
+    and "Works fully offline; the app has no internet permission."
 [ ] Nothing is hidden behind the clock, camera hole or bottom bar
 
 2. MAKE A CAROUSEL
@@ -37,10 +33,12 @@ Phone and Android version (optional):
 [ ] Undo and Redo work
 
 3. SAVE AND POST
-[ ] Export, then "Save to gallery". The slides are in your gallery.
+[ ] Export, then "Save to gallery". The slides are in your gallery,
+    in a folder called seamless.
 [ ] In Instagram, select them in number order. The order is right.
 [ ] A photo across two slides joins with no gap or line
-[ ] Photos and text look sharp, not blurry
+[ ] Photos and text look sharp, not blurry, including a large photo
+    zoomed in inside a frame
 [ ] Export, then "Share", opens the phone's share menu
 
 4. PHOTO TOOLS (tap a photo first)
@@ -52,47 +50,87 @@ Phone and Android version (optional):
 [ ] Frame: try a few shapes. Any that look wrong?
 [ ] Shadow: turn it on and change the sliders
 
-5. TEXT
+5. TEXT AND FONTS
 [ ] Bold, italic, underline and strikethrough
 [ ] UPPER, lower and Title
 [ ] Justify on a long sentence
 [ ] Outline: move Thickness, change the colour
 [ ] Shadow on text
 [ ] The keyboard does not hide what you are typing
-[ ] If you write in another language, it shows correctly
-
-6. FONTS AND CURVED TEXT
 [ ] Edit text, then Font. The list opens quickly and scrolls smoothly.
-[ ] "Add a font file" with a .ttf or .otf from your phone. The text
-    changes to it.
-[ ] Close the app completely and reopen the draft. It still has your font.
+[ ] "Add a font file" with a .ttf or .otf from your phone.
+    The text changes to it.
+[ ] Close the app completely and reopen the draft. It still has
+    your font.
 [ ] Curve, then Curved. Move Bend from one end to the other.
     Does it lag?
 [ ] Curve, then Stacked
 [ ] Edit text, then Gradient. Change both colours and the direction.
 [ ] Export curved text. The saved picture matches the screen.
-[ ] If you write in another language, try it curved too
+[ ] If you write in another language, it shows correctly, curved too
+
+6. SHAPES, COLOURS AND THE PHOTO TRAY
+[ ] Shape: try Flower, Cloud, Speech bubble and Arrow
+[ ] Turn Fill off, so that only the outline is left
+[ ] "Turn into a photo frame", then Tray, and pick a photo you
+    imported earlier. It reuses it, no re-import needed.
+[ ] Background, then Gradient: add a colour, move Place, try Round
+[ ] In any colour list, tap the dropper and drag over the canvas.
+    The colour you let go on is used.
 
 7. STICKERS, OVERLAYS, BACKGROUNDS
 [ ] Stickers: add five. Any that look bad?
 [ ] Overlays: try one each of Light, Dust, Shadows and Paper
 [ ] Background: try a photo and a texture
 
-8. THE PHONE'S OWN BUTTONS
-[ ] Back closes one thing at a time, and never loses your work
-[ ] Switch to another app and return. Your draft is as you left it.
-[ ] Close the app completely and reopen it. The draft is still there.
+8. TEMPLATES
+[ ] Scroll through all 34 on the home screen. The pictures appear
+    before you reach them, and scrolling does not stutter.
+    Any you would remove?
+[ ] Search for "travel". Try the New, Picks and Love buttons.
+[ ] Tap the star on two, then Favourites
+[ ] Fill two templates with your own ordinary photos. Do they look good?
+[ ] New blank, then "Story" (one tall slide, one tap)
+[ ] Open a draft, then Templates in the bottom bar, then "Add".
+    Its slides come after yours.
+[ ] The bookmark under a draft saves it as a template. It is then
+    under Yours, with empty frames.
+[ ] Delete that saved template. Your drafts are untouched.
 
-9. BACKUP
-[ ] "Back up", then "Save backup". The file is in Downloads.
+9. BACKUP, OFFLINE AND APP SIZE
+Backup:
+[ ] "Back up", then "Save backup". The file is in Downloads and its
+    name starts with seamless- and ends with .carousel
 [ ] "Send a copy" to your cloud drive or computer
 [ ] Tap Restore and pick that file. It says the drafts were
     already here.
     PLEASE DO NOT uninstall the app or delete real drafts to test this.
 [ ] To test it fully: duplicate a draft, back up, delete the
     duplicate, then Restore. The duplicate comes back.
+Offline:
+[ ] In phone Settings, open Apps > seamless. Permissions shows no
+    Internet permission: the app cannot use mobile data or Wi-Fi.
+[ ] Mobile data usage for seamless shows 0 bytes.
+[ ] Aeroplane mode on: templates, photos and export all still work.
+[ ] Aeroplane mode off again.
+Size (write the numbers down; this is the part I most want back):
+[ ] User data before opening seamless: ______ MB
+[ ] Open seamless, leave the home screen for a minute (older
+    versions' full-size photos shrink once in the background),
+    then scroll through every template. User data after: ______ MB
+    It should have grown by well under the 11 MB seen before. A few
+    MB of Chromium code/GPU cache is normal and stops growing.
+[ ] Import the same photo twice (two frames, or twice into a draft).
+    The size grows by about one photo, not two: ______ MB
+[ ] Use the app for a bit, then check again: ______ MB
+    Growing slowly with each new photo is expected. Jumping by
+    several MB per photo is not.
 
-10. YOUR OPINION
+10. THE PHONE'S OWN BUTTONS, AND YOUR OPINION
+[ ] Back closes one thing at a time, and never loses your work
+[ ] Switch to another app and return. Your draft is as you left it.
+[ ] Close the app completely and reopen it. The draft is still there.
+
 Slowest thing:
 
 Ugliest thing:
@@ -101,62 +139,8 @@ Hardest thing to find or understand:
 
 One thing you want next:
 
-Stickers, fonts, frames or looks to remove:
+Templates, stickers, fonts, frames or looks to remove:
 
 Did the phone get hot, or did the app ever close by itself?
 
-11. NEW IN 0.1.7
-Templates
-[ ] Scroll through all 34 on the first screen. The pictures appear
-    before you reach them, and scrolling does not stutter.
-    Any you would remove?
-[ ] Search for "travel". Try the New, Picks and Love buttons.
-[ ] Tap the star on two, then Favourites
-[ ] Fill two templates with your own ordinary photos. Do they look good?
-[ ] New blank, then "Story"
-[ ] Open a draft, then Templates (in the bottom bar), then "Add".
-    Its slides come after yours.
-[ ] The bookmark under a draft saves it as a template. It is then
-    under Yours, with empty frames.
-Shapes and colours
-[ ] Shape: try Flower, Cloud, Speech bubble and Arrow
-[ ] Turn Fill off, so that only the outline is left
-[ ] "Turn into a photo frame", then Tray, and pick a photo
-[ ] Background, then Gradient: add a colour, move Place, try Round
-[ ] In any colour list, tap the dropper and drag over the canvas.
-    The colour you let go on is used.
-
-12. NEW IN 0.1.8 (THE RENAME)
-[ ] The app drawer icon is the purple-pink-orange logo, named seamless
-[ ] "seamless" is the heading on the home screen (lowercase, on purpose)
-[ ] Slides saved to the gallery are in the seamless folder
-[ ] A backup file is named seamless-...carousel
-[ ] Carousel Studio deleted (optional, once seamless works)
-Anything else still called by an old name?
-
-13. NEW IN 0.1.10 (OFFLINE ONLY)
-[ ] In phone Settings, open Apps > seamless. Permissions shows no
-    Internet permission: the app cannot use mobile data or Wi-Fi at all.
-[ ] Mobile data usage for seamless shows 0 bytes.
-[ ] Aeroplane mode on: templates, photos and export all still work.
-[ ] Aeroplane mode off again.
-
-14. NEW IN 0.1.11 (PHOTO SPACE)
-[ ] Note the size in Settings > Apps > seamless > App size / User data.
-    Open seamless and leave the home screen for a minute, then look again:
-    photos stored by older versions shrink once, so it should fall.
-[ ] Import the same photo twice (two frames, or twice into a draft).
-    The size grows by about one photo, not two.
-[ ] Export a slide using a large photo, zoomed in a frame. Still sharp?
-[ ] Use the app for a bit, then check the size again. Growing slowly with
-    each new photo is expected; jumping by several MB per photo is not.
-
-15. NEW IN 0.1.13 (WEBVIEW CACHE OFF)
-[ ] Settings > Apps > seamless: note User data. Open seamless, scroll
-    through every template, come back here: it should have grown by
-    well under the 11 MB seen before (a few MB of Chromium code/GPU
-    cache is normal and stops growing; your drafts and photos are the
-    rest).
-[ ] Tell me the before and after numbers.
-[ ] The app still opens at normal speed, and templates still appear
-    quickly while scrolling.
+Anything still called by an old name (Carousel Studio, etc.)?
