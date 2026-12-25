@@ -1,4 +1,4 @@
-import { BookmarkPlus, Copy, Plus, Trash2 } from 'lucide-react'
+import { BookmarkPlus, Copy, Plus, Settings, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { fitDocText } from '@/canvas/text'
@@ -75,6 +75,7 @@ export function HomeScreen() {
       <header className="flex items-center justify-between gap-2 py-4">
         <h1 className="text-lg leading-tight font-semibold">{APP_NAME}</h1>
         <div className="flex gap-2">
+          <IconButton icon={Settings} label="Settings" onClick={() => void navigate('/settings')} />
           <InstallButton />
           <Button variant="primary" onClick={() => setCreating(true)}>
             <Plus size={18} aria-hidden /> New blank
@@ -176,9 +177,7 @@ export function HomeScreen() {
         />
       </section>
 
-      <footer className="mt-16 text-xs text-muted">
-        Version {APP_VERSION}. Works fully offline; the app has no internet permission.
-      </footer>
+      <footer className="mt-16 text-xs text-muted">Version {APP_VERSION}</footer>
 
       {creating && (
         <CreateDialog

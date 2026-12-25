@@ -9,7 +9,7 @@
     "SystemBars": {
       "insetsHandling": "native",
       "initialViewportFitValueHint": "cover",
-      "style": "LIGHT"
+      "style": "DEFAULT"
     }
   }
 }

@@ -36,7 +36,8 @@ export async function saveTemplate(template: Project, thumbnail: Blob): Promise<
 export async function deleteTemplate(id: string): Promise<void> {
   const database = await db()
   await Promise.all([database.delete('templates', id), database.delete('thumbnails', id)])
-  await removeUnusedAssets()
+  // Freed at once: the user just deleted the only thing holding any of them.
+  await removeUnusedAssets(true)
 }
 
 async function list(store: 'projects' | 'templates'): Promise<Draft[]> {
@@ -77,25 +78,35 @@ export async function duplicateProject(id: string): Promise<void> {
 export async function deleteProject(id: string): Promise<void> {
   const database = await db()
   await Promise.all([database.delete('projects', id), database.delete('thumbnails', id)])
-  await removeUnusedAssets()
+  await removeUnusedAssets(true)
 }
 
 const DAY = 24 * 60 * 60 * 1000
 
 /**
- * Deletes photos no draft or saved template uses. Photos are shared between duplicated drafts, so they can only be
- * removed by checking every project. Recent ones are kept because an editor open in another tab may
- * still hold them in its undo history.
+ * Deletes photos no draft or saved template uses, and says how many went and how much they took as
+ * stored. Photos are shared between duplicated drafts, so they can only be removed by checking every
+ * project. Recent ones are normally kept because an editor open in another tab may still hold them in
+ * its undo history; force removes them at once (a deletion the user just made, or Settings asking).
+ * The database reclaims the pages a little later, so Android's size follows behind.
  */
-export async function removeUnusedAssets(): Promise<void> {
+export async function removeUnusedAssets(
+  force = false,
+): Promise<{ removed: number; bytes: number }> {
   const database = await db()
   const projects = [...(await database.getAll('projects')), ...(await database.getAll('templates'))]
   const used = new Set(projects.flatMap((project) => assetIdsIn(project.doc)))
+  let removed = 0
+  let bytes = 0
   for (const id of await database.getAllKeys('assets')) {
     if (used.has(id)) continue
     const asset = await database.get('assets', id)
-    if (asset && Date.now() - asset.createdAt > DAY) await database.delete('assets', id)
+    if (!asset || (!force && Date.now() - asset.createdAt <= DAY)) continue
+    bytes += asset.original.size + asset.proxy.size
+    await database.delete('assets', id)
+    removed++
   }
+  return { removed, bytes }
 }
 
 /** Brings storage back down when the home screen opens: shrinks oversized photo copies left by older

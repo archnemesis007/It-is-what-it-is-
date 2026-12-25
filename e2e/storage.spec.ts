@@ -126,3 +126,15 @@ test('a full-size photo stored by an older version is shrunk when the home scree
   // The record's size stays the upload's, for crop maths; only the stored pixels shrink.
   expect(asset).toMatchObject({ width: 3000, height: 2000, originalEdge: 2048 })
 })
+
+test('deleting a draft removes the photo only it used, straight away', async ({ page }) => {
+  await createBlank(page, 1)
+  await page
+    .getByTestId('photo-input')
+    .setInputFiles([await rampImage(page, 'draft.png', 800, 600)])
+  await expect(page.getByText('Saved on this device')).toBeVisible({ timeout: 30_000 })
+  await page.getByRole('button', { name: 'Back to drafts' }).click()
+  await page.getByRole('button', { name: 'Delete Untitled carousel' }).click()
+  await page.getByRole('button', { name: 'Delete draft' }).click()
+  await expect.poll(async () => (await storedAssets(page)).length, { timeout: 30_000 }).toBe(0)
+})

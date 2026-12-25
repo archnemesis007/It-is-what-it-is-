@@ -16,6 +16,24 @@
   --font-sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
 }
 
+:root {
+  color-scheme: light dark;
+}
+
+/* The same tokens, dark. The canvas keeps the user's own colours; only the interface around it changes. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-ink: #e9ebec;
+    --color-muted: #9aa4a9;
+    --color-line: #3a4145;
+    --color-panel: #171a1c;
+    --color-wash: #222729;
+    --color-workspace: #33393e;
+    --color-accent: #0d7a62;
+    --color-accent-strong: #0a6653;
+  }
+}
+
 @layer base {
   html,
   body,
