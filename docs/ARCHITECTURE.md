@@ -11,7 +11,7 @@ flowchart TD
   View --> Slice["renderSlice(rect, scale)<br/>hidden stage"]
   Slice --> Preview
   Slice --> Thumbnails
-  Slice --> Export["Export<br/>originals, 3x, one slide at a time"]
+  Slice --> Export["Export<br/>stored copies, 3x, one slide at a time"]
 ```
 
 **Stack:** React, TypeScript, Vite, Tailwind, Konva (`react-konva`), Zustand, IndexedDB (`idb`), JSZip.
@@ -53,13 +53,13 @@ such as Arabic, come apart on a curve.
 
 **Adjustments are baked, not filtered.** `bake` in `canvas/bake.ts` turns a photo and its settings into a
 new canvas with one WebGL shader. `useAdjusted` calls it inside `ElementView`, so the editor, preview,
-thumbnails and export all share it; the editor passes a proxy and export passes the original. It redraws
+thumbnails and export all share it; the editor passes a proxy and export passes the stored copy. It redraws
 only when the photo or a setting changes. Without WebGL 2 the panel says so. If a photo cannot be
 baked during export, the export stops instead of leaving it unadjusted. Never use `canvas.filter`, which
 Safari has long lacked.
 
 **Grain, blur and sharpen are sized by the photo.** `canvas/shaders.ts` measures them as fractions of the
-longest side, never in pixels, so a 1200 px proxy and a 4096 px original look the same. Blurs are worked
+longest side, never in pixels, so a 1200 px proxy and the capped stored copy look the same. Blurs are worked
 out on a smaller copy. The vignette follows the frame instead, so cropping cannot remove it.
 
 **A look is a name and an intensity.** `settingsOf` in `core/looks.ts` adds it to the photo's own
@@ -101,6 +101,14 @@ and the database name must never change anyway. The app also cannot reach a netw
 network permission in the manifest (a unit test and the build both fail if one appears, the build checking
 the merged manifest of the finished APK), and cleartext traffic refused by `network_security_config.xml`.
 There is nothing to fetch; fonts, templates and stickers are bundled.
+
+**Photos are stored once, capped.** Each imported photo keeps a 1200 px proxy for editing and a copy
+capped at a 2048 px longest edge for export, not the untouched upload: a phone photo can be several
+megabytes of pixels export never draws, and the user's gallery file is never modified. Importing the same
+file again reuses the stored copy, matched by the SHA-256 of the upload (records from before hashing
+match on size, dimensions and hash). Copies stored full-size by older versions are shrunk once, in place,
+when the home screen opens, and the same moment drops photos nothing uses that are over a day old. The
+record's width and height always stay the upload's, which crop maths depends on.
 
 ## Traps
 

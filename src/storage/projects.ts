@@ -2,6 +2,7 @@ import { assetIdsIn } from '@/core/elements'
 import { newId } from '@/core/factory'
 import { migrateProject } from '@/core/migrate'
 import { SCHEMA_VERSION, type Project } from '@/core/types'
+import { shrinkStoredOriginals } from './assets'
 import { db } from './db'
 
 export interface Draft {
@@ -95,6 +96,13 @@ export async function removeUnusedAssets(): Promise<void> {
     const asset = await database.get('assets', id)
     if (asset && Date.now() - asset.createdAt > DAY) await database.delete('assets', id)
   }
+}
+
+/** Brings storage back down when the home screen opens: shrinks oversized photo copies left by older
+ * versions, then drops unused photos that are past their day. */
+export async function tidyStorage(): Promise<void> {
+  await shrinkStoredOriginals()
+  await removeUnusedAssets()
 }
 
 /** Asks the browser not to evict drafts. Safari clears unprotected storage after 7 idle days. */

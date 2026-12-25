@@ -4,6 +4,10 @@ import { db, type AssetRecord } from './db'
 
 const PROXY_EDGE = 1200
 const PALETTE_EDGE = 64
+/** Longest edge of the copy kept for export. A phone photo is often 4000 px, but a slide is drawn at
+ * 1080 px and even a frame spanning several slides needs far less than the untouched file; keeping both
+ * could cost several megabytes per photo. */
+const STORED_EDGE = 2048
 
 export function drawScaled(
   source: ImageBitmap | HTMLCanvasElement,
@@ -44,15 +48,60 @@ export const canvasToBlob = (
     )
   })
 
+async function hashOf(blob: Blob): Promise<string> {
+  if (!crypto.subtle) return ''
+  const digest = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer())
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
+}
+
+/** The same photo imported again is the same stored photo, not another copy of it. */
+async function findDuplicate(
+  file: File,
+  width: number,
+  height: number,
+  hash: string,
+): Promise<AssetRecord | undefined> {
+  if (!hash) return undefined
+  for (const asset of await (await db()).getAll('assets')) {
+    if (asset.sourceHash) {
+      if (asset.sourceHash === hash) return asset
+    } else if (
+      // Records from before hashing: only a same-sized, same-shaped original can be the same file.
+      asset.original.size === file.size &&
+      asset.width === width &&
+      asset.height === height &&
+      (await hashOf(asset.original)) === hash
+    ) {
+      return asset
+    }
+  }
+  return undefined
+}
+
+/** JPEG for ordinary photos; formats that can be transparent stay as they are. */
+function imageType(type: string): string {
+  return type === 'image/jpeg' || type === 'image/png' || type === 'image/webp' ? type : 'image/png'
+}
+
 async function importPhoto(file: File): Promise<AssetRecord> {
   // createImageBitmap applies EXIF rotation, so width and height are as the user sees the photo.
   const bitmap = await createImageBitmap(file)
   try {
+    const hash = await hashOf(file)
+    const duplicate = await findDuplicate(file, bitmap.width, bitmap.height, hash)
+    if (duplicate) return duplicate
     const small = drawScaled(bitmap, PALETTE_EDGE)
     const { data } = small.getContext('2d')!.getImageData(0, 0, small.width, small.height)
+    const edge = Math.max(bitmap.width, bitmap.height)
     const asset: AssetRecord = {
       id: newId(),
-      original: file,
+      // Small enough already: keep the file itself. Larger: keep a capped copy (see STORED_EDGE).
+      original:
+        edge <= STORED_EDGE
+          ? file
+          : await canvasToBlob(drawScaled(bitmap, STORED_EDGE), imageType(file.type), 0.9),
+      storedEdge: Math.min(edge, STORED_EDGE),
+      sourceHash: hash || undefined,
       // PNG and WebP may be transparent, which JPEG would turn black.
       proxy: await canvasToBlob(
         drawScaled(bitmap, PROXY_EDGE),
@@ -90,6 +139,44 @@ export async function importPhotos(files: File[]): Promise<ImportResult> {
     }
   }
   return result
+}
+
+/**
+ * Older versions kept the untouched upload. Export never needs more than STORED_EDGE, so shrink those
+ * copies once, in place, and mark them. The record's width and height stay the upload's (crop maths
+ * depends on them); only the stored pixels get smaller. One at a time, and a photo this browser cannot
+ * decode is simply kept as it is.
+ */
+export async function shrinkStoredOriginals(): Promise<void> {
+  const database = await db()
+  for (const asset of await database.getAll('assets')) {
+    if (asset.storedEdge !== undefined && asset.storedEdge <= STORED_EDGE) continue
+    try {
+      const bitmap = await createImageBitmap(asset.original)
+      try {
+        const edge = Math.max(bitmap.width, bitmap.height)
+        if (edge <= STORED_EDGE) {
+          await database.put('assets', { ...asset, storedEdge: edge })
+        } else {
+          const copy = await canvasToBlob(
+            drawScaled(bitmap, STORED_EDGE),
+            imageType(asset.original.type),
+            0.9,
+          )
+          // A fallback encoding can come out larger (a photo typed as PNG); keep the file then.
+          await database.put('assets', {
+            ...asset,
+            original: copy.size < asset.original.size ? copy : asset.original,
+            storedEdge: STORED_EDGE,
+          })
+        }
+      } finally {
+        bitmap.close()
+      }
+    } catch {
+      // Keep the photo exactly as it is.
+    }
+  }
 }
 
 export type TrayPhoto = Pick<AssetRecord, 'id' | 'proxy'>

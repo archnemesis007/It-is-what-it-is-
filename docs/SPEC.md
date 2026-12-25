@@ -149,7 +149,7 @@ All M5, and a natural Pro feature.
 | ID  | Feature                                                              | Status                               |
 | --- | -------------------------------------------------------------------- | ------------------------------------ |
 | R1  | Auto-save after each edit and when the app is hidden                 | Built                                |
-| R2  | Small working copies while editing, originals on export              | Built                                |
+| R2  | Small working copies while editing, capped copies on export          | Built                                |
 | R3  | Old drafts keep opening after updates                                | Built                                |
 | R4  | Clear message for files that cannot be read, or when storage is full | Built                                |
 | R5  | Installs from a link, works offline, updates itself                  | Built, not yet tried on a real phone |

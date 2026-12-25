@@ -15,6 +15,7 @@ import {
   requestPersistence,
   saveProject,
   saveThumbnail,
+  tidyStorage,
   type Draft,
 } from '@/storage/projects'
 import { Button, IconButton } from '@/ui/Button'
@@ -49,6 +50,8 @@ export function HomeScreen() {
   )
   useEffect(() => {
     void refresh()
+    // In the background: oversized copies from older versions shrink, and unused photos past their day go.
+    void tidyStorage().catch(() => undefined)
   }, [refresh])
 
   const start = async (name: string, doc: Doc) => {

@@ -3,8 +3,15 @@ import type { Project } from '@/core/types'
 
 export interface AssetRecord {
   id: string
-  /** Untouched upload. Only read when exporting. */
+  /** Copy kept for exporting, longest edge capped (see assets.ts). The upload itself is never touched
+   * in the user's gallery, and width/height below stay the upload's, for crop maths. */
   original: Blob
+  /** Longest edge of `original` as stored, when known. Older records have neither added field; the
+   * tidy pass shrinks those once and marks them. */
+  storedEdge?: number
+  /** SHA-256 of the upload as imported, when this browser could make one. Importing the same photo
+   * again reuses the stored copy instead of keeping another. */
+  sourceHash?: string
   /** Small copy used while editing, so 20 phone photos do not exhaust mobile memory. */
   proxy: Blob
   /** Size of the original in px, after EXIF rotation. */

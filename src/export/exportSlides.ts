@@ -121,7 +121,8 @@ export async function renderThumbnail(
 ): Promise<Blob> {
   await loadDocFonts(doc)
   const size = artboardSize(doc)
-  const scale = Math.min(1, 540 / size.height)
+  // Both caps: a long panorama is only ever shown a few hundred px across, so its picture need not be either.
+  const scale = Math.min(1, 540 / size.height, 1440 / size.width)
   const canvas = renderSlice(doc, { x: 0, y: 0, ...size }, scale, photos, 'tone')
   return canvasToBlob(canvas, 'image/jpeg', 0.85)
 }
