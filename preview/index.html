@@ -482,7 +482,8 @@
                 <h4>Defaults</h4>
                 <div class="set-row"><span class="sic">▶</span><div><b>Default quality</b><span>720p recommended</span></div><span style="margin-left:auto;color:var(--text2)">›</span></div>
                 <div class="set-row"><span class="sic">●</span><div><b>Notifications</b><span>Progress notifications</span></div><button class="switch on" data-switch aria-label="Notifications toggle"></button></div>
-                <div class="set-row"><span class="sic">▤</span><div><b>Save location</b><span>Gallery · Movies/AllIsWell</span></div><span style="margin-left:auto;color:var(--text2)">›</span></div>
+                <div class="set-row"><span class="sic">▤</span><div><b>Save location</b><span>Your selected folder only</span></div><span style="margin-left:auto;color:var(--text2)">›</span></div>
+                <div class="set-row" id="cacheRow" style="cursor:pointer"><span class="sic">↺</span><div><b>Clear cache</b><span>Temp files auto-clean</span></div><span style="margin-left:auto;color:var(--text2)" id="cacheTxt">12 MB</span></div>
               </div>
               <div class="card set-card" style="border-color:rgba(251,191,36,.35)">
                 <h4>Advanced vault <span class="vault-tag" style="margin-left:6px">PRO</span></h4>
@@ -939,6 +940,7 @@ function renderQueue(){
 }
 renderQueue();
 /* engine updater */
+$('#cacheRow').onclick=()=>{$('#cacheTxt').textContent='0 MB';toast('Cache cleared');};
 $('#engineUpdateBtn').onclick=()=>{
   const btn=$('#engineUpdateBtn'), st=$('#engineStatus');
   btn.disabled=true; btn.textContent='Checking…'; let p=0;

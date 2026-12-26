@@ -128,8 +128,8 @@ and Settings has **no server-URL field** (replaced by engine/storage info).
 | **S4 Download manager** | Foreground service + notification, progress callback, cancel, per-item queue controls (pause/cancel/reorder), merge/MP3/subtitle-embed/metadata postprocessors, MediaStore save | 720p MP4 + MP3 end-to-end on phone, Gallery-visible; cancel cleans partials |
 | **S5 Polish** | Full `POLISHED_DESIGN.md` incl. v2 rules (§9): preview player, bottom-sheet picker, queue manager + floating bar, Paste button + clipboard detection, History tap opens file (action sheet), gradient budget (CTA+ring only), single theme-token source, themes, onboarding | POLISHED_DESIGN §6 checklist on real phone |
 | **S6 History/batch/cookies** | Room history + search/filters/favorites, multi-link batch (paste/share many URLs), cookies file picker → private storage, presets (D8) | Batch of 5 links queued; login-only sample works with user's own cookies |
-| **S7 QA** | Real-device matrix: Android versions, OEM battery (Samsung/Xiaomi), low-RAM phone, 16 KB-page device, airplane-mode errors | FEATURES + §10 rows recorded honestly |
-| **S8 Hardening** | Signing keystore secured; cookies in encrypted private storage; exported share-activity validates URL; dependency pinning + yt-dlp update path (app update, or library self-update if supported) | §11-style checks adapted to on-device (no SSRF server risk; file-safety risks remain) |
+| **S7 QA** | Real-device matrix: Android versions, OEM battery (Samsung/Xiaomi), low-RAM phone, 16 KB-page device, airplane-mode errors, **upgrade test** (old APK → downloads → update over it → data/files intact), **storage-growth test** (after 20 downloads internal data stays capped) | FEATURES + §10 rows recorded honestly |
+| **S8 Hardening** | Signing keystore secured; cookies in encrypted private storage; exported share-activity validates URL; dependency pinning, checksum-verified engine updates, backup exclusion for secrets, cleartext HTTP off in release | §11-style checks adapted to on-device (no SSRF server risk; file-safety risks remain) |
 | **S9 Release** | Signed APK → GitHub Releases (+ F-Droid later); source published under GPL-3.0 with notices (§6) | Stranger installs APK on their phone and downloads a video |
 
 ## 6. Honest standalone limitations (owner must know)
@@ -172,6 +172,47 @@ all-type-downloader/
 ├── LICENSE                         ← GPL-3.0 (see §6.1) + THIRD_PARTY_NOTICES.md (Phase 1)
 └── README.md
 ```
+
+---
+
+## 11. Updates, storage, security — owner rules (locked)
+
+### Updates without data loss
+- **Same package** (`com.archnemesis007.alliswell`) + **same signing key** + higher `versionCode`
+  = Android updates the app in place. Room history, settings/presets, and the encrypted
+  cookies vault carry over. Files in the selected folder (MediaStore/public) are **never touched** by updates.
+- Database changes ship with **Room migrations** and an upgrade test (S7: install old version →
+  download files → install new version over it → verify history/settings/files intact).
+  No destructive migration for user data.
+- ⚠️ **Signing key = the one critical secret.** Lost/changed key → Android refuses the update
+  (signature mismatch) and users must uninstall/reinstall (public files survive; app-private
+  data would not). Keystore is backed up offline by the owner, never in the repo (already gitignored).
+
+### Storage rules — selected folder only, no unnecessary growth
+- **Finished files go ONLY to the user-selected folder** (default `Gallery/AllIsWell`-style
+  MediaStore folders; user can change it anytime via the system folder picker, SAF).
+  No second copy in app-private storage, no server copy (standalone).
+- During a download/merge, temporary work files may exist briefly in cache — they are
+  **deleted on complete, cancel, and failure**, and orphaned temps are cleaned at app start.
+  Where the engine allows, downloads stream directly to the destination.
+- **Caps, not accumulation:** Coil disk cache capped, logs capped/rotated, temp/cache cap
+  enforced; Settings shows usage + a **Clear cache** action. The in-app engine updater swaps
+  the engine atomically (current version + at most one rollback, old deleted) with checksum verification.
+- History adds one small Room row per download (user can delete items / clear all).
+  The app never moves or deletes user files except on the user's explicit Delete action.
+
+### Security — honest position
+No app is 100% secure. Standalone removes the biggest class of risk (no server, no accounts,
+no central database to breach, links/cookies never leave the phone). Remaining controls, all required:
+- URL allowlist + validation before any fetch; filename sanitization (no path traversal);
+  downloaded files are **never auto-opened or executed** — opening happens only on user tap
+- Cookies vault: AES-GCM with Android Keystore, app-private only, **excluded from backup**
+  (no cloud/adb extraction of secrets); history/settings backup off by default
+- HTTPS only (cleartext off in release), minimal permissions (internet, notifications,
+  foreground service — **no broad storage access**), **no WebView**
+- Share receiver treats incoming text as untrusted input and validates it like any URL
+- Pinned dependencies + lint/dependency scanning (S8); engine updates checksum-verified before swap;
+  signing key protected as above (see Updates)
 
 ---
 

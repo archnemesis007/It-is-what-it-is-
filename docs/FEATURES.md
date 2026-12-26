@@ -122,6 +122,17 @@
 - [ ] **P15** — **In-app engine updater** (Settings button, version + progress — no APK wait)
 - [ ] **P16** — Gradient budget (CTA + progress ring only) + single theme-token source for every component
 
+## 10. Updates, storage, security 🔒 (owner rules — see ANDROID_PLAN §11)
+
+- [ ] **T1** — Updates install over the old app with **no data loss** (same package + same signing key)
+- [ ] **T2** — Downloaded files go **only to your selected folder** (changeable in Settings, system picker)
+- [ ] **T3** — No duplicate copies: temp files deleted after every job; nothing else stored
+- [ ] **T4** — Cache/temp/log size caps + **Clear cache** + storage usage shown in Settings
+- [ ] **T5** — Cookies encrypted (Android Keystore) and excluded from backup
+- [ ] **T6** — HTTPS only, minimal permissions, no WebView, files never auto-opened
+- [ ] **T7** — Engine updates checksum-verified; old engine version removed after swap
+- [ ] **T8** — Upgrade test required: old version → update → history/settings/files intact
+
 ## ✏️ YOUR additions / changes here
 
 _Write anything you want to add, remove, or change, in your own words:_
