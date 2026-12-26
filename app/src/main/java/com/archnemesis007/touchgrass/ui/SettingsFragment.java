@@ -17,11 +17,14 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.preference.CheckBoxPreference;
 import androidx.preference.DropDownPreference;
+import androidx.preference.EditTextPreference;
+import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 
 import com.archnemesis007.touchgrass.R;
 import com.archnemesis007.touchgrass.services.ISandboxService;
+import com.archnemesis007.touchgrass.util.EncryptedDns;
 import com.archnemesis007.touchgrass.util.PrivacyController;
 import com.archnemesis007.touchgrass.util.SettingsManager;
 import com.archnemesis007.touchgrass.util.Utility;
@@ -42,6 +45,10 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
     private static final String SETTINGS_WIPE_PHOTOS_ON_LOCK = "settings_wipe_photos_on_lock";
     private static final String SETTINGS_GAME_MODE_AUTO = "settings_game_mode_auto";
     private static final String SETTINGS_CONN_ENGINE = "settings_conn_engine";
+    private static final String SETTINGS_CONN_DNS = "settings_conn_dns";
+    private static final String SETTINGS_CONN_DNS_URL = "settings_conn_dns_url";
+    private static final String SETTINGS_CONN_DNS_IPS = "settings_conn_dns_ips";
+    private static final String SETTINGS_CONN_BLOCKLIST = "settings_conn_blocklist";
     private static final String SETTINGS_EMPTY_ROOM = "settings_empty_room";
     private static final String SETTINGS_SKIP_FOREGROUND = "settings_dont_freeze_foreground";
     private static final String SETTINGS_PAYMENT_STUB = "settings_payment_stub";
@@ -63,6 +70,10 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
     private CheckBoxPreference mPrefWipePhotosOnLock = null;
     private CheckBoxPreference mPrefGameModeAuto = null;
     private CheckBoxPreference mPrefConnEngine = null;
+    private ListPreference mPrefConnDns = null;
+    private EditTextPreference mPrefConnDnsUrl = null;
+    private EditTextPreference mPrefConnDnsIps = null;
+    private CheckBoxPreference mPrefConnBlocklist = null;
 
     private DropDownPreference mPrefAutoFreezeDelay = null;
     private DropDownPreference mPrefAutoFreezeScope = null;
@@ -152,6 +163,20 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
         mPrefConnEngine = (CheckBoxPreference) findPreference(SETTINGS_CONN_ENGINE);
         mPrefConnEngine.setChecked(mManager.getConnEngineEnabled());
         mPrefConnEngine.setOnPreferenceChangeListener(this);
+
+        mPrefConnDns = (ListPreference) findPreference(SETTINGS_CONN_DNS);
+        mPrefConnDns.setValue(mManager.getConnDns());
+        mPrefConnDns.setOnPreferenceChangeListener(this);
+        mPrefConnDnsUrl = (EditTextPreference) findPreference(SETTINGS_CONN_DNS_URL);
+        mPrefConnDnsUrl.setText(mManager.getConnDnsUrl());
+        mPrefConnDnsUrl.setOnPreferenceChangeListener(this);
+        mPrefConnDnsIps = (EditTextPreference) findPreference(SETTINGS_CONN_DNS_IPS);
+        mPrefConnDnsIps.setText(mManager.getConnDnsIps());
+        mPrefConnDnsIps.setOnPreferenceChangeListener(this);
+        mPrefConnBlocklist = (CheckBoxPreference) findPreference(SETTINGS_CONN_BLOCKLIST);
+        mPrefConnBlocklist.setChecked(mManager.getConnBlocklistEnabled());
+        mPrefConnBlocklist.setOnPreferenceChangeListener(this);
+        updateConnDnsSummary();
         findPreference(SETTINGS_EMPTY_ROOM).setOnPreferenceClickListener(pref -> {
             openEmptyRoom();
             return true;
@@ -259,6 +284,23 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
             return true;
         } else if (preference == mPrefConnEngine) {
             mManager.setConnEngineEnabled((boolean) newState);
+            updateConnDnsSummary();
+            return true;
+        } else if (preference == mPrefConnDns) {
+            mManager.setConnDns((String) newState);
+            updateConnDnsSummary();
+            return true;
+        } else if (preference == mPrefConnDnsUrl) {
+            mManager.setConnDnsUrl((String) newState);
+            mPrefConnDnsUrl.setText(mManager.getConnDnsUrl());
+            updateConnDnsSummary();
+            return true;
+        } else if (preference == mPrefConnDnsIps) {
+            mManager.setConnDnsIps((String) newState);
+            mPrefConnDnsIps.setText(mManager.getConnDnsIps());
+            return true;
+        } else if (preference == mPrefConnBlocklist) {
+            mManager.setConnBlocklistEnabled((boolean) newState);
             return true;
         } else if (preference == mPrefSkipForeground) {
             boolean enabled = (boolean) newState;
@@ -304,6 +346,30 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
             return false;
         } else {
             return true;
+        }
+    }
+
+    // The resolver rows only matter for the Custom preset, and every row in the
+    // connection section needs the engine, so mirror that in the UI.
+    private void updateConnDnsSummary() {
+        if (mPrefConnDns == null) return;
+        boolean engineOn = mPrefConnEngine != null && mPrefConnEngine.isChecked();
+        String provider = mPrefConnDns.getValue();
+        boolean custom = EncryptedDns.PROVIDER_CUSTOM.equals(provider);
+
+        mPrefConnDns.setSummary(getString(R.string.settings_conn_dns_desc) + "\n"
+                + (mPrefConnDns.getEntry() == null ? "" : mPrefConnDns.getEntry()));
+        if (mPrefConnDns.isEnabled() != engineOn) {
+            mPrefConnDns.setEnabled(engineOn);
+        }
+        if (mPrefConnDnsUrl.isEnabled() != (engineOn && custom)) {
+            mPrefConnDnsUrl.setEnabled(engineOn && custom);
+        }
+        if (mPrefConnDnsIps.isEnabled() != (engineOn && custom)) {
+            mPrefConnDnsIps.setEnabled(engineOn && custom);
+        }
+        if (mPrefConnBlocklist.isEnabled() != engineOn) {
+            mPrefConnBlocklist.setEnabled(engineOn);
         }
     }
 }

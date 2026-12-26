@@ -1,6 +1,7 @@
 package com.archnemesis007.touchgrass.services;
 
 import android.app.Notification;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.VpnService;
@@ -8,6 +9,8 @@ import android.os.ParcelFileDescriptor;
 import android.util.Log;
 
 import com.archnemesis007.touchgrass.R;
+import com.archnemesis007.touchgrass.util.DnsBlocklist;
+import com.archnemesis007.touchgrass.util.EncryptedDns;
 import com.archnemesis007.touchgrass.util.InternetController;
 import com.archnemesis007.touchgrass.util.LocalStorageManager;
 import com.archnemesis007.touchgrass.util.Utility;
@@ -19,6 +22,7 @@ import com.celzero.firestack.backend.DomainOpts;
 import com.celzero.firestack.backend.ServerSummary;
 import com.celzero.firestack.backend.Tab;
 import com.celzero.firestack.intra.Bridge;
+import com.celzero.firestack.intra.DefaultDNS;
 import com.celzero.firestack.intra.FlowSummary;
 import com.celzero.firestack.intra.Intra;
 import com.celzero.firestack.intra.Mark;
@@ -61,6 +65,12 @@ public class InternetVpnService extends VpnService {
     private static final int IPV6_PREFIX = 120;
     private static final int TUN_MTU = 1500;
 
+    // DNS query types an ad/tracker answer is faked for.
+    private static final int DNS_TYPE_A = 1;
+    private static final int DNS_TYPE_AAAA = 28;
+    private static final String UNSPECIFIED_V4 = "0.0.0.0";
+    private static final String UNSPECIFIED_V6 = "::";
+
     private ParcelFileDescriptor mInterface;
     private Thread mDrainThread;
 
@@ -68,6 +78,7 @@ public class InternetVpnService extends VpnService {
     private Tunnel mEngineTunnel = null;
     private Set<String> mEngineBlockedApps = new HashSet<>();
     private final Map<Integer, String[]> mUidPackages = new HashMap<>();
+    private volatile DnsBlocklist mBlocklist = null;
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
@@ -279,10 +290,13 @@ public class InternetVpnService extends VpnService {
         String ifaceAddresses = GATEWAY_V4 + "/" + IPV4_PREFIX
                 + "," + GATEWAY_V6 + "/" + IPV6_PREFIX;
         String fakeDns = FAKE_DNS_V4 + ":53,[" + FAKE_DNS_V6 + "]:53";
-        // A null default DNS makes the engine use the system resolver, which is
-        // what stage 1 needs; encrypted DNS is a later step.
+        // The resolver the engine sends queries to: the system one, or the
+        // encrypted (DoH) one the user picked. A resolver that cannot be built
+        // falls back to the system resolver rather than cutting DNS off.
+        DefaultDNS defaultDns = newDefaultDns();
+        startBlocklistIfEnabled();
         mEngineTunnel = Intra.connect(tunnel.getFd(), TUN_MTU, TUN_MTU,
-                ifaceAddresses, fakeDns, null, mEngineBridge);
+                ifaceAddresses, fakeDns, defaultDns, mEngineBridge);
         if (mEngineTunnel == null) {
             Log.w(TAG, "The connection engine could not start");
             InternetController.onVpnUnavailable(this);
@@ -291,6 +305,46 @@ public class InternetVpnService extends VpnService {
         }
         Log.i(TAG, "Connection engine started with " + mEngineBlockedApps.size()
                 + " blocked app(s)");
+    }
+
+    /**
+     * Builds the resolver the engine dials: null means the engine's own system
+     * resolver, which is what "System" selects.
+     */
+    private DefaultDNS newDefaultDns() {
+        LocalStorageManager storage = LocalStorageManager.getInstance();
+        EncryptedDns.Resolver resolver = EncryptedDns.resolve(
+                storage.getString(LocalStorageManager.PREF_CONN_DNS),
+                storage.getString(LocalStorageManager.PREF_CONN_DNS_URL),
+                storage.getString(LocalStorageManager.PREF_CONN_DNS_IPS));
+        if (resolver == null) return null;
+        try {
+            DefaultDNS dns = Intra.newDefaultDNS(Backend.DOH, resolver.url, resolver.ips);
+            Log.i(TAG, "Encrypted DNS: " + resolver.url);
+            return dns;
+        } catch (Exception e) {
+            // A bad custom URL must not take the sandbox offline; the system
+            // resolver keeps working while the user fixes the setting.
+            Log.e(TAG, "Could not use the encrypted resolver; using the system one", e);
+            return null;
+        }
+    }
+
+    // The bundled list is ~50k domains, so parsing it happens off the main
+    // thread. Queries that arrive before it is ready are simply not filtered.
+    private void startBlocklistIfEnabled() {
+        mBlocklist = null;
+        if (!LocalStorageManager.getInstance()
+                .getBoolean(LocalStorageManager.PREF_CONN_BLOCKLIST)) {
+            return;
+        }
+        final Context context = getApplicationContext();
+        Thread loader = new Thread(() -> {
+            DnsBlocklist list = DnsBlocklist.load(context);
+            mBlocklist = list;
+        }, "TouchGrass-blocklist");
+        loader.setDaemon(true);
+        loader.start();
     }
 
     /** True when the connection's uid belongs to a blocked sandbox app. */
@@ -363,8 +417,12 @@ public class InternetVpnService extends VpnService {
         public Mark flow(int protocol, int uid, String cid, String src, String dst,
                          String origdsts, String domains, String probableDomains,
                          String blocklists, boolean dstIsAlg) {
+            // A blocked domain is answered with the unspecified address, so an
+            // app that ignores the answer still gets no connection.
+            boolean unusable = dst != null
+                    && (dst.startsWith(UNSPECIFIED_V4) || dst.startsWith("[" + UNSPECIFIED_V6 + "]"));
             return newMark(uid, cid,
-                    shouldBlockUid(uid) ? Backend.Block : Backend.Exit);
+                    (unusable || shouldBlockUid(uid)) ? Backend.Block : Backend.Exit);
         }
 
         @Override
@@ -403,7 +461,22 @@ public class InternetVpnService extends VpnService {
 
         @Override
         public DNSOpts onQuery(String who, String fid, String uid, String domain, long qtyp) {
-            return null; // null: resolve with the engine's default transport
+            DnsBlocklist blocklist = mBlocklist;
+            if (blocklist == null || !blocklist.isBlocked(domain)) {
+                return null; // null: resolve with the engine's default transport
+            }
+            DNSOpts opts = new DNSOpts();
+            if (qtyp == DNS_TYPE_A) {
+                // Answering with the unspecified IPv4 address keeps the app from
+                // reaching anything while letting the query complete normally.
+                opts.setIPCSV(UNSPECIFIED_V4);
+            } else if (qtyp == DNS_TYPE_AAAA) {
+                opts.setIPCSV(UNSPECIFIED_V6);
+            } else {
+                // Other record types (HTTPS, SVCB, ...) are dropped wholesale.
+                opts.setTIDCSV(Backend.BlockAll);
+            }
+            return opts;
         }
 
         @Override

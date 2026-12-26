@@ -216,6 +216,19 @@
     <!-- Stage 6 connection proxy -->
     <string name="settings_connection_proxy">Connection proxy</string>
     <string name="settings_conn_engine">Use the connection engine</string>
+    <string name="settings_conn_dns">Encrypted DNS</string>
+    <string name="settings_conn_dns_desc">Where DNS queries go when the engine is on. The presets encrypt them with DNS-over-HTTPS; System uses whatever the network provides.</string>
+    <string name="settings_conn_dns_url">Custom DNS-over-HTTPS URL</string>
+    <string name="settings_conn_dns_url_desc">Used only by the Custom preset, for example https://dns.nextdns.io/your-id/dns-query</string>
+    <string name="settings_conn_dns_ips">Custom resolver IP addresses</string>
+    <string name="settings_conn_dns_ips_desc">Comma-separated addresses of the Custom resolver, for example 45.90.28.0,2a07:a8c0::1. The engine needs them to reach the resolver before DNS works.</string>
+    <string name="settings_conn_blocklist">Block ads and trackers</string>
+    <string name="conn_dns_system">System (no encryption)</string>
+    <string name="conn_dns_cloudflare">Cloudflare (1.1.1.1)</string>
+    <string name="conn_dns_quad9">Quad9 (9.9.9.9)</string>
+    <string name="conn_dns_adguard">AdGuard DNS (also blocks ads)</string>
+    <string name="conn_dns_custom">Custom</string>
+    <string name="settings_conn_blocklist_desc">Answers about 49,000 known ad and tracker domains with an empty address, so those requests never connect. Works with any DNS choice above.</string>
     <string name="settings_conn_engine_desc">Route every sandbox app through TouchGrass\u2019s engine, which blocks the internet of switched-off apps per connection instead of dropping their packets. Needed for encrypted DNS, ad blocking and proxies in later steps. With this off, internet blocking works as before.</string>
     <string name="request_usage_stats">TouchGrass needs <b>Usage access</b> for this. After you tap OK, turn it on for <b>both</b> TouchGrass apps in the list (main and sandbox).</string>
     <string name="launch_app_fail">Can\'t open %s: it has no screen.</string>
@@ -226,4 +239,19 @@
 
     <!-- Formats -->
     <string name="format_minutes">%d min</string>
+
+    <string-array name="conn_dns_entries">
+        <item>@string/conn_dns_system</item>
+        <item>@string/conn_dns_cloudflare</item>
+        <item>@string/conn_dns_quad9</item>
+        <item>@string/conn_dns_adguard</item>
+        <item>@string/conn_dns_custom</item>
+    </string-array>
+    <string-array name="conn_dns_values">
+        <item>system</item>
+        <item>cloudflare</item>
+        <item>quad9</item>
+        <item>adguard</item>
+        <item>custom</item>
+    </string-array>
 </resources>

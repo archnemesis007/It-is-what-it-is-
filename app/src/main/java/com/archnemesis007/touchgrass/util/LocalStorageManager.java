@@ -27,6 +27,10 @@ public class LocalStorageManager {
     public static final String PREF_GAME_MODE_STATE = "game_mode_state";
     public static final String PREF_GAME_MODE_AUTO = "game_mode_auto";
     public static final String PREF_CONN_ENGINE = "connection_engine";
+    public static final String PREF_CONN_DNS = "connection_dns";
+    public static final String PREF_CONN_DNS_URL = "connection_dns_url";
+    public static final String PREF_CONN_DNS_IPS = "connection_dns_ips";
+    public static final String PREF_CONN_BLOCKLIST = "connection_blocklist";
 
     private static final String LIST_DIVIDER = ",";
 

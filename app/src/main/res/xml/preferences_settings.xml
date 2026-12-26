@@ -76,6 +76,32 @@
             android:title="@string/settings_conn_engine"
             android:summary="@string/settings_conn_engine_desc" />
 
+        <ListPreference
+            android:key="settings_conn_dns"
+            android:title="@string/settings_conn_dns"
+            android:summary="@string/settings_conn_dns_desc"
+            android:entries="@array/conn_dns_entries"
+            android:entryValues="@array/conn_dns_values" />
+
+        <EditTextPreference
+            android:key="settings_conn_dns_url"
+            android:title="@string/settings_conn_dns_url"
+            android:summary="@string/settings_conn_dns_url_desc"
+            android:dialogTitle="@string/settings_conn_dns_url"
+            android:inputType="textUri" />
+
+        <EditTextPreference
+            android:key="settings_conn_dns_ips"
+            android:title="@string/settings_conn_dns_ips"
+            android:summary="@string/settings_conn_dns_ips_desc"
+            android:dialogTitle="@string/settings_conn_dns_ips"
+            android:inputType="text" />
+
+        <androidx.preference.CheckBoxPreference
+            android:key="settings_conn_blocklist"
+            android:title="@string/settings_conn_blocklist"
+            android:summary="@string/settings_conn_blocklist_desc" />
+
     </androidx.preference.PreferenceCategory>
 
     <androidx.preference.PreferenceCategory

@@ -843,13 +843,22 @@ public class DummyActivity extends Activity {
             storage.setBoolean(LocalStorageManager.PREF_WIPE_PHOTOS_ON_LOCK,
                     intent.getBooleanExtra(LocalStorageManager.PREF_WIPE_PHOTOS_ON_LOCK,
                             storage.getBoolean(LocalStorageManager.PREF_WIPE_PHOTOS_ON_LOCK, true)));
+            // Every connection-proxy setting is read once when the VPN starts,
+            // so any change to them restarts the tunnel through the refresh flow.
+            String engineBefore = connectionProxySignature(storage);
             boolean engineWas = storage.getBoolean(LocalStorageManager.PREF_CONN_ENGINE);
             storage.setBoolean(LocalStorageManager.PREF_CONN_ENGINE,
                     intent.getBooleanExtra(LocalStorageManager.PREF_CONN_ENGINE, engineWas));
-            boolean engineNow = storage.getBoolean(LocalStorageManager.PREF_CONN_ENGINE);
-            if (engineWas != engineNow) {
-                // The VPN enforces blocking differently depending on the engine
-                // flag, so a change restarts it through the refresh flow.
+            // A snapshot from an older main app carries none of these extras, so
+            // they are only written when they were actually sent.
+            copyIfPresent(intent, storage, LocalStorageManager.PREF_CONN_DNS);
+            copyIfPresent(intent, storage, LocalStorageManager.PREF_CONN_DNS_URL);
+            copyIfPresent(intent, storage, LocalStorageManager.PREF_CONN_DNS_IPS);
+            if (intent.hasExtra(LocalStorageManager.PREF_CONN_BLOCKLIST)) {
+                storage.setBoolean(LocalStorageManager.PREF_CONN_BLOCKLIST,
+                        intent.getBooleanExtra(LocalStorageManager.PREF_CONN_BLOCKLIST, false));
+            }
+            if (!connectionProxySignature(storage).equals(engineBefore)) {
                 InternetController.refresh(this);
             }
 
@@ -878,5 +887,23 @@ public class DummyActivity extends Activity {
             Utility.enforceWorkProfilePolicies(this);
         }
         finish();
+    }
+
+    // A snapshot of the connection-proxy settings. The VPN reads all of them when
+    // it starts, so a changed snapshot means the tunnel has to be restarted.
+    private static String connectionProxySignature(LocalStorageManager storage) {
+        return storage.getBoolean(LocalStorageManager.PREF_CONN_ENGINE) + "|"
+                + storage.getString(LocalStorageManager.PREF_CONN_DNS) + "|"
+                + storage.getString(LocalStorageManager.PREF_CONN_DNS_URL) + "|"
+                + storage.getString(LocalStorageManager.PREF_CONN_DNS_IPS) + "|"
+                + storage.getBoolean(LocalStorageManager.PREF_CONN_BLOCKLIST);
+    }
+
+    // Copies a string setting from the settings snapshot, if this snapshot has it.
+    private static void copyIfPresent(android.content.Intent intent,
+                                      LocalStorageManager storage, String pref) {
+        if (!intent.hasExtra(pref)) return;
+        String value = intent.getStringExtra(pref);
+        storage.setString(pref, value == null ? "" : value);
     }
 }

@@ -87,6 +87,10 @@ public class SettingsManager {
         // The sandbox runs the VPN, so the connection-engine flag must reach its
         // storage for the next VPN (re)start.
         intent.putExtra(LocalStorageManager.PREF_CONN_ENGINE, getConnEngineEnabled());
+        intent.putExtra(LocalStorageManager.PREF_CONN_DNS, getConnDns());
+        intent.putExtra(LocalStorageManager.PREF_CONN_DNS_URL, getConnDnsUrl());
+        intent.putExtra(LocalStorageManager.PREF_CONN_DNS_IPS, getConnDnsIps());
+        intent.putExtra(LocalStorageManager.PREF_CONN_BLOCKLIST, getConnBlocklistEnabled());
         if (hasAutoFreezeScope()) {
             intent.putExtra(LocalStorageManager.PREF_AUTO_FREEZE_SCOPE, getAutoFreezeScope());
         }
@@ -218,6 +222,47 @@ public class SettingsManager {
         mStorage.setBoolean(LocalStorageManager.PREF_CONN_ENGINE, enabled);
         // applyOrSync sends the snapshot; the sandbox refreshes its VPN when the
         // value actually changes there (see the synchronize handler).
+        applyOrSync();
+    }
+
+    /** Which resolver the engine uses: "system", a preset, or "custom". */
+    public String getConnDns() {
+        String provider = mStorage.getString(LocalStorageManager.PREF_CONN_DNS);
+        return provider == null || provider.isEmpty() ? EncryptedDns.PROVIDER_SYSTEM : provider;
+    }
+
+    public void setConnDns(String provider) {
+        mStorage.setString(LocalStorageManager.PREF_CONN_DNS, provider);
+        applyOrSync();
+    }
+
+    public String getConnDnsUrl() {
+        String url = mStorage.getString(LocalStorageManager.PREF_CONN_DNS_URL);
+        return url == null ? "" : url;
+    }
+
+    public void setConnDnsUrl(String url) {
+        mStorage.setString(LocalStorageManager.PREF_CONN_DNS_URL, url == null ? "" : url.trim());
+        applyOrSync();
+    }
+
+    public String getConnDnsIps() {
+        String ips = mStorage.getString(LocalStorageManager.PREF_CONN_DNS_IPS);
+        return ips == null ? "" : ips;
+    }
+
+    public void setConnDnsIps(String ips) {
+        mStorage.setString(LocalStorageManager.PREF_CONN_DNS_IPS, ips == null ? "" : ips.trim());
+        applyOrSync();
+    }
+
+    /** True when DNS queries for ad/tracker domains are answered with nothing. */
+    public boolean getConnBlocklistEnabled() {
+        return mStorage.getBoolean(LocalStorageManager.PREF_CONN_BLOCKLIST);
+    }
+
+    public void setConnBlocklistEnabled(boolean enabled) {
+        mStorage.setBoolean(LocalStorageManager.PREF_CONN_BLOCKLIST, enabled);
         applyOrSync();
     }
 
