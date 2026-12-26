@@ -5,7 +5,7 @@ Package: `com.archnemesis007.alliswell` · Design: Premium Dark (`POLISHED_DESIG
 | Phase | What | Status |
 |-------|------|--------|
 | S0 | Scope: standalone Android, polished design, features reviewed | ✅ Done |
-| **S1** | **Spike + scaffold:** Android project created in `android/` (Kotlin/Compose, engine pinned `youtubedl-android 0.17.2`), CI builds debug APK | ⏳ Scaffold done — **waiting on: (1) GitHub Actions build result, (2) owner phone spike test** |
+| **S1** | **Spike + scaffold:** Android project created in `android/` (Kotlin/Compose, engine pinned `youtubedl-android 0.17.2`), CI builds debug APK | 🔨 Build ✅ (Actions run 51946322206 success; unit tests passed in build; artifact ~130 MB debug — all ABIs, release will be far smaller) — **waiting on owner phone spike test** |
 | S2 | Direct-file engine + detector hardening | ⬜ Not started (blocked by S1 pass) |
 | S3 | yt-dlp extractor (formats, playlists, subtitles, missing states) | ⬜ |
 | S4 | Download manager (foreground service, queue, MediaStore save) | ⬜ |
@@ -17,7 +17,7 @@ Package: `com.archnemesis007.alliswell` · Design: Premium Dark (`POLISHED_DESIG
 
 ## S1 spike — how to run it (owner, ~5 minutes)
 
-1. GitHub repo → **Actions** tab → run **S1 spike APK** (latest) → download artifact `alliswell-s1-spike-debug-apk`.
+1. Open the successful run: https://github.com/archnemesis007/It-is-what-it-is-/actions/runs/51946322206 → scroll to **Artifacts** → download `alliswell-s1-spike-debug-apk` (zip).
 2. Unzip, install the APK on your Android phone.
 3. Open **All Is Well** → **Analyze** → Picker must show real title + formats.
 4. Settings → confirm engine version shown → try **Update engine**.
