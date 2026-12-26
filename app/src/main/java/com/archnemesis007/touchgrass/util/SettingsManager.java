@@ -80,6 +80,10 @@ public class SettingsManager {
                 getSkipForegroundEnabled());
         intent.putExtra(LocalStorageManager.PREF_SHARE_CLIPBOARD,
                 getClipboardSharingEnabled());
+        // Work photos are wiped on screen lock by default; the sandbox reads
+        // this flag through its own storage.
+        intent.putExtra(LocalStorageManager.PREF_WIPE_PHOTOS_ON_LOCK,
+                getWipePhotosOnLockEnabled());
         if (hasAutoFreezeScope()) {
             intent.putExtra(LocalStorageManager.PREF_AUTO_FREEZE_SCOPE, getAutoFreezeScope());
         }
@@ -179,6 +183,17 @@ public class SettingsManager {
 
     public boolean getClipboardSharingEnabled() {
         return mStorage.getBoolean(LocalStorageManager.PREF_SHARE_CLIPBOARD);
+    }
+
+    // Wipe sent work photos when the screen locks. On by default: photos sent
+    // for one work session should not survive the session.
+    public boolean getWipePhotosOnLockEnabled() {
+        return mStorage.getBoolean(LocalStorageManager.PREF_WIPE_PHOTOS_ON_LOCK, true);
+    }
+
+    public void setWipePhotosOnLockEnabled(boolean enabled) {
+        mStorage.setBoolean(LocalStorageManager.PREF_WIPE_PHOTOS_ON_LOCK, enabled);
+        applyOrSync();
     }
 
     // Set the enabled state of "skip foreground"

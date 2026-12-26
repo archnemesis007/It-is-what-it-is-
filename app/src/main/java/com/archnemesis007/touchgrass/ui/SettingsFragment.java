@@ -39,6 +39,7 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
     private static final String SETTINGS_AUTO_FREEZE_DELAY = "settings_auto_freeze_delay";
     private static final String SETTINGS_AUTO_FREEZE_SCOPE = "settings_auto_freeze_scope";
     private static final String SETTINGS_SHARE_CLIPBOARD = "settings_share_clipboard";
+    private static final String SETTINGS_WIPE_PHOTOS_ON_LOCK = "settings_wipe_photos_on_lock";
     private static final String SETTINGS_EMPTY_ROOM = "settings_empty_room";
     private static final String SETTINGS_SKIP_FOREGROUND = "settings_dont_freeze_foreground";
     private static final String SETTINGS_PAYMENT_STUB = "settings_payment_stub";
@@ -57,6 +58,7 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
     private CheckBoxPreference mPrefSkipForeground = null;
     private CheckBoxPreference mPrefPaymentStub = null;
     private CheckBoxPreference mPrefShareClipboard = null;
+    private CheckBoxPreference mPrefWipePhotosOnLock = null;
 
     private DropDownPreference mPrefAutoFreezeDelay = null;
     private DropDownPreference mPrefAutoFreezeScope = null;
@@ -134,6 +136,10 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
         mPrefShareClipboard = (CheckBoxPreference) findPreference(SETTINGS_SHARE_CLIPBOARD);
         mPrefShareClipboard.setChecked(mManager.getClipboardSharingEnabled());
         mPrefShareClipboard.setOnPreferenceChangeListener(this);
+
+        mPrefWipePhotosOnLock = (CheckBoxPreference) findPreference(SETTINGS_WIPE_PHOTOS_ON_LOCK);
+        mPrefWipePhotosOnLock.setChecked(mManager.getWipePhotosOnLockEnabled());
+        mPrefWipePhotosOnLock.setOnPreferenceChangeListener(this);
         findPreference(SETTINGS_EMPTY_ROOM).setOnPreferenceClickListener(pref -> {
             openEmptyRoom();
             return true;
@@ -232,6 +238,9 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
             return true;
         } else if (preference == mPrefShareClipboard) {
             mManager.setClipboardSharingEnabled((boolean) newState);
+            return true;
+        } else if (preference == mPrefWipePhotosOnLock) {
+            mManager.setWipePhotosOnLockEnabled((boolean) newState);
             return true;
         } else if (preference == mPrefSkipForeground) {
             boolean enabled = (boolean) newState;

@@ -3,6 +3,8 @@ package com.archnemesis007.touchgrass.ui;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Intent;
+import android.database.Cursor;
+import android.provider.OpenableColumns;
 import android.content.ServiceConnection;
 import android.graphics.drawable.Icon;
 import android.net.Uri;
@@ -15,6 +17,7 @@ import android.view.MenuItem;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.PickVisualMediaRequest;
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -29,12 +32,16 @@ import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+
 import com.archnemesis007.touchgrass.R;
 import com.archnemesis007.touchgrass.TouchGrassApplication;
 import com.archnemesis007.touchgrass.services.IAppInstallCallback;
 import com.archnemesis007.touchgrass.services.ISandboxService;
 import com.archnemesis007.touchgrass.services.IStartActivityProxy;
 import com.archnemesis007.touchgrass.services.KillerService;
+import com.archnemesis007.touchgrass.services.SandboxService;
 import com.archnemesis007.touchgrass.util.LocalStorageManager;
 import com.archnemesis007.touchgrass.util.SettingsManager;
 import com.archnemesis007.touchgrass.util.UriForwardProxy;
@@ -54,6 +61,10 @@ public class MainActivity extends AppCompatActivity {
                             new ActivityResultContracts.OpenDocument(),
                             new String[]{"application/vnd.android.package-archive"}),
                     this::onApkSelected);
+    // Stage 4: Android's Photo Picker - TouchGrass sees only the picked images.
+    private final ActivityResultLauncher<PickVisualMediaRequest> mPickPhotos =
+            registerForActivityResult(new ActivityResultContracts.PickMultipleVisualMedia(10),
+                    this::onPhotosPicked);
     // Logic of the following intents are quite complicated; use the generic contract for more control
     private final ActivityResultLauncher<Intent> mTryStartWorkService =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), this::tryStartWorkServiceCb);
@@ -420,6 +431,15 @@ public class MainActivity extends AppCompatActivity {
         } else if (itemId == R.id.main_menu_install_app_to_profile) {
             mSelectApk.launch(null);
             return true;
+        } else if (itemId == R.id.main_menu_add_photos) {
+            if (mServiceWork == null) return true;
+            mPickPhotos.launch(new PickVisualMediaRequest.Builder()
+                    .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    .build());
+            return true;
+        } else if (itemId == R.id.main_menu_wipe_photos) {
+            confirmWipePhotos();
+            return true;
         } else if (itemId == R.id.main_menu_show_all) {
             Runnable update = () -> {
                 mShowAll = !item.isChecked();
@@ -463,5 +483,94 @@ public class MainActivity extends AppCompatActivity {
         } catch (RemoteException e) {
             // Well, I don't know what to do then
         }
+    }
+
+    // === Stage 4 work photos ===
+
+    private void onPhotosPicked(List<Uri> uris) {
+        if (uris == null || uris.isEmpty() || mServiceWork == null) return;
+
+        final int total = uris.size();
+        final AtomicInteger sent = new AtomicInteger();
+        final AtomicInteger finished = new AtomicInteger();
+
+        for (Uri uri : uris) {
+            UriForwardProxy proxy = new UriForwardProxy(getApplicationContext(), uri);
+            try {
+                mServiceWork.receivePhoto(proxy, queryDisplayName(uri),
+                        getContentResolver().getType(uri), new IAppInstallCallback.Stub() {
+                            @Override
+                            public void callback(int result) {
+                                runOnUiThread(() -> onPhotoSendResult(result, total, sent, finished));
+                            }
+                        });
+            } catch (RemoteException | RuntimeException e) {
+                // The sandbox died mid-request; count it as a failed photo.
+                onPhotoSendResult(SandboxService.RESULT_CANNOT_RECEIVE_PHOTO,
+                        total, sent, finished);
+            }
+        }
+    }
+
+    private void onPhotoSendResult(int result, int total, AtomicInteger sent,
+                                   AtomicInteger finished) {
+        if (result == RESULT_OK) sent.incrementAndGet();
+        if (finished.incrementAndGet() != total) return;
+
+        int ok = sent.get();
+        if (ok == total) {
+            Toast.makeText(this, getString(R.string.photos_sent_success, ok), Toast.LENGTH_LONG).show();
+        } else if (ok == 0) {
+            Toast.makeText(this, R.string.photos_sent_fail, Toast.LENGTH_LONG).show();
+        } else {
+            Toast.makeText(this,
+                    getString(R.string.photos_sent_partial, ok, total - ok), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void confirmWipePhotos() {
+        if (mServiceWork == null) return;
+        new AlertDialog.Builder(this)
+                .setMessage(R.string.wipe_photos_confirm)
+                .setPositiveButton(R.string.wipe_photos_confirm_ok, (dialog, which) -> {
+                    try {
+                        mServiceWork.wipeSentPhotos(new IAppInstallCallback.Stub() {
+                            @Override
+                            public void callback(int result) {
+                                runOnUiThread(() -> {
+                                    if (result == SandboxService.RESULT_WIPE_FAILED) {
+                                        Toast.makeText(MainActivity.this,
+                                                R.string.photos_wipe_fail, Toast.LENGTH_LONG).show();
+                                    } else if (result == 0) {
+                                        Toast.makeText(MainActivity.this,
+                                                R.string.photos_wipe_none, Toast.LENGTH_SHORT).show();
+                                    } else {
+                                        Toast.makeText(MainActivity.this,
+                                                getString(R.string.photos_wiped, result),
+                                                Toast.LENGTH_LONG).show();
+                                    }
+                                });
+                            }
+                        });
+                    } catch (RemoteException | RuntimeException e) {
+                        Toast.makeText(this, R.string.photos_wipe_fail, Toast.LENGTH_LONG).show();
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /** Read the picked image's file name; the sandbox also sanitizes it. */
+    private String queryDisplayName(Uri uri) {
+        try (Cursor cursor = getContentResolver().query(uri, null, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                if (index >= 0 && cursor.getString(index) != null) {
+                    return cursor.getString(index);
+                }
+            }
+        } catch (RuntimeException ignored) {
+        }
+        return uri.getLastPathSegment();
     }
 }

@@ -175,6 +175,21 @@
     <string name="freeze_all_success">Apps on the Auto Freeze list are frozen.</string>
     <string name="freeze_all_partial_fail">Some apps could not be frozen. They will be retried on the next screen lock.</string>
     <string name="shortcut_create_success">Shortcut added.</string>
+
+    <!-- Stage 4 work photos -->
+    <string name="send_to_sandbox">Send to sandbox</string>
+    <string name="add_photos_to_sandbox">Add photos to sandbox</string>
+    <string name="exit_wipe_photos">Exit &amp; wipe photos</string>
+    <string name="photos_sent_success">%d photo(s) are in the sandbox inbox, without location, camera or time data.</string>
+    <string name="photos_sent_partial">%d photo(s) arrived, %d failed.</string>
+    <string name="photos_sent_fail">Could not send photos to the sandbox.</string>
+    <string name="wipe_photos_confirm">Delete every photo sent to the sandbox inbox? This cannot be undone.</string>
+    <string name="wipe_photos_confirm_ok">Exit &amp; wipe</string>
+    <string name="photos_wiped">%d work photo(s) wiped from the sandbox.</string>
+    <string name="photos_wipe_none">The sandbox inbox was already empty.</string>
+    <string name="photos_wipe_fail">Could not wipe the work photos.</string>
+    <string name="settings_wipe_photos_on_lock">Wipe work photos on screen lock</string>
+    <string name="settings_wipe_photos_on_lock_desc">Photos sent to the sandbox inbox are deleted automatically every time the screen locks. Turn off to keep them until you use Exit &amp; wipe.</string>
     <string name="request_usage_stats">TouchGrass needs <b>Usage access</b> for this. After you tap OK, turn it on for <b>both</b> TouchGrass apps in the list (main and sandbox).</string>
     <string name="launch_app_fail">Can\'t open %s: it has no screen.</string>
 

@@ -29,6 +29,14 @@
         android:title="@string/install_app_to_profile" />
 
     <item
+        android:id="@+id/main_menu_add_photos"
+        android:title="@string/add_photos_to_sandbox" />
+
+    <item
+        android:id="@+id/main_menu_wipe_photos"
+        android:title="@string/exit_wipe_photos" />
+
+    <item
         android:id="@+id/main_menu_show_all"
         android:title="@string/show_all"
         android:checkable="true"

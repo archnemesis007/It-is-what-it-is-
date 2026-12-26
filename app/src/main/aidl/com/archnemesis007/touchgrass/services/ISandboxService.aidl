@@ -46,4 +46,13 @@ interface ISandboxService {
     boolean hasWorkClipboard();
     boolean clearWorkClipboard();
     boolean isCrossProfileContactsSearchDisabled();
+
+    // Stage 4 work photos: the main profile sends picked or shared images through
+    // a forwarding proxy; the sandbox copies them into its inbox with their
+    // location, camera and capture-time metadata removed. wipeSentPhotos answers
+    // with the number of deleted photos (0 is a valid answer), or
+    // RESULT_WIPE_FAILED when the wipe itself could not run.
+    void receivePhoto(in UriForwardProxy proxy, String displayName, String mimeType,
+            IAppInstallCallback callback);
+    void wipeSentPhotos(IAppInstallCallback callback);
 }

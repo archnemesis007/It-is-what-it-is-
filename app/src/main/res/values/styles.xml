@@ -24,6 +24,16 @@
         <!-- Empty; override from specific styles -->
     </style>
 
+    <!-- Stage 4: invisible share receiver; it shows toasts and finishes. -->
+    <style name="AppTheme.Translucent" parent="AppTheme">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
     <!-- Themes for dialogs and context menus -->
     <style name="ListViewTheme" parent="@android:style/Widget.ListView">
         <item name="android:background">@color/colorPrimary</item>

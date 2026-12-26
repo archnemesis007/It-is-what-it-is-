@@ -48,6 +48,24 @@
             </intent-filter>
         </activity>
 
+        <!-- Stage 4: the share target for "Send to sandbox" (main profile only) -->
+        <activity android:name=".ui.SendPhotosActivity"
+            android:exported="true"
+            android:theme="@style/AppTheme.Translucent"
+            android:label="@string/send_to_sandbox"
+            android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
+
         <!-- Setup Wizard -->
         <activity android:name=".ui.SetupWizardActivity"
             android:launchMode="singleTask"

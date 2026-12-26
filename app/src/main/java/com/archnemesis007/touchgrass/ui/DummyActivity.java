@@ -840,6 +840,9 @@ public class DummyActivity extends Activity {
             storage.setBoolean(LocalStorageManager.PREF_SHARE_CLIPBOARD,
                     intent.getBooleanExtra(LocalStorageManager.PREF_SHARE_CLIPBOARD,
                             storage.getBoolean(LocalStorageManager.PREF_SHARE_CLIPBOARD)));
+            storage.setBoolean(LocalStorageManager.PREF_WIPE_PHOTOS_ON_LOCK,
+                    intent.getBooleanExtra(LocalStorageManager.PREF_WIPE_PHOTOS_ON_LOCK,
+                            storage.getBoolean(LocalStorageManager.PREF_WIPE_PHOTOS_ON_LOCK, true)));
 
             int scope = intent.getIntExtra(LocalStorageManager.PREF_AUTO_FREEZE_SCOPE,
                     PrivacyController.FREEZE_SCOPE_UNSET);

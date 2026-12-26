@@ -51,6 +51,11 @@
             android:title="@string/settings_share_clipboard"
             android:summary="@string/settings_share_clipboard_desc" />
 
+        <androidx.preference.CheckBoxPreference
+            android:key="settings_wipe_photos_on_lock"
+            android:title="@string/settings_wipe_photos_on_lock"
+            android:summary="@string/settings_wipe_photos_on_lock_desc" />
+
         <androidx.preference.Preference
             android:key="settings_empty_room"
             android:title="@string/settings_empty_room"

@@ -22,6 +22,8 @@ public class LocalStorageManager {
     public static final String PREF_AUTO_FREEZE_SCOPE = "auto_freeze_scope";
     public static final String PREF_SHARE_CLIPBOARD = "share_clipboard";
     public static final String PREF_INSTALL_SESSIONS = "install_sessions";
+    public static final String PREF_WORK_PHOTOS = "work_photos";
+    public static final String PREF_WIPE_PHOTOS_ON_LOCK = "wipe_photos_on_lock";
 
     private static final String LIST_DIVIDER = ",";
 
@@ -51,6 +53,10 @@ public class LocalStorageManager {
 
     public boolean getBoolean(String pref) {
         return mPrefs.getBoolean(pref, false);
+    }
+
+    public boolean getBoolean(String pref, boolean def) {
+        return mPrefs.getBoolean(pref, def);
     }
 
     public void setBoolean(String pref, boolean value) {

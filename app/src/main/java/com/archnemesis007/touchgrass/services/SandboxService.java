@@ -3,8 +3,11 @@ package com.archnemesis007.touchgrass.services;
 import android.app.Activity;
 import android.app.Service;
 import android.app.admin.DevicePolicyManager;
+import android.content.BroadcastReceiver;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
@@ -28,6 +31,7 @@ import com.archnemesis007.touchgrass.util.InternetController;
 import com.archnemesis007.touchgrass.util.LocalStorageManager;
 import com.archnemesis007.touchgrass.util.PrivacyController;
 import com.archnemesis007.touchgrass.util.SettingsManager;
+import com.archnemesis007.touchgrass.util.WorkPhotos;
 import com.archnemesis007.touchgrass.util.UriForwardProxy;
 import com.archnemesis007.touchgrass.util.Utility;
 
@@ -38,6 +42,8 @@ import java.util.stream.Collectors;
 
 public class SandboxService extends Service {
     public static final int RESULT_CANNOT_INSTALL_SYSTEM_APP = 100001;
+    public static final int RESULT_CANNOT_RECEIVE_PHOTO = 100002;
+    public static final int RESULT_WIPE_FAILED = 100003;
 
     private static final int NOTIFICATION_ID = 0x49a11;
     private DevicePolicyManager mPolicyManager = null;
@@ -442,15 +448,43 @@ public class SandboxService extends Service {
             return PrivacyController.clearWorkClipboard(SandboxService.this);
         }
 
-        @Override
-        public boolean isCrossProfileContactsSearchDisabled() {
-            if (!mIsProfileOwner) return false;
-            try {
-                return mPolicyManager.getCrossProfileContactsSearchDisabled(mAdminComponent);
-            } catch (RuntimeException e) {
-                return false;
-            }
+    @Override
+    public boolean isCrossProfileContactsSearchDisabled() {
+        if (!mIsProfileOwner) return false;
+        try {
+            return mPolicyManager.getCrossProfileContactsSearchDisabled(mAdminComponent);
+        } catch (RuntimeException e) {
+            return false;
         }
+    }
+
+    // === Stage 4 work photos ===
+
+    @Override
+    public void receivePhoto(UriForwardProxy proxy, String displayName, String mimeType,
+                             IAppInstallCallback callback) throws RemoteException {
+        if (!mIsProfileOwner || proxy == null) {
+            callback.callback(RESULT_CANNOT_RECEIVE_PHOTO);
+            return;
+        }
+        // WorkPhotos answers the callback itself, on its worker thread.
+        WorkPhotos.receivePhoto(SandboxService.this, proxy, displayName, mimeType, callback);
+    }
+
+    @Override
+    public void wipeSentPhotos(IAppInstallCallback callback) throws RemoteException {
+        if (!mIsProfileOwner) {
+            callback.callback(RESULT_WIPE_FAILED);
+            return;
+        }
+        try {
+            // The count is the answer; 0 means the inbox was already empty.
+            callback.callback(WorkPhotos.wipeSentPhotos(SandboxService.this));
+        } catch (RuntimeException e) {
+            Log.e("SandboxService", "Could not wipe work photos", e);
+            callback.callback(RESULT_WIPE_FAILED);
+        }
+    }
 
         @Override
         public void setStartActivityProxy(IStartActivityProxy proxy) {
@@ -506,6 +540,31 @@ public class SandboxService extends Service {
         mPackageManager = getPackageManager();
         mIsProfileOwner = mPolicyManager.isProfileOwnerApp(getPackageName());
         mAdminComponent = new ComponentName(getApplicationContext(), AdminReceiver.class);
+        if (mIsProfileOwner) {
+            // Only the sandbox instance listens: sent work photos are wiped here
+            // when the screen locks, unless the user turned that setting off.
+            registerReceiver(mScreenOffReceiver, new IntentFilter(Intent.ACTION_SCREEN_OFF));
+        }
+    }
+
+    // Wipes sent work photos when the screen locks, per the user's setting.
+    private final BroadcastReceiver mScreenOffReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            WorkPhotos.maybeWipeOnScreenOff(SandboxService.this);
+        }
+    };
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        if (mIsProfileOwner) {
+            try {
+                unregisterReceiver(mScreenOffReceiver);
+            } catch (IllegalArgumentException ignored) {
+                // Already unregistered during teardown.
+            }
+        }
     }
 
     @Nullable
