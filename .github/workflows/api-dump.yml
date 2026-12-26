@@ -4,7 +4,9 @@ name: Dump firestack API
 # firestack AAR as check-run annotations, since workflow logs are not readable
 # from here. Delete after the engine integration is settled.
 on:
-  workflow_dispatch:
+  push:
+    branches: ['arena/**']
+    paths: ['.github/workflows/api-dump.yml']
 
 jobs:
   dump:
