@@ -17,9 +17,9 @@ import android.view.MenuItem;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
-import androidx.activity.PickVisualMediaRequest;
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -434,7 +434,7 @@ public class MainActivity extends AppCompatActivity {
         } else if (itemId == R.id.main_menu_add_photos) {
             if (mServiceWork == null) return true;
             mPickPhotos.launch(new PickVisualMediaRequest.Builder()
-                    .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    .setMediaType(ActivityResultContracts.PickVisualMedia.Companion.getImageOnly())
                     .build());
             return true;
         } else if (itemId == R.id.main_menu_wipe_photos) {
