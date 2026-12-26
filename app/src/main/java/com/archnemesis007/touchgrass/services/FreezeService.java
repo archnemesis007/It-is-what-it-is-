@@ -30,6 +30,7 @@ import java.util.Set;
 import com.archnemesis007.touchgrass.R;
 import com.archnemesis007.touchgrass.receivers.AdminReceiver;
 import com.archnemesis007.touchgrass.ui.DummyActivity;
+import com.archnemesis007.touchgrass.util.GameModeController;
 import com.archnemesis007.touchgrass.util.LocalStorageManager;
 import com.archnemesis007.touchgrass.util.PrivacyController;
 import com.archnemesis007.touchgrass.util.SettingsManager;
@@ -218,6 +219,13 @@ public class FreezeService extends Service {
 
         for (String app : apps) {
             if (app == null || app.isEmpty() || getPackageName().equals(app)) continue;
+            // The screen-lock path must never freeze the app that game mode keeps
+            // running; a hidden game would just sit there until it is un-frozen.
+            if (GameModeController.isActive(this)
+                    && app.equals(GameModeController.getGamePackage(this))) {
+                stillPending.remove(app);
+                continue;
+            }
             boolean shouldFreeze = true;
             UsageStats stats = mUsageStats == null ? null : mUsageStats.get(app);
             if (SettingsManager.getInstance().getSkipForegroundEnabled()

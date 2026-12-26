@@ -190,6 +190,28 @@
     <string name="photos_wipe_fail">Could not wipe the work photos.</string>
     <string name="settings_wipe_photos_on_lock">Wipe work photos on screen lock</string>
     <string name="settings_wipe_photos_on_lock_desc">Photos sent to the sandbox inbox are deleted automatically every time the screen locks. Turn off to keep them until you use Exit &amp; wipe.</string>
+
+    <!-- Stage 5 game mode -->
+    <string name="game_mode">Game mode</string>
+    <string name="game_mode_title">Game mode</string>
+    <string name="game_mode_notification_desc">TouchGrass shows a control panel over the game and undoes every boost when you leave.</string>
+    <string name="game_mode_freeze_others">Freeze other sandbox apps</string>
+    <string name="game_mode_freeze_others_on">Un-freeze other apps</string>
+    <string name="game_mode_freeze_done">Other sandbox apps are frozen and offline.</string>
+    <string name="game_mode_exit_done">Game mode is off; everything is back.</string>
+    <string name="game_mode_action_failed">Game mode action failed.</string>
+    <string name="game_mode_internet">Internet of the game</string>
+    <string name="game_mode_dnd">Do not disturb</string>
+    <string name="game_mode_dnd_on">Do not disturb on</string>
+    <string name="game_mode_boost">Boost</string>
+    <string name="game_mode_boost_on">Undo boost</string>
+    <string name="game_mode_exit">Exit &amp; undo all</string>
+    <string name="game_mode_needs_overlay">TouchGrass needs "Display over other apps" to show the game panel. Grant it in Android settings, then try again.</string>
+    <string name="game_mode_needs_dnd">TouchGrass needs "Do Not Disturb access" for the DND boost. Grant it, then tap again.</string>
+    <string name="game_mode_needs_write_settings">TouchGrass needs "Modify system settings" for the refresh-rate boost. Grant it, then tap again.</string>
+    <string name="game_mode_refresh_unsupported">This device does not accept a refresh-rate boost; the other boosts are still applied.</string>
+    <string name="settings_game_mode_auto">Open game mode when a game starts</string>
+    <string name="settings_game_mode_auto_desc">When you launch a game or an Auto Freeze app from TouchGrass, the slide-out game panel opens over it.</string>
     <string name="request_usage_stats">TouchGrass needs <b>Usage access</b> for this. After you tap OK, turn it on for <b>both</b> TouchGrass apps in the list (main and sandbox).</string>
     <string name="launch_app_fail">Can\'t open %s: it has no screen.</string>
 

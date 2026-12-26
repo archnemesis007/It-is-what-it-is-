@@ -40,6 +40,7 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
     private static final String SETTINGS_AUTO_FREEZE_SCOPE = "settings_auto_freeze_scope";
     private static final String SETTINGS_SHARE_CLIPBOARD = "settings_share_clipboard";
     private static final String SETTINGS_WIPE_PHOTOS_ON_LOCK = "settings_wipe_photos_on_lock";
+    private static final String SETTINGS_GAME_MODE_AUTO = "settings_game_mode_auto";
     private static final String SETTINGS_EMPTY_ROOM = "settings_empty_room";
     private static final String SETTINGS_SKIP_FOREGROUND = "settings_dont_freeze_foreground";
     private static final String SETTINGS_PAYMENT_STUB = "settings_payment_stub";
@@ -59,6 +60,7 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
     private CheckBoxPreference mPrefPaymentStub = null;
     private CheckBoxPreference mPrefShareClipboard = null;
     private CheckBoxPreference mPrefWipePhotosOnLock = null;
+    private CheckBoxPreference mPrefGameModeAuto = null;
 
     private DropDownPreference mPrefAutoFreezeDelay = null;
     private DropDownPreference mPrefAutoFreezeScope = null;
@@ -140,6 +142,10 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
         mPrefWipePhotosOnLock = (CheckBoxPreference) findPreference(SETTINGS_WIPE_PHOTOS_ON_LOCK);
         mPrefWipePhotosOnLock.setChecked(mManager.getWipePhotosOnLockEnabled());
         mPrefWipePhotosOnLock.setOnPreferenceChangeListener(this);
+
+        mPrefGameModeAuto = (CheckBoxPreference) findPreference(SETTINGS_GAME_MODE_AUTO);
+        mPrefGameModeAuto.setChecked(mManager.getGameModeAutoEnabled());
+        mPrefGameModeAuto.setOnPreferenceChangeListener(this);
         findPreference(SETTINGS_EMPTY_ROOM).setOnPreferenceClickListener(pref -> {
             openEmptyRoom();
             return true;
@@ -241,6 +247,9 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
             return true;
         } else if (preference == mPrefWipePhotosOnLock) {
             mManager.setWipePhotosOnLockEnabled((boolean) newState);
+            return true;
+        } else if (preference == mPrefGameModeAuto) {
+            mManager.setGameModeAutoEnabled((boolean) newState);
             return true;
         } else if (preference == mPrefSkipForeground) {
             boolean enabled = (boolean) newState;

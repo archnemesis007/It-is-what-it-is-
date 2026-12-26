@@ -36,6 +36,9 @@ import com.archnemesis007.touchgrass.services.IAppInstallCallback;
 import com.archnemesis007.touchgrass.services.IGetAppsCallback;
 import com.archnemesis007.touchgrass.services.ILoadIconCallback;
 import com.archnemesis007.touchgrass.services.ISandboxService;
+import androidx.core.content.ContextCompat;
+
+import com.archnemesis007.touchgrass.services.GameModeDrawerService;
 import com.archnemesis007.touchgrass.services.SandboxService;
 import com.archnemesis007.touchgrass.util.ApplicationInfoWrapper;
 import com.archnemesis007.touchgrass.util.LocalStorageManager;
@@ -63,6 +66,7 @@ public class AppListFragment extends BaseFragment {
     private static final int MENU_ITEM_INTERNET = 10010;
     private static final int MENU_ITEM_INTERNET_PASS = 10011;
     private static final int MENU_ITEM_PERMISSIONS = 10012;
+    private static final int MENU_ITEM_GAME_MODE = 10013;
 
     private ISandboxService mService = null;
     private boolean mIsRemote = false;
@@ -356,6 +360,7 @@ public class AppListFragment extends BaseFragment {
                 menu.add(Menu.NONE, MENU_ITEM_INTERNET_PASS, Menu.NONE, R.string.internet_pass);
             }
             menu.add(Menu.NONE, MENU_ITEM_PERMISSIONS, Menu.NONE, R.string.app_permissions);
+            menu.add(Menu.NONE, MENU_ITEM_GAME_MODE, Menu.NONE, R.string.game_mode);
 
             // Cross-profile widget / packages settings is also limited to work profile
             MenuItem crossProfileWdiegt =
@@ -453,6 +458,14 @@ public class AppListFragment extends BaseFragment {
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 DummyActivity.registerSameProcessRequest(intent);
                 startActivity(intent);
+                // Stage 5: a game or marked app launched from TouchGrass opens the
+                // game-mode drawer automatically, per the privacy/service setting.
+                if (mIsRemote && shouldOpenGameMode(mSelectedApp)) {
+                    startGameModeDrawer(mSelectedApp.getPackageName());
+                }
+                return true;
+            case MENU_ITEM_GAME_MODE:
+                startGameModeDrawer(mSelectedApp.getPackageName());
                 return true;
             case MENU_ITEM_CREATE_UNFREEZE_SHORTCUT:
                 loadIconAndAddUnfreezeShortcut(mSelectedApp, null);
@@ -615,6 +628,32 @@ public class AppListFragment extends BaseFragment {
                 getString(frozen ? R.string.freeze_success : R.string.unfreeze_success,
                         app.getLabel()), Toast.LENGTH_SHORT).show();
         refresh();
+    }
+
+    // === Stage 5 game mode ===
+
+    /** Games and Auto Freeze apps open the drawer automatically, when enabled. */
+    private boolean shouldOpenGameMode(ApplicationInfoWrapper app) {
+        if (!LocalStorageManager.getInstance()
+                .getBoolean(LocalStorageManager.PREF_GAME_MODE_AUTO, true)) {
+            return false;
+        }
+        return PrivacyController.isGame(app.getInfo())
+                || isAutoFreezeMarked(app);
+    }
+
+    private void startGameModeDrawer(String packageName) {
+        if (mService == null) return;
+        Intent drawer = new Intent(getContext(), GameModeDrawerService.class);
+        drawer.putExtra(GameModeDrawerService.EXTRA_GAME, packageName);
+        Bundle bundle = new Bundle();
+        bundle.putBinder("work", mService.asBinder());
+        drawer.putExtra(GameModeDrawerService.EXTRA_SERVICE_BUNDLE, bundle);
+        try {
+            ContextCompat.startForegroundService(getContext(), drawer);
+        } catch (RuntimeException e) {
+            // Starting a foreground service must not break the launch flow.
+        }
     }
 
     void installOrUninstall(final ApplicationInfoWrapper app, final boolean isInstall) {

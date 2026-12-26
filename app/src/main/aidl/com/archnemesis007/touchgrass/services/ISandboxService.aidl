@@ -55,4 +55,11 @@ interface ISandboxService {
     void receivePhoto(in UriForwardProxy proxy, String displayName, String mimeType,
             IAppInstallCallback callback);
     void wipeSentPhotos(IAppInstallCallback callback);
+
+    // Stage 5 game mode: freeze every sandbox app except the running game,
+    // block their internet and pause sync; exitGameMode reverts exactly what
+    // was changed. The main-profile drawer drives both.
+    boolean enterGameMode(String gamePackage);
+    boolean exitGameMode();
+    boolean isGameModeActive();
 }

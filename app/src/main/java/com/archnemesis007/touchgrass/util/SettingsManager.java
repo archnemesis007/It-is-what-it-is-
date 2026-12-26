@@ -196,6 +196,15 @@ public class SettingsManager {
         applyOrSync();
     }
 
+    // Main-profile behaviour only, so it is not synced to the sandbox.
+    public boolean getGameModeAutoEnabled() {
+        return mStorage.getBoolean(LocalStorageManager.PREF_GAME_MODE_AUTO, true);
+    }
+
+    public void setGameModeAutoEnabled(boolean enabled) {
+        mStorage.setBoolean(LocalStorageManager.PREF_GAME_MODE_AUTO, enabled);
+    }
+
     // Set the enabled state of "skip foreground"
     public void setSkipForegroundEnabled(boolean enabled) {
         mStorage.setBoolean(LocalStorageManager.PREF_DONT_FREEZE_FOREGROUND, enabled);

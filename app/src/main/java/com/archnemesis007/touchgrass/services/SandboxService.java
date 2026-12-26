@@ -27,6 +27,7 @@ import com.archnemesis007.touchgrass.ui.DummyActivity;
 import com.archnemesis007.touchgrass.util.ApplicationInfoWrapper;
 import com.archnemesis007.touchgrass.util.AuthenticationUtility;
 import com.archnemesis007.touchgrass.util.FileProviderProxy;
+import com.archnemesis007.touchgrass.util.GameModeController;
 import com.archnemesis007.touchgrass.util.InternetController;
 import com.archnemesis007.touchgrass.util.LocalStorageManager;
 import com.archnemesis007.touchgrass.util.PrivacyController;
@@ -483,6 +484,40 @@ public class SandboxService extends Service {
         } catch (RuntimeException e) {
             Log.e("SandboxService", "Could not wipe work photos", e);
             callback.callback(RESULT_WIPE_FAILED);
+        }
+    }
+
+    // === Stage 5 game mode ===
+
+    @Override
+    public boolean enterGameMode(String gamePackage) throws RemoteException {
+        if (!mIsProfileOwner) return false;
+        try {
+            return GameModeController.enterGameMode(SandboxService.this, gamePackage);
+        } catch (RuntimeException e) {
+            Log.e("SandboxService", "Could not enter game mode", e);
+            return false;
+        }
+    }
+
+    @Override
+    public boolean exitGameMode() throws RemoteException {
+        if (!mIsProfileOwner) return false;
+        try {
+            return GameModeController.exitGameMode(SandboxService.this);
+        } catch (RuntimeException e) {
+            Log.e("SandboxService", "Could not exit game mode", e);
+            return false;
+        }
+    }
+
+    @Override
+    public boolean isGameModeActive() throws RemoteException {
+        if (!mIsProfileOwner) return false;
+        try {
+            return GameModeController.isActive(SandboxService.this);
+        } catch (RuntimeException e) {
+            return false;
         }
     }
 

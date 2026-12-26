@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Stage 5: the slide-out game-mode panel. A collapsed handle on the screen
+     edge; tapping it shows the buttons. Drawn as an overlay over the game. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="end">
+
+    <ImageButton
+        android:id="@+id/game_mode_handle"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:contentDescription="@string/game_mode_title"
+        android:background="@drawable/circle_accent"
+        android:src="@drawable/ic_freeze_tinted"
+        android:alpha="0.9" />
+
+    <LinearLayout
+        android:id="@+id/game_mode_panel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="8dp"
+        android:background="@color/colorPrimary"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/game_mode_drawer_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/colorTextPrimary"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:layout_gravity="start" />
+
+        <Button
+            android:id="@+id/game_mode_freeze_others"
+            style="@style/Widget.AppCompat.Button.Small"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/colorTextPrimary" />
+
+        <Button
+            android:id="@+id/game_mode_internet"
+            style="@style/Widget.AppCompat.Button.Small"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/colorTextPrimary" />
+
+        <Button
+            android:id="@+id/game_mode_dnd"
+            style="@style/Widget.AppCompat.Button.Small"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/colorTextPrimary" />
+
+        <Button
+            android:id="@+id/game_mode_boost"
+            style="@style/Widget.AppCompat.Button.Small"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/colorTextPrimary" />
+
+        <Button
+            android:id="@+id/game_mode_exit"
+            style="@style/Widget.AppCompat.Button.Small"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/game_mode_exit"
+            android:textColor="@color/colorTextPrimary" />
+    </LinearLayout>
+</LinearLayout>
