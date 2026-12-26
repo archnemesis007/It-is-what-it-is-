@@ -102,6 +102,11 @@
             android:title="@string/settings_conn_blocklist"
             android:summary="@string/settings_conn_blocklist_desc" />
 
+        <androidx.preference.Preference
+            android:key="settings_conn_log"
+            android:title="@string/settings_conn_log"
+            android:summary="@string/settings_conn_log_desc" />
+
     </androidx.preference.PreferenceCategory>
 
     <androidx.preference.PreferenceCategory

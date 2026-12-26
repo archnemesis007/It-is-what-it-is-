@@ -25,6 +25,7 @@ import com.archnemesis007.touchgrass.TouchGrassApplication;
 import com.archnemesis007.touchgrass.receivers.AdminReceiver;
 import com.archnemesis007.touchgrass.ui.DummyActivity;
 import com.archnemesis007.touchgrass.util.ApplicationInfoWrapper;
+import com.archnemesis007.touchgrass.util.ConnectionLog;
 import com.archnemesis007.touchgrass.util.AuthenticationUtility;
 import com.archnemesis007.touchgrass.util.FileProviderProxy;
 import com.archnemesis007.touchgrass.util.GameModeController;
@@ -519,6 +520,17 @@ public class SandboxService extends Service {
         } catch (RuntimeException e) {
             return false;
         }
+    }
+
+    @Override
+    public String getConnectionLog() {
+        // The log is held in memory by whichever process runs the VPN; this one.
+        return ConnectionLog.snapshot();
+    }
+
+    @Override
+    public void clearConnectionLog() {
+        ConnectionLog.clear();
     }
 
         @Override

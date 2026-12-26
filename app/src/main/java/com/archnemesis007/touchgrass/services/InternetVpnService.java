@@ -9,6 +9,7 @@ import android.os.ParcelFileDescriptor;
 import android.util.Log;
 
 import com.archnemesis007.touchgrass.R;
+import com.archnemesis007.touchgrass.util.ConnectionLog;
 import com.archnemesis007.touchgrass.util.DnsBlocklist;
 import com.archnemesis007.touchgrass.util.EncryptedDns;
 import com.archnemesis007.touchgrass.util.InternetController;
@@ -243,6 +244,7 @@ public class InternetVpnService extends VpnService {
 
     @Override
     public void onDestroy() {
+        ConnectionLog.clear();
         closeInterface();
         stopForeground(true);
         super.onDestroy();
@@ -347,6 +349,33 @@ public class InternetVpnService extends VpnService {
         loader.start();
     }
 
+    /** The packages Android says own this uid; cached, since it is a binder call. */
+    private String[] packagesForUid(int uid) {
+        String[] packages = mUidPackages.get(uid);
+        if (packages == null) {
+            packages = getPackageManager().getPackagesForUid(uid);
+            if (packages == null) packages = new String[0];
+            mUidPackages.put(uid, packages);
+        }
+        return packages;
+    }
+
+    /** The DNS callbacks carry the uid as a string, or a marker like "DNS". */
+    private String appLabelForUidString(String uid) {
+        if (uid == null) return "unknown";
+        try {
+            return appLabelForUid(Integer.parseInt(uid.trim()));
+        } catch (NumberFormatException e) {
+            return uid;
+        }
+    }
+
+    /** A readable name for the log: the package, or the uid when it has none. */
+    private String appLabelForUid(int uid) {
+        String[] packages = packagesForUid(uid);
+        return packages.length > 0 ? packages[0] : "uid " + uid;
+    }
+
     /** True when the connection's uid belongs to a blocked sandbox app. */
     private boolean shouldBlockUid(int uid) {
         if (uid < 0) {
@@ -354,13 +383,7 @@ public class InternetVpnService extends VpnService {
             // the engine never cuts off an app it cannot identify.
             return false;
         }
-        String[] packages = mUidPackages.get(uid);
-        if (packages == null) {
-            packages = getPackageManager().getPackagesForUid(uid);
-            if (packages == null) packages = new String[0];
-            mUidPackages.put(uid, packages);
-        }
-        for (String pkg : packages) {
+        for (String pkg : packagesForUid(uid)) {
             if (mEngineBlockedApps.contains(pkg)) return true;
         }
         return false;
@@ -421,8 +444,13 @@ public class InternetVpnService extends VpnService {
             // app that ignores the answer still gets no connection.
             boolean unusable = dst != null
                     && (dst.startsWith(UNSPECIFIED_V4) || dst.startsWith("[" + UNSPECIFIED_V6 + "]"));
-            return newMark(uid, cid,
-                    (unusable || shouldBlockUid(uid)) ? Backend.Block : Backend.Exit);
+            boolean blocked = unusable || shouldBlockUid(uid);
+            // Prefer the domain when the engine knows it; an address alone tells
+            // the user much less about what an app was doing.
+            String dest = (domains != null && !domains.isEmpty())
+                    ? domains : (dst == null ? "?" : dst);
+            ConnectionLog.connection(blocked, appLabelForUid(uid), dest);
+            return newMark(uid, cid, blocked ? Backend.Block : Backend.Exit);
         }
 
         @Override
@@ -465,6 +493,7 @@ public class InternetVpnService extends VpnService {
             if (blocklist == null || !blocklist.isBlocked(domain)) {
                 return null; // null: resolve with the engine's default transport
             }
+            ConnectionLog.dnsBlocked(appLabelForUidString(uid), domain);
             DNSOpts opts = new DNSOpts();
             if (qtyp == DNS_TYPE_A) {
                 // Answering with the unspecified IPv4 address keeps the app from

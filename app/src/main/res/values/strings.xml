@@ -223,6 +223,13 @@
     <string name="settings_conn_dns_ips">Custom resolver IP addresses</string>
     <string name="settings_conn_dns_ips_desc">Comma-separated addresses of the Custom resolver, for example 45.90.28.0,2a07:a8c0::1. The engine needs them to reach the resolver before DNS works.</string>
     <string name="settings_conn_blocklist">Block ads and trackers</string>
+    <string name="settings_conn_log">Connection log</string>
+    <string name="settings_conn_log_desc">What the engine decided for recent connections in the sandbox. Kept in memory only, cleared when the sandbox restarts.</string>
+    <string name="conn_log_title">Connection log</string>
+    <string name="conn_log_empty">Nothing logged yet. Open an app in the sandbox and come back.</string>
+    <string name="conn_log_clear">Clear</string>
+    <string name="conn_log_close">Close</string>
+    <string name="conn_log_unavailable">The sandbox is not reachable right now, so the log cannot be read. Try again from the main screen.</string>
     <string name="conn_dns_system">System (no encryption)</string>
     <string name="conn_dns_cloudflare">Cloudflare (1.1.1.1)</string>
     <string name="conn_dns_quad9">Quad9 (9.9.9.9)</string>

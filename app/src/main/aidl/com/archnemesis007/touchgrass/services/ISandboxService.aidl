@@ -62,4 +62,10 @@ interface ISandboxService {
     boolean enterGameMode(String gamePackage);
     boolean exitGameMode();
     boolean isGameModeActive();
+
+    // Stage 6 connection engine: what the engine decided for recent connections,
+    // as text ready to show, and a way to forget it. The log lives in this
+    // profile because the VPN does, and it is only ever held in memory.
+    String getConnectionLog();
+    void clearConnectionLog();
 }

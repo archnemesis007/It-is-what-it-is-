@@ -49,6 +49,7 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
     private static final String SETTINGS_CONN_DNS_URL = "settings_conn_dns_url";
     private static final String SETTINGS_CONN_DNS_IPS = "settings_conn_dns_ips";
     private static final String SETTINGS_CONN_BLOCKLIST = "settings_conn_blocklist";
+    private static final String SETTINGS_CONN_LOG = "settings_conn_log";
     private static final String SETTINGS_EMPTY_ROOM = "settings_empty_room";
     private static final String SETTINGS_SKIP_FOREGROUND = "settings_dont_freeze_foreground";
     private static final String SETTINGS_PAYMENT_STUB = "settings_payment_stub";
@@ -177,6 +178,10 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
         mPrefConnBlocklist.setChecked(mManager.getConnBlocklistEnabled());
         mPrefConnBlocklist.setOnPreferenceChangeListener(this);
         updateConnDnsSummary();
+        findPreference(SETTINGS_CONN_LOG).setOnPreferenceClickListener(pref -> {
+            showConnectionLog();
+            return true;
+        });
         findPreference(SETTINGS_EMPTY_ROOM).setOnPreferenceClickListener(pref -> {
             openEmptyRoom();
             return true;
@@ -371,5 +376,63 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
         if (mPrefConnBlocklist.isEnabled() != engineOn) {
             mPrefConnBlocklist.setEnabled(engineOn);
         }
+    }
+
+    // The log lives in the sandbox (that is where the VPN runs), so it is fetched
+    // over the sandbox binder on a worker thread and shown in a plain dialog.
+    private void showConnectionLog() {
+        ISandboxService service = mServiceWork;
+        if (service == null) {
+            showConnLogMessage(getString(R.string.conn_log_unavailable));
+            return;
+        }
+        new Thread(() -> {
+            String log;
+            try {
+                log = service.getConnectionLog();
+            } catch (RemoteException | RuntimeException e) {
+                log = null;
+            }
+            final String text = log == null || log.isEmpty()
+                    ? getString(R.string.conn_log_empty) : log;
+            final boolean reachable = log != null;
+            if (getActivity() == null) return;
+            getActivity().runOnUiThread(() -> showConnLogMessage(text, reachable, service));
+        }, "TouchGrass-conn-log").start();
+    }
+
+    private void showConnLogMessage(String text) {
+        showConnLogMessage(text, false, null);
+    }
+
+    private void showConnLogMessage(String text, boolean reachable, ISandboxService service) {
+        if (getContext() == null) return;
+        android.widget.TextView body = new android.widget.TextView(getContext());
+        body.setText(text);
+        body.setTextIsSelectable(true);
+        body.setTypeface(android.graphics.Typeface.MONOSPACE);
+        body.setTextSize(11f);
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        body.setPadding(pad, pad, pad, pad);
+        android.widget.ScrollView scroll = new android.widget.ScrollView(getContext());
+        scroll.addView(body);
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext())
+                .setTitle(R.string.conn_log_title)
+                .setView(scroll)
+                .setNegativeButton(R.string.conn_log_close, null);
+        if (reachable) {
+            builder.setNeutralButton(R.string.conn_log_clear, (dialog, which) -> {
+                ISandboxService target = service;
+                if (target == null) return;
+                new Thread(() -> {
+                    try {
+                        target.clearConnectionLog();
+                    } catch (RemoteException | RuntimeException ignored) {
+                    }
+                }, "TouchGrass-conn-log-clear").start();
+            });
+        }
+        builder.show();
     }
 }
