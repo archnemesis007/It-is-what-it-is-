@@ -41,7 +41,7 @@ fun AllIsWellApp(initialUrl: String?) {
         analyzeError = null
         scope.launch {
             try {
-                val result = withContext(Dispatchers.IO) { YtDlpEngine.extract(clean) }
+                val result = withContext(Dispatchers.IO) { YtDlpEngine.extractReady(context.applicationContext, clean) }
                 media = result
                 screen = Screen.PICKER
             } catch (e: Exception) {
@@ -104,6 +104,7 @@ fun AllIsWellApp(initialUrl: String?) {
                 )
                 Screen.SETTINGS -> SettingsScreen(
                     engineVersion = YtDlpEngine.version(context),
+                    engineStatus = YtDlpEngine.statusText(context),
                     updating = engineUpdating,
                     updateStatus = engineStatus,
                     onUpdateEngine = {

@@ -35,6 +35,7 @@ fun PlaceholderScreen(title: String, message: String) {
 @Composable
 fun SettingsScreen(
     engineVersion: String,
+    engineStatus: String,
     updating: Boolean,
     updateStatus: String?,
     onUpdateEngine: () -> Unit,
@@ -70,6 +71,12 @@ fun SettingsScreen(
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(18.dp)) {
                 Text("yt-dlp engine", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(
+                    engineStatus,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (engineStatus.startsWith("Failed")) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(4.dp))
                 Text(
                     "Version: $engineVersion",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

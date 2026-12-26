@@ -5,7 +5,7 @@ Package: `com.archnemesis007.alliswell` · Design: Premium Dark (`POLISHED_DESIG
 | Phase | What | Status |
 |-------|------|--------|
 | S0 | Scope: standalone Android, polished design, features reviewed | ✅ Done |
-| **S1** | **Spike + scaffold:** Android project created in `android/` (Kotlin/Compose, engine pinned `youtubedl-android 0.17.2`), CI builds debug APK | 🔨 Build ✅ (Actions run 51946322206 success; unit tests passed in build; artifact ~130 MB debug — all ABIs, release will be far smaller) — **waiting on owner phone spike test** |
+| **S1** | **Spike + scaffold:** Android project created in `android/` (Kotlin/Compose, engine pinned `youtubedl-android 0.17.2`), CI builds debug APK | 🔨 Build 1 ✅ (run 51946322206) → phone test: engine init failed on device + icon too small. Fix build 2 pushed (engine init retry + root-error display, adaptive + full-bleed icon v2) — CI pending, then owner retest |
 | S2 | Direct-file engine + detector hardening | ⬜ Not started (blocked by S1 pass) |
 | S3 | yt-dlp extractor (formats, playlists, subtitles, missing states) | ⬜ |
 | S4 | Download manager (foreground service, queue, MediaStore save) | ⬜ |

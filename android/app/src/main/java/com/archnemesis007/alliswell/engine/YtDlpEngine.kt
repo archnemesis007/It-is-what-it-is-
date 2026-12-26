@@ -5,9 +5,16 @@ import android.util.Log
 import com.yausername.youtubedl_android.YoutubeDL
 
 /**
- * On-device yt-dlp wrapper (S1 spike).
+ * On-device yt-dlp wrapper (S1 spike, hardened after first phone test).
+ *
+ * Phone-test finding: library init threw on first launch, the error was only
+ * logged, and a later extract() failed with "instance not initialized".
+ * Fix: capture ALL failures (including LinkageError from native libs),
+ * retry init on the IO thread before extracting, and surface the root
+ * error to the UI/Settings instead of the library's assert message.
+ *
  * Library: io.github.junkfood02.youtubedl-android:library:0.17.2 (GPL-3.0 upstream).
- * All functions here BLOCK — call from Dispatchers.IO.
+ * BLOCKING functions — call from Dispatchers.IO only.
  */
 object YtDlpEngine {
     private const val TAG = "YtDlpEngine"
@@ -16,13 +23,24 @@ object YtDlpEngine {
     var initialized: Boolean = false
         private set
 
+    @Volatile
+    var initError: String? = null
+        private set
+
+    @Synchronized
     fun init(context: Context): Boolean {
+        if (initialized) return true
         return try {
             YoutubeDL.getInstance().init(context.applicationContext)
             initialized = true
+            initError = null
+            Log.i(TAG, "engine init OK, yt-dlp ${version(context)}")
             true
-        } catch (e: Exception) {
-            Log.e(TAG, "engine init failed", e)
+        } catch (t: Throwable) {
+            // Throwable, not just Exception: native-load failures are Errors.
+            initialized = false
+            initError = "${t.javaClass.simpleName}: ${t.message ?: "no message"}"
+            Log.e(TAG, "engine init failed", t)
             false
         }
     }
@@ -30,9 +48,31 @@ object YtDlpEngine {
     fun version(context: Context): String {
         return try {
             YoutubeDL.getInstance().version(context) ?: "unknown"
-        } catch (e: Exception) {
+        } catch (t: Throwable) {
             "not initialized"
         }
+    }
+
+    fun statusText(context: Context): String {
+        return when {
+            initialized -> "Ready · yt-dlp ${version(context)}"
+            initError != null -> "Failed to start: $initError"
+            else -> "Not started · yt-dlp ${version(context)}"
+        }
+    }
+
+    /**
+     * Extract with init-retry. Throws IllegalStateException carrying the ROOT
+     * init error (never the library's bare "instance not initialized").
+     */
+    fun extractReady(context: Context, url: String): MediaInfo {
+        if (!initialized) {
+            val ok = init(context)
+            if (!ok) {
+                throw IllegalStateException("Engine failed to start: ${initError ?: "unknown error"}")
+            }
+        }
+        return extract(url)
     }
 
     fun extract(url: String): MediaInfo {
