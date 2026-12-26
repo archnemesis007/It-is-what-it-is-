@@ -42,6 +42,7 @@ import com.archnemesis007.touchgrass.services.GameModeDrawerService;
 import com.archnemesis007.touchgrass.services.SandboxService;
 import com.archnemesis007.touchgrass.util.ApplicationInfoWrapper;
 import com.archnemesis007.touchgrass.util.LocalStorageManager;
+import com.archnemesis007.touchgrass.util.PrivacyController;
 import com.archnemesis007.touchgrass.util.Utility;
 
 import java.util.ArrayList;
