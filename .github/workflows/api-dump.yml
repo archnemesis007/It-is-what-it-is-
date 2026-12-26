@@ -1,0 +1,55 @@
+name: Dump firestack API
+
+# Temporary diagnostic workflow (Stage 6): prints the Java API of the resolved
+# firestack AAR as check-run annotations, since workflow logs are not readable
+# from here. Delete after the engine integration is settled.
+on:
+  workflow_dispatch:
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Resolve the AAR
+        run: |
+          ./gradlew :app:compileDebugJavaWithJavac --console=plain 2>&1 | tail -5 || true
+          find ~/.gradle/caches -name 'firestack-*.aar' | head -5
+      - name: Dump API
+        run: |
+          set -e
+          AAR=$(find ~/.gradle/caches -name 'firestack-*.aar' | head -1)
+          if [ -z "$AAR" ]; then
+            echo "::error title=API::no firestack aar found"
+            exit 1
+          fi
+          mkdir -p /tmp/fs && unzip -o -q "$AAR" -d /tmp/fs
+          echo "::error title=AAR::$AAR $(ls -la /tmp/fs | tr '\n' ' ')"
+          out=$(javap -classpath /tmp/fs/classes.jar com.celzero.firestack.intra.Mark \
+            com.celzero.firestack.intra.PreMark com.celzero.firestack.backend.Tab 2>&1)
+          i=0
+          while IFS= read -r line; do
+            i=$((i+1))
+            echo "::error title=Fields$i::$line"
+          done <<< "$(echo "$out" | grep -Ev '^Compiled from' )"
+          out2=$(javap -classpath /tmp/fs/classes.jar com.celzero.firestack.intra.Bridge 2>&1)
+          while IFS= read -r line; do
+            i=$((i+1))
+            echo "::error title=Bridge$i::$line"
+          done <<< "$(echo "$out2" | grep -Ev '^Compiled from' | head -40)"
+          out3=$(javap -classpath /tmp/fs/classes.jar com.celzero.firestack.intra.Intra 2>&1 | grep -Ei "connect|newDefaultDNS|DefaultDNS")
+          while IFS= read -r line; do
+            i=$((i+1))
+            echo "::error title=Intra$i::$line"
+          done <<< "$(echo "$out3" | head -12)"
+          out4=$(javap -classpath /tmp/fs/classes.jar com.celzero.firestack.intra.Tunnel 2>&1 | grep -Ei "disconnect|close|stop|setLink")
+          while IFS= read -r line; do
+            i=$((i+1))
+            echo "::error title=Tunnel$i::$line"
+          done <<< "$(echo "$out4" | head -12)"
