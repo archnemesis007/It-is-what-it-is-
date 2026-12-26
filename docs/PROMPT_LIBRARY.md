@@ -37,7 +37,8 @@ Rules you must follow:
 Platform decision: FULLY STANDALONE ANDROID APP (Kotlin + Jetpack Compose,
 on-device yt-dlp engine). NO server, NO web app, NO Docker backend.
 Follow docs/ANDROID_PLAN.md (phases S0-S9) + docs/POLISHED_DESIGN.md exactly.
-My app name is: [e.g. AllDL]
+App display name: All Is Well. Package: com.archnemesis007.alliswell.
+My app name is: [e.g. All Is Well]
 Start now with Phase 1 and show me your 5-10 bullet plan before coding.
 ```
 
@@ -112,7 +113,7 @@ moving progress, and cancel one mid-download showing no leftover partials.
 ```text
 Phase 5 only. Polish the ANDROID app (guide Phase 5 + docs/ANDROID_PLAN.md):
 paste box with paste-from-clipboard button AND a Share-intent receiver
-(ACTION_SEND text/plain) so Share -> AllDL from YouTube/TikTok opens the link
+(ACTION_SEND text/plain) so Share -> All Is Well from YouTube/TikTok opens the link
 ready; detecting state; format picker with quality/size/type; foreground-
 service download with notification progress + cancel; save finished media via
 MediaStore to Gallery/Downloads; playlist/gallery handling with entry count

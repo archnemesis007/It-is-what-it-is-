@@ -193,7 +193,7 @@ These are now suggested items in `FEATURES.md` (§3/§4):
 - **F12** — Embed title/artist/cover-art into downloaded MP3s (Seal's metadata feature)
 - **F13** — Embed subtitles *inside* the video file (not just `.srt` download)
 - **D8** — Power-user "custom command/preset templates" (advanced settings, v2) — Seal's template idea, simplified for web users
-- **U7** — Share-to-app: Android "Share → AllDL" sheet entry (future Android/PWA step)
+- **U7** — Share-to-app: Android "Share → All Is Well" sheet entry (future Android/PWA step)
 
 ### Seal — three possible relationships (owner to choose)
 

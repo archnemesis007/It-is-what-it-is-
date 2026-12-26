@@ -10,6 +10,16 @@
 
 ---
 
+## App identity (locked by owner)
+
+- **Display name:** All Is Well
+- **Package / applicationId:** `com.archnemesis007.alliswell`
+- **Kotlin root package:** `com.archnemesis007.alliswell` (sub-packages: `.ui`, `.engine`, `.data`, `.download`)
+- Gradle `namespace` and `applicationId` must both be exactly `com.archnemesis007.alliswell`.
+- **Launcher icon:** `assets/app-icon-dark.png` (dark, default) · `assets/app-icon.png` (light) · `assets/logo.png` (in-app use)
+
+---
+
 ## 1. What "fully standalone" means
 
 | ✅ Standalone DOES | ❌ Standalone does NOT |
@@ -29,7 +39,7 @@ own polished experience (Seal's UX was explicitly rejected).
 
 ```mermaid
 flowchart TB
-    SHARE[Share → AllDL / Paste URL] --> UI[Compose UI<br/>Home · Preview · Picker · History]
+    SHARE[Share → All Is Well / Paste URL] --> UI[Compose UI<br/>Home · Preview · Picker · History]
     UI --> DET[Detector<br/>classify URL type]
     DET --> YT[yt-dlp Engine<br/>youtubedl-android]
     DET --> DIR[Direct Engine<br/>OkHttp: file/HLS probe]
@@ -154,10 +164,10 @@ all-type-downloader/
 ├── android/
 │   ├── app/build.gradle.kts        ← deps: compose, youtubedl-android (pinned), media3, coil, room…
 │   └── src/main/
-│       ├── java/.../ui/            ← Home, PreviewPicker, History, Settings, Onboarding
-│       ├── java/.../engine/        ← Extractor interface, yt-dlp wrapper, direct engine, detector
-│       ├── java/.../download/      ← foreground service, notification, MediaStore saver
-│       └── java/.../data/          ← Room DB, DataStore, cookies vault
+│       ├── java/com/archnemesis007/alliswell/ui/            ← Home, PreviewPicker, History, Settings, Onboarding
+│       ├── java/com/archnemesis007/alliswell/engine/        ← Extractor interface, yt-dlp wrapper, direct engine, detector
+│       ├── java/com/archnemesis007/alliswell/download/      ← foreground service, notification, MediaStore saver
+│       └── java/com/archnemesis007/alliswell/data/          ← Room DB, DataStore, cookies vault
 ├── docs/ (this guide set)
 ├── LICENSE                         ← GPL-3.0 (see §6.1) + THIRD_PARTY_NOTICES.md (Phase 1)
 └── README.md

@@ -375,7 +375,7 @@ SSE reconnect via the download service; show friendly errors from `error.message
 
 **Goal:** Premium polished phone experience (owner rejected Seal's UX) — the part users actually touch. Full spec: [POLISHED_DESIGN.md](POLISHED_DESIGN.md) + [ANDROID_PLAN.md](ANDROID_PLAN.md) §5–§6. Phase 5 gate = POLISHED_DESIGN §6 checklist on a real phone.
 
-- [ ] Big paste box (paste-from-clipboard button) **+ Share-intent receiver** (`ACTION_SEND` text/plain) so "Share → AllDL" from YouTube/TikTok opens the app with the link ready. ⭐
+- [ ] Big paste box (paste-from-clipboard button) **+ Share-intent receiver** (`ACTION_SEND` text/plain) so "Share → All Is Well" from YouTube/TikTok opens the app with the link ready. ⭐
 - [ ] "Detecting…" → result screen → format list (quality · type · size) → download button per format.
 - [ ] Foreground-service download with notification progress (%, speed, ETA, cancel); app can close, download continues.
 - [ ] Save finished media via **MediaStore to Gallery/Downloads**; other files via Downloads/SAF picker.

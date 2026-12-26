@@ -11,7 +11,7 @@ Cobalt-level simplicity, Seal-level power — hidden until needed.*
 > **🔒 Owner-locked style (v1): Premium Dark** — true-black background, **violet
 > accent (`#8B5CF6 → #D946EF`)**, Spotify / YouTube Music feel. Light mode and
 > alternate accents remain available in Settings, but Premium Dark + Violet is
-> the default first impression. **Live clickable preview: [`preview/index.html`](../preview/index.html)**
+> the default first impression. App: **All Is Well** (`com.archnemesis007.alliswell`). **Live clickable preview: [`preview/index.html`](../preview/index.html)**
 
 ---
 
@@ -55,7 +55,7 @@ Cobalt-level simplicity, Seal-level power — hidden until needed.*
 
 ### 4.1 Home
 - Top: greeting header with accent gradient wash + theme toggle
-- Big rounded paste field + Paste button; hint chip: *"Tip: in YouTube tap Share → AllDL"*
+- Big rounded paste field + Paste button; hint chip: *"Tip: in YouTube tap Share → All Is Well"*
 - "Recent downloads" horizontal cards (thumbnail, title, quality badge) if history exists
 - Empty state: friendly illustration + *"Paste a link to get started"*
 
@@ -81,7 +81,7 @@ Cobalt-level simplicity, Seal-level power — hidden until needed.*
 - **Advanced vault** (separate screen, lock-icon): server URL, cookies upload (K1), custom presets/templates, subtitle embed (F13), MP3 metadata embed (F12) — power features, zero clutter up top
 
 ### 4.6 First-run onboarding (3 screens, skippable)
-1. *"Share → AllDL"* animated demo (YouTube → share sheet → app)
+1. *"Share → All Is Well"* animated demo (YouTube → share sheet → app)
 2. *"Pick quality, watch preview"* demo card
 3. *"Files save to your Gallery"* + notification permission rationale (Android 13+)
 

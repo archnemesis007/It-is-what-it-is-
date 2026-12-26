@@ -72,10 +72,10 @@
 - [ ] **U1** — Language toggle: English + Hindi (+ Bengali?)
 - [ ] **U2** — Dark mode / light mode
 - [ ] **U3** — Android APK install via GitHub Releases/F-Droid style (Play Store later, policy caution) 🟢
-- [ ] **U4** — Share-to-app: in YouTube/TikTok tap Share → open in AllDL directly 🟢 *(core Android MVP feature)*
+- [ ] **U4** — Share-to-app: in YouTube/TikTok tap Share → open in All Is Well directly 🟢 *(core Android MVP feature)*
 - [ ] **U5** — QR code: scan with phone to send the same link to PC (and vice versa)
 - [ ] **U6** — Favorites/bookmarks: star important downloads
-- [ ] **U7** — Android "Share → AllDL" from YouTube/TikTok app 🟢 *(core, see U4)*
+- [ ] **U7** — Android "Share → All Is Well" from YouTube/TikTok app 🟢 *(core, see U4)*
 
 ## 6. In-app settings & limits (standalone — no server/admin panel) 🔵
 
@@ -112,7 +112,7 @@
 - [ ] **P5** — Shimmer skeleton loading (no plain spinners), spring animations, haptic feedback
 - [ ] **P6** — Premium themes: true-black OLED dark / light / auto + 6 accent palettes
 - [ ] **P7** — History grid/list toggle + search + filter chips + favorites ⭐
-- [ ] **P8** — 3-screen first-run onboarding (animated Share → AllDL demo)
+- [ ] **P8** — 3-screen first-run onboarding (animated Share → All Is Well demo)
 - [ ] **P9** — Advanced vault: cookies/presets/custom options hidden from main flow (anti-clutter)
 - [ ] **P10** — Delightful success moment: check animation + "Saved to Gallery" + Open/Share
 - [ ] **P11** — One-tap **Paste** button in the input bar + clipboard link detection (chip → analyze)
