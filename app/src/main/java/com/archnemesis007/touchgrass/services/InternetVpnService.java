@@ -13,9 +13,12 @@ import com.archnemesis007.touchgrass.util.LocalStorageManager;
 import com.archnemesis007.touchgrass.util.Utility;
 
 import com.celzero.firestack.backend.Backend;
+import com.celzero.firestack.backend.DNSOpts;
+import com.celzero.firestack.backend.DNSSummary;
+import com.celzero.firestack.backend.DomainOpts;
+import com.celzero.firestack.backend.ServerSummary;
 import com.celzero.firestack.backend.Tab;
 import com.celzero.firestack.intra.Bridge;
-import com.celzero.firestack.intra.DefaultDNS;
 import com.celzero.firestack.intra.FlowSummary;
 import com.celzero.firestack.intra.Intra;
 import com.celzero.firestack.intra.Mark;
@@ -48,12 +51,14 @@ public class InternetVpnService extends VpnService {
     private static final String TAG = "InternetVpnService";
     private static final int NOTIFICATION_ID = 0x1a77e5;
 
-    // The LAN conventions RethinkDNS uses with firestack: the tunnel gateway ends
-    // in .1 and the fake DNS server (which the engine intercepts) in .3.
-    private static final String IPV4_TEMPLATE = "10.111.222.%d";
-    private static final String IPV6_TEMPLATE = "fd66:f83a:c650::%d";
+    // The addresses RethinkDNS gives the engine: a gateway ending in .1 and the
+    // fake DNS server it intercepts ending in .3, mirrored on IPv6.
+    private static final String GATEWAY_V4 = "10.111.222.1";
+    private static final String GATEWAY_V6 = "fd66:f83a:c650::1";
+    private static final String FAKE_DNS_V4 = "10.111.222.3";
+    private static final String FAKE_DNS_V6 = "fd66:f83a:c650::3";
     private static final int IPV4_PREFIX = 24;
-    private static final int IPV6_PREFIX = 128;
+    private static final int IPV6_PREFIX = 120;
     private static final int TUN_MTU = 1500;
 
     private ParcelFileDescriptor mInterface;
@@ -193,7 +198,16 @@ public class InternetVpnService extends VpnService {
     }
 
     private synchronized void closeInterface() {
-        mEngineTunnel = null;
+        if (mEngineTunnel != null) {
+            try {
+                // The engine reads and writes the TUN itself, so it must be told
+                // to disconnect before the descriptor is closed underneath it.
+                mEngineTunnel.disconnect();
+            } catch (Exception e) {
+                Log.w(TAG, "Could not disconnect the connection engine", e);
+            }
+            mEngineTunnel = null;
+        }
         mUidPackages.clear();
         if (mInterface != null) {
             try {
@@ -238,15 +252,18 @@ public class InternetVpnService extends VpnService {
         VpnService.Builder builder = new VpnService.Builder();
         builder.setSession(getString(R.string.app_name));
         builder.setMtu(TUN_MTU);
-        builder.addAddress("10.111.222.1", IPV4_PREFIX);
+        // These are the addresses RethinkDNS gives the engine: gateway and fake
+        // DNS on the IPv4 subnet, mirrored on IPv6.
+        builder.addAddress(GATEWAY_V4, IPV4_PREFIX);
         builder.addRoute("0.0.0.0", 0);
+        builder.addDnsServer(FAKE_DNS_V4);
         try {
-            builder.addAddress("fd66:f83a:c650::1", IPV6_PREFIX);
+            builder.addAddress(GATEWAY_V6, IPV6_PREFIX);
             builder.addRoute("::", 0);
+            builder.addDnsServer(FAKE_DNS_V6);
         } catch (IllegalArgumentException e) {
             Log.w(TAG, "IPv6 is unavailable; the engine will use IPv4 only", e);
         }
-        builder.addDnsServer("10.111.222.3");
 
         ParcelFileDescriptor tunnel = builder.establish();
         if (tunnel == null) {
@@ -257,14 +274,21 @@ public class InternetVpnService extends VpnService {
         }
         mInterface = tunnel;
 
-        // The LAN conventions firestack expects (as RethinkDNS configures it):
-        // gateway .1 in the same subnet as the tunnel, fake DNS .3, and the fake
-        // DNS address also handed to the engine so it can intercept DNS.
-        String ifaceAddresses = "10.111.222.1,fd66:f83a:c650::1";
-        String fakeDns = "10.111.222.3,[fd66:f83a:c650::3]:53";
-        DefaultDNS dns = Intra.newDefaultDNS(Backend.DNS53, "", "");
+        // The engine parses both arguments: interface addresses as CIDR prefixes,
+        // fake DNS as a csv of ip:port pairs it intercepts inside the tunnel.
+        String ifaceAddresses = GATEWAY_V4 + "/" + IPV4_PREFIX
+                + "," + GATEWAY_V6 + "/" + IPV6_PREFIX;
+        String fakeDns = FAKE_DNS_V4 + ":53,[" + FAKE_DNS_V6 + "]:53";
+        // A null default DNS makes the engine use the system resolver, which is
+        // what stage 1 needs; encrypted DNS is a later step.
         mEngineTunnel = Intra.connect(tunnel.getFd(), TUN_MTU, TUN_MTU,
-                ifaceAddresses, fakeDns, dns, mEngineBridge);
+                ifaceAddresses, fakeDns, null, mEngineBridge);
+        if (mEngineTunnel == null) {
+            Log.w(TAG, "The connection engine could not start");
+            InternetController.onVpnUnavailable(this);
+            stopSelf();
+            return;
+        }
         Log.i(TAG, "Connection engine started with " + mEngineBlockedApps.size()
                 + " blocked app(s)");
     }
@@ -272,8 +296,8 @@ public class InternetVpnService extends VpnService {
     /** True when the connection's uid belongs to a blocked sandbox app. */
     private boolean shouldBlockUid(int uid) {
         if (uid < 0) {
-            // The uid is unknown (Android quirk for some DNS traffic); fail open
-            // so the engine never cuts off an app it cannot identify.
+            // The uid is unknown (Android quirk for some traffic); fail open so
+            // the engine never cuts off an app it cannot identify.
             return false;
         }
         String[] packages = mUidPackages.get(uid);
@@ -288,31 +312,34 @@ public class InternetVpnService extends VpnService {
         return false;
     }
 
-    private static Mark newMark(int uid, String destination) {
+    /** A decision carrying our destination plus the connection's identity. */
+    private static Mark newMark(int uid, String cid, String destination) {
         Mark mark = new Mark();
-        mark.setUid(String.valueOf(uid));
-        mark.setCid(String.valueOf(System.nanoTime()));
-        mark.setPidcsv(destination);
+        mark.setUID(String.valueOf(uid));
+        mark.setCID(cid == null ? "" : cid);
+        mark.setPIDCSV(destination);
         return mark;
     }
 
     // The engine asks this Bridge for a decision on every connection. Only the
     // block/forward decision of step 1 is implemented here; DNS, blocklists and
-    // proxies are later steps of the connection-proxy plan.
+    // proxies are later steps of the connection-proxy plan, so their callbacks
+    // stay empty. Every method the Bridge requires is implemented because the
+    // whole interface is abstract.
     private final Bridge mEngineBridge = new Bridge() {
         @Override
-        public void bind4(String who, String addrPort, long fid) {
-            // Binding engine sockets to specific networks is not needed yet.
+        public void bind4(String who, String addrport, long fd) {
+            // Binding engine sockets to a specific network is not needed yet.
         }
 
         @Override
-        public void bind6(String who, String addrPort, long fid) {
+        public void bind6(String who, String addrport, long fd) {
         }
 
         @Override
         public void protect(String who, long fd) {
             // The engine opens sockets to the real network through this service;
-            // they must be protected from our own VPN.
+            // they must be exempt from our own tunnel or they would loop.
             try {
                 if (!InternetVpnService.this.protect((int) fd)) {
                     Log.w(TAG, "Could not protect an engine socket");
@@ -322,44 +349,109 @@ public class InternetVpnService extends VpnService {
             }
         }
 
-        @Override
-        public Tab svcRoute(String sid, String pid, String cid, String network,
-                            String sipport, String dipport) {
-            // Engine-internal service routes are a later step; allow for now.
-            Tab tab = new Tab();
-            tab.setCid(cid == null || cid.isEmpty()
-                    ? String.valueOf(System.nanoTime()) : cid);
-            tab.setBlock(false);
-            return tab;
-        }
-
-        @Override
-        public void postflow(FlowSummary s) {
-        }
+        // --- FlowListener ---
 
         @Override
         public PreMark preflow(int protocol, int uid, String cid, String src, String dst) {
             PreMark preMark = new PreMark();
-            preMark.setUid(String.valueOf(uid));
+            preMark.setUID(String.valueOf(uid));
             preMark.setIsUidSelf(uid == android.os.Process.myUid());
             return preMark;
         }
 
         @Override
         public Mark flow(int protocol, int uid, String cid, String src, String dst,
-                         String realIps, String d, String probableDomains,
-                         String blocklists, boolean isAlg) {
-            return newMark(uid, shouldBlockUid(uid) ? Backend.Block : Backend.Exit);
+                         String origdsts, String domains, String probableDomains,
+                         String blocklists, boolean dstIsAlg) {
+            return newMark(uid, cid,
+                    shouldBlockUid(uid) ? Backend.Block : Backend.Exit);
         }
 
         @Override
-        public Mark inflow(int protocol, int recvdUid, String cid, String src, String dst) {
+        public Mark inflow(int protocol, int uid, String cid, String src, String dst) {
             // Inbound connections are forwarded; blocking is outgoing-only here.
-            return newMark(recvdUid, Backend.Exit);
+            return newMark(uid, cid, Backend.Exit);
         }
 
         @Override
-        public void flowing(Mark m) {
+        public void flowing(Mark mark) {
+        }
+
+        @Override
+        public void postflow(FlowSummary summary) {
+        }
+
+        // --- DNSListener (turned into real behaviour by the encrypted-DNS step) ---
+
+        @Override
+        public void onDNSAdded(String id) {
+        }
+
+        @Override
+        public void onDNSRemoved(String id) {
+        }
+
+        @Override
+        public void onDNSStopped() {
+        }
+
+        @Override
+        public DomainOpts onPrequery(String who, String fid, String uid, String domain,
+                                     long qtyp) {
+            return null; // no rank hints: let the engine handle the query normally
+        }
+
+        @Override
+        public DNSOpts onQuery(String who, String fid, String uid, String domain, long qtyp) {
+            return null; // null: resolve with the engine's default transport
+        }
+
+        @Override
+        public DNSOpts onUpstreamAnswer(String who, String fid, DNSSummary summary,
+                                        DNSOpts forPref, String unmodifiedipcsv) {
+            return null; // null: keep the upstream answer unchanged
+        }
+
+        @Override
+        public void onResponse(DNSSummary summary) {
+        }
+
+        // --- ServerListener ---
+
+        @Override
+        public Tab svcRoute(String sid, String pid, String cid, String network,
+                            String sipport, String dipport) {
+            // Engine-internal service routes are a later step; allow them for now.
+            Tab tab = new Tab();
+            tab.setCID(cid == null ? "" : cid);
+            tab.setBlock(false);
+            return tab;
+        }
+
+        @Override
+        public void onSvcComplete(ServerSummary summary) {
+        }
+
+        // --- ProxyListener ---
+
+        @Override
+        public void onProxyAdded(String id, String handle) {
+        }
+
+        @Override
+        public void onProxyRemoved(String id, String handle) {
+        }
+
+        @Override
+        public void onProxyUpdated(String id, String handle) {
+        }
+
+        @Override
+        public void onProxyStopped(String id, String handle) {
+        }
+
+        @Override
+        public void onProxiesStopped() {
         }
     };
 }
