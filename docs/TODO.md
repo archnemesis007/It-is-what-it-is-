@@ -1,15 +1,16 @@
 # To do
 
-Up to date for version 0.1.16. Steps 1 to 19 and step 24 of 29 are done. Details are in
+Up to date for version 0.1.17. Steps 1 to 19 and step 24 of 29 are done. Details are in
 [ROADMAP.md](ROADMAP.md).
 
 ## For you
 
 ### Now
 
-- [ ] Install [seamless 0.1.16](https://github.com/archnemesis007/It-is-what-it-is-/releases/download/seamless-0.1.16/Seamless-0.1.16.apk)
-      over the version you have. Your drafts stay. Settings now has System/Light/Dark buttons, and
-      four holiday templates replace the two ad-like ones; tell me which holiday templates you'd remove.
+- [ ] Install [seamless 0.1.17](https://github.com/archnemesis007/It-is-what-it-is-/releases/download/seamless-0.1.17/Seamless-0.1.17.apk)
+      over the version you have. Your drafts stay. Four templates from your screenshots are new
+      (Torn pages, Torn story, Big moment, Pinned print); fill Torn pages with holiday photos and
+      tell me if the torn seams look right.
 - [ ] Go through [PHONE-TEST.txt](PHONE-TEST.txt), about 30 minutes. Short on time? Do parts 1, 2, 3, 8 and 9.
 - [ ] Send the filled-in file in the chat, with screenshots of anything broken.
 - [ ] Make a real carousel and post it. Note where you got stuck.

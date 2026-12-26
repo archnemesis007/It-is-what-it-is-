@@ -1,5 +1,5 @@
 SEAMLESS: PHONE TEST
-For version 0.1.16. One complete test of the app as it is now.
+For version 0.1.17. One complete test of the app as it is now.
 Takes about 30 minutes. This replaces all the older test files.
 New in 0.1.14: dark mode follows your phone's light/dark setting, a
 Settings screen (gear on the home screen) with app size and photo
@@ -9,6 +9,8 @@ New in 0.1.15: ten more templates (44 now), and paperclip, pushpin
 and staple stickers.
 New in 0.1.16: Settings now has System, Light and Dark appearance
 buttons; four holiday templates (46 now) and two ad-like ones removed.
+New in 0.1.17: four templates from your screenshots (50 now):
+Torn pages, Torn story, Big moment and Pinned print.
 
 HOW TO USE THIS
 - Put Y (works), N (broken) or S (works but slow) in each [ ].
@@ -28,7 +30,7 @@ Phone and Android version (optional):
     Studio once seamless works, as you made nothing in it.)
 [y] The icon is the purple-pink-orange logo, named "seamless"
 [y] The home screen heading says "seamless" (lowercase, on purpose)
-[y] Scroll to the bottom of the home screen: it says Version 0.1.16
+[y] Scroll to the bottom of the home screen: it says Version 0.1.17
 [y] Nothing is hidden behind the clock, camera hole or bottom bar
 
 2. MAKE A CAROUSEL
@@ -91,7 +93,7 @@ Phone and Android version (optional):
 [ ] Background: try a photo and a texture
 
 8. TEMPLATES
-[ ] Scroll through all 46 on the home screen. The pictures appear
+[ ] Scroll through all 50 on the home screen. The pictures appear
     before you reach them, and scrolling does not stutter.
     Any you would remove?
 [ ] Search for "travel". Try the New, Picks and Love buttons.
@@ -102,6 +104,9 @@ Phone and Android version (optional):
     or holiday. Any you would remove? (Save this and The rankings
     were removed for being too ad-like.) Also try the Paperclip,
     Pushpin and Staple stickers if you have not yet.
+[ ] Try the ones from your screenshots: Torn pages, Torn story,
+    Big moment, Pinned print. Fill Torn pages with holiday photos:
+    do the torn white seams look like the zip pictures?
 [ ] New blank, then "Story" (one tall slide, one tap)
 [ ] Open a draft, then Templates in the bottom bar, then "Add".
     Its slides come after yours.
