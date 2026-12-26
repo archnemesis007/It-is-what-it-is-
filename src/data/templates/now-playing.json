@@ -1,0 +1,124 @@
+{
+  "id": "now-playing",
+  "name": "Now playing",
+  "category": "Stories",
+  "ratio": "1:1",
+  "slideCount": 3,
+  "background": {
+    "type": "solid",
+    "color": "#191d24"
+  },
+  "tags": ["music", "song", "playlist", "now playing", "album"],
+  "layers": [
+    {
+      "type": "shape",
+      "x": 540,
+      "y": 180,
+      "width": 650,
+      "height": 260,
+      "fill": "#f5f1e8",
+      "shape": "rect",
+      "cornerRadius": 24
+    },
+    {
+      "type": "photo",
+      "x": 392,
+      "y": 180,
+      "width": 175,
+      "height": 175,
+      "placeholder": "#c25e4e",
+      "cornerRadius": 12
+    },
+    {
+      "type": "text",
+      "x": 660,
+      "y": 105,
+      "width": 350,
+      "height": 38,
+      "text": "golden hour drive",
+      "fontFamily": "Space Grotesk Variable",
+      "fontSize": 25,
+      "color": "#23262b",
+      "align": "left",
+      "bold": true
+    },
+    {
+      "type": "text",
+      "x": 660,
+      "y": 148,
+      "width": 350,
+      "height": 26,
+      "text": "the weekend tapes",
+      "fontFamily": "Space Grotesk Variable",
+      "fontSize": 16,
+      "color": "#767a80",
+      "align": "left"
+    },
+    {
+      "type": "shape",
+      "x": 660,
+      "y": 222,
+      "width": 330,
+      "height": 4,
+      "fill": "#23262b",
+      "shape": "line"
+    },
+    {
+      "type": "shape",
+      "x": 712,
+      "y": 222,
+      "width": 16,
+      "height": 16,
+      "fill": "#c25e4e",
+      "shape": "ellipse"
+    },
+    {
+      "type": "text",
+      "x": 660,
+      "y": 262,
+      "width": 200,
+      "height": 24,
+      "text": "1:12",
+      "fontFamily": "Space Mono",
+      "fontSize": 14,
+      "color": "#767a80",
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "x": 625,
+      "y": 288,
+      "width": 220,
+      "height": 30,
+      "text": "now playing",
+      "fontFamily": "Caveat",
+      "fontSize": 24,
+      "color": "#8a5a4a",
+      "align": "center"
+    },
+    {
+      "type": "sticker",
+      "sticker": "doodle-heart",
+      "x": 845,
+      "y": 285
+    },
+    {
+      "type": "photo",
+      "x": 1010,
+      "y": 180,
+      "width": 135,
+      "height": 200,
+      "placeholder": "#44506e",
+      "cornerRadius": 10
+    },
+    {
+      "type": "photo",
+      "x": 72,
+      "y": 180,
+      "width": 115,
+      "height": 180,
+      "placeholder": "#7a8a6d",
+      "cornerRadius": 10
+    }
+  ]
+}

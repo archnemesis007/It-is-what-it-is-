@@ -1,0 +1,78 @@
+{
+  "id": "before-after",
+  "name": "Before / after",
+  "category": "Stories",
+  "ratio": "4:5",
+  "slideCount": 3,
+  "background": {
+    "type": "solid",
+    "color": "#f2efe9"
+  },
+  "tags": ["before after", "comparison", "transformation", "glow up"],
+  "layers": [
+    {
+      "type": "photo",
+      "x": 252,
+      "y": 230,
+      "width": 460,
+      "height": 360,
+      "placeholder": "#8d9aa5"
+    },
+    {
+      "type": "photo",
+      "x": 768,
+      "y": 230,
+      "width": 460,
+      "height": 360,
+      "placeholder": "#5f7d5a"
+    },
+    {
+      "type": "text",
+      "x": 165,
+      "y": 34,
+      "width": 210,
+      "height": 32,
+      "text": "BEFORE",
+      "fontFamily": "Montserrat Variable",
+      "fontSize": 18,
+      "color": "#6d6a61",
+      "align": "center",
+      "bold": true,
+      "letterSpacing": 3
+    },
+    {
+      "type": "text",
+      "x": 915,
+      "y": 34,
+      "width": 210,
+      "height": 32,
+      "text": "AFTER",
+      "fontFamily": "Montserrat Variable",
+      "fontSize": 18,
+      "color": "#41543c",
+      "align": "center",
+      "bold": true,
+      "letterSpacing": 3
+    },
+    {
+      "type": "sticker",
+      "sticker": "arrow-straight",
+      "x": 720,
+      "y": 228
+    },
+    {
+      "type": "sticker",
+      "sticker": "tape-plain",
+      "x": 330,
+      "y": 82,
+      "rotation": -4
+    },
+    {
+      "type": "sticker",
+      "sticker": "pin-pushpin",
+      "x": 975,
+      "y": 405,
+      "rotation": 12
+    }
+  ]
+}

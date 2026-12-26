@@ -1,0 +1,88 @@
+{
+  "id": "tape-day",
+  "name": "Tape day",
+  "category": "Film",
+  "ratio": "4:5",
+  "slideCount": 3,
+  "background": {
+    "type": "solid",
+    "color": "#101216"
+  },
+  "tags": ["vhs", "tape", "camcorder", "retro", "home video"],
+  "layers": [
+    {
+      "type": "photo",
+      "x": 360,
+      "y": 230,
+      "width": 680,
+      "height": 400,
+      "placeholder": "#5a6e82"
+    },
+    {
+      "type": "photo",
+      "x": 882,
+      "y": 240,
+      "width": 335,
+      "height": 315,
+      "placeholder": "#7a5a68"
+    },
+    {
+      "type": "text",
+      "x": 150,
+      "y": 62,
+      "width": 220,
+      "height": 42,
+      "text": "PLAY",
+      "fontFamily": "VT323",
+      "fontSize": 36,
+      "color": "#d8e6ff",
+      "align": "left"
+    },
+    {
+      "type": "sticker",
+      "sticker": "camera-rec",
+      "x": 150,
+      "y": 122
+    },
+    {
+      "type": "text",
+      "x": 160,
+      "y": 405,
+      "width": 260,
+      "height": 38,
+      "text": "PM 9:41",
+      "fontFamily": "VT323",
+      "fontSize": 32,
+      "color": "#d8e6ff",
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "x": 925,
+      "y": 62,
+      "width": 270,
+      "height": 38,
+      "text": "DEC. 25 2026",
+      "fontFamily": "VT323",
+      "fontSize": 30,
+      "color": "#9fd8ff",
+      "align": "right"
+    },
+    {
+      "type": "sticker",
+      "sticker": "date-written",
+      "x": 540,
+      "y": 415
+    },
+    {
+      "type": "overlay",
+      "overlay": "dust-grain",
+      "x": 540,
+      "y": 225,
+      "width": 1080,
+      "height": 450,
+      "opacity": 0.5
+    }
+  ],
+  "pick": true
+}

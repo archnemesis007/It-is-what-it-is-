@@ -112,7 +112,7 @@ for; nothing is gated today.
 | ID  | Feature                                                                                          | Status |
 | --- | ------------------------------------------------------------------------------------------------ | ------ |
 | M1  | Templates are JSON files, fully editable once opened                                             | Built  |
-| M2  | 34 templates, at least three in every category                                                   | Built  |
+| M2  | 44 templates, at least three in every category                                                   | Built  |
 | M3  | Categories: photo dump, minimal, film, editorial, scrapbook, travel, love, stories, profile grid | Built  |
 | M4  | Add a template after the last slide of a draft                                                   | Built  |
 | M5  | Save your own project as a template, with or without its photos                                  | Built  |

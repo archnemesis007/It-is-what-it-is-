@@ -1,0 +1,120 @@
+{
+  "id": "month-that-was",
+  "name": "The month that was",
+  "category": "Photo dump",
+  "ratio": "4:5",
+  "slideCount": 5,
+  "background": {
+    "type": "solid",
+    "color": "#f3ead9"
+  },
+  "tags": ["month", "recap", "calendar", "ticket", "notes", "highlights"],
+  "layers": [
+    {
+      "type": "text",
+      "x": 180,
+      "y": 78,
+      "width": 330,
+      "height": 120,
+      "text": "the month\nthat was",
+      "fontFamily": "Caveat",
+      "fontSize": 46,
+      "color": "#5a4632",
+      "align": "center",
+      "lineHeight": 1.05
+    },
+    {
+      "type": "sticker",
+      "sticker": "date-calendar",
+      "x": 620,
+      "y": 105
+    },
+    {
+      "type": "sticker",
+      "sticker": "doodle-star",
+      "x": 825,
+      "y": 60
+    },
+    {
+      "type": "text",
+      "x": 1640,
+      "y": 52,
+      "width": 300,
+      "height": 80,
+      "text": "small things,\nbig month",
+      "fontFamily": "Caveat",
+      "fontSize": 30,
+      "color": "#5a4632",
+      "align": "center",
+      "lineHeight": 1.1
+    },
+    {
+      "type": "photo",
+      "x": 450,
+      "y": 305,
+      "width": 560,
+      "height": 235,
+      "placeholder": "#b98a5e"
+    },
+    {
+      "type": "photo",
+      "x": 190,
+      "y": 330,
+      "width": 220,
+      "height": 175,
+      "placeholder": "#7d8c5c"
+    },
+    {
+      "type": "photo",
+      "x": 920,
+      "y": 190,
+      "width": 300,
+      "height": 225,
+      "placeholder": "#46617a"
+    },
+    {
+      "type": "sticker",
+      "sticker": "pin-paperclip",
+      "x": 1090,
+      "y": 105,
+      "rotation": 10
+    },
+    {
+      "type": "photo",
+      "x": 1270,
+      "y": 305,
+      "width": 300,
+      "height": 235,
+      "placeholder": "#a55a44"
+    },
+    {
+      "type": "sticker",
+      "sticker": "paper-ticket",
+      "x": 1085,
+      "y": 395,
+      "rotation": -6
+    },
+    {
+      "type": "photo",
+      "x": 1630,
+      "y": 200,
+      "width": 300,
+      "height": 205,
+      "placeholder": "#6d5a7a"
+    },
+    {
+      "type": "sticker",
+      "sticker": "paper-note",
+      "x": 1565,
+      "y": 370
+    },
+    {
+      "type": "sticker",
+      "sticker": "tape-plain",
+      "x": 330,
+      "y": 185,
+      "rotation": -8
+    }
+  ],
+  "pick": true
+}

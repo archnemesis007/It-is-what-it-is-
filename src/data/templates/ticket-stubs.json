@@ -1,0 +1,90 @@
+{
+  "id": "ticket-stubs",
+  "name": "Ticket stubs",
+  "category": "Travel",
+  "ratio": "4:5",
+  "slideCount": 4,
+  "background": {
+    "type": "solid",
+    "color": "#ece5d8"
+  },
+  "tags": ["travel", "train", "ticket", "journey", "keepsake"],
+  "layers": [
+    {
+      "type": "photo",
+      "x": 360,
+      "y": 230,
+      "width": 620,
+      "height": 360,
+      "placeholder": "#75828a"
+    },
+    {
+      "type": "photo",
+      "x": 935,
+      "y": 205,
+      "width": 360,
+      "height": 270,
+      "placeholder": "#8a6f4d"
+    },
+    {
+      "type": "photo",
+      "x": 1265,
+      "y": 330,
+      "width": 260,
+      "height": 185,
+      "placeholder": "#5d6e57"
+    },
+    {
+      "type": "sticker",
+      "sticker": "paper-ticket",
+      "x": 190,
+      "y": 382,
+      "rotation": 4
+    },
+    {
+      "type": "sticker",
+      "sticker": "paper-ticket",
+      "x": 765,
+      "y": 415,
+      "rotation": -5
+    },
+    {
+      "type": "sticker",
+      "sticker": "date-postmark",
+      "x": 1115,
+      "y": 152
+    },
+    {
+      "type": "text",
+      "x": 1295,
+      "y": 105,
+      "width": 290,
+      "height": 80,
+      "text": "save every stub",
+      "fontFamily": "Permanent Marker",
+      "fontSize": 32,
+      "color": "#3d3831",
+      "align": "center",
+      "lineHeight": 1.1
+    },
+    {
+      "type": "text",
+      "x": 430,
+      "y": 428,
+      "width": 340,
+      "height": 24,
+      "text": "22.04.2026 - night train",
+      "fontFamily": "Courier Prime",
+      "fontSize": 15,
+      "color": "#6b6257",
+      "align": "left"
+    },
+    {
+      "type": "sticker",
+      "sticker": "tape-check",
+      "x": 625,
+      "y": 62,
+      "rotation": -5
+    }
+  ]
+}

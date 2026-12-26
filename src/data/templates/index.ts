@@ -33,12 +33,32 @@ import theLetter from './the-letter.json'
 import threeDaysIn from './three-days-in.json'
 import tightSqueeze from './tight-squeeze.json'
 import weekendPile from './weekend-pile.json'
+import beforeAfter from './before-after.json'
+import filmLab from './film-lab.json'
+import galleryExif from './gallery-exif.json'
+import monthThatWas from './month-that-was.json'
+import nowPlaying from './now-playing.json'
+import saveThis from './save-this.json'
+import tapeDay from './tape-day.json'
+import theSetup from './the-setup.json'
+import ticketStubs from './ticket-stubs.json'
+import tierList from './tier-list.json'
 
 // Newest first: the first ones are listed under New. Otherwise mix the categories, as this is also the
 // order in which people scroll past them.
 // JSON imports widen literals ("4:5" becomes string), so the cast is needed.
 // templates.test.ts validates every file for real.
 export const templates = [
+  monthThatWas,
+  galleryExif,
+  tapeDay,
+  saveThis,
+  filmLab,
+  beforeAfter,
+  theSetup,
+  tierList,
+  ticketStubs,
+  nowPlaying,
   kraftPages,
   quietArches,
   goldenHour,

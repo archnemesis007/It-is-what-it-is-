@@ -1,0 +1,94 @@
+{
+  "id": "gallery-exif",
+  "name": "Gallery wall",
+  "category": "Editorial",
+  "ratio": "4:5",
+  "slideCount": 4,
+  "background": {
+    "type": "solid",
+    "color": "#f7f3ea"
+  },
+  "tags": ["museum", "minimal", "exif", "film", "portfolio", "panorama"],
+  "layers": [
+    {
+      "type": "text",
+      "x": 210,
+      "y": 72,
+      "width": 360,
+      "height": 48,
+      "text": "untitled (wheelhouse)",
+      "fontFamily": "Instrument Serif",
+      "fontSize": 30,
+      "color": "#33302a",
+      "align": "left",
+      "italic": true
+    },
+    {
+      "type": "photo",
+      "x": 540,
+      "y": 220,
+      "width": 1040,
+      "height": 300,
+      "placeholder": "#9db3a8"
+    },
+    {
+      "type": "shape",
+      "x": 210,
+      "y": 395,
+      "width": 330,
+      "height": 2,
+      "fill": "#8a8172",
+      "shape": "line"
+    },
+    {
+      "type": "text",
+      "x": 210,
+      "y": 420,
+      "width": 350,
+      "height": 22,
+      "text": "shot on film - 35mm / f1.8 / ISO 400",
+      "fontFamily": "Space Mono",
+      "fontSize": 12,
+      "color": "#6f6759",
+      "align": "left"
+    },
+    {
+      "type": "photo",
+      "x": 1230,
+      "y": 165,
+      "width": 300,
+      "height": 205,
+      "placeholder": "#b7a6c9"
+    },
+    {
+      "type": "shape",
+      "x": 1230,
+      "y": 292,
+      "width": 280,
+      "height": 2,
+      "fill": "#8a8172",
+      "shape": "line"
+    },
+    {
+      "type": "photo",
+      "x": 1230,
+      "y": 362,
+      "width": 300,
+      "height": 130,
+      "placeholder": "#c9b18c"
+    },
+    {
+      "type": "text",
+      "x": 1230,
+      "y": 420,
+      "width": 300,
+      "height": 22,
+      "text": "print 3 of 12",
+      "fontFamily": "Courier Prime",
+      "fontSize": 13,
+      "color": "#6f6759",
+      "align": "center"
+    }
+  ],
+  "pick": true
+}

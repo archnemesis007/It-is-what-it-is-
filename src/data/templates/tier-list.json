@@ -1,0 +1,191 @@
+{
+  "id": "tier-list",
+  "name": "The rankings",
+  "category": "Photo dump",
+  "ratio": "4:5",
+  "slideCount": 4,
+  "background": {
+    "type": "solid",
+    "color": "#191b1e"
+  },
+  "tags": ["tier list", "ranking", "favourites", "ranked"],
+  "layers": [
+    {
+      "type": "shape",
+      "x": 720,
+      "y": 92,
+      "width": 1080,
+      "height": 84,
+      "fill": "#e8534f",
+      "opacity": 0.92
+    },
+    {
+      "type": "shape",
+      "x": 720,
+      "y": 192,
+      "width": 1080,
+      "height": 84,
+      "fill": "#f2a33c",
+      "opacity": 0.92
+    },
+    {
+      "type": "shape",
+      "x": 720,
+      "y": 292,
+      "width": 1080,
+      "height": 84,
+      "fill": "#e8cf6a",
+      "opacity": 0.92
+    },
+    {
+      "type": "shape",
+      "x": 720,
+      "y": 392,
+      "width": 1080,
+      "height": 84,
+      "fill": "#7fb069",
+      "opacity": 0.92
+    },
+    {
+      "type": "text",
+      "x": 82,
+      "y": 92,
+      "width": 76,
+      "height": 60,
+      "text": "S",
+      "fontFamily": "Anton",
+      "fontSize": 44,
+      "color": "#ffffff",
+      "align": "center"
+    },
+    {
+      "type": "text",
+      "x": 82,
+      "y": 192,
+      "width": 76,
+      "height": 60,
+      "text": "A",
+      "fontFamily": "Anton",
+      "fontSize": 44,
+      "color": "#ffffff",
+      "align": "center"
+    },
+    {
+      "type": "text",
+      "x": 82,
+      "y": 292,
+      "width": 76,
+      "height": 60,
+      "text": "B",
+      "fontFamily": "Anton",
+      "fontSize": 44,
+      "color": "#ffffff",
+      "align": "center"
+    },
+    {
+      "type": "text",
+      "x": 82,
+      "y": 392,
+      "width": 76,
+      "height": 60,
+      "text": "C",
+      "fontFamily": "Anton",
+      "fontSize": 44,
+      "color": "#ffffff",
+      "align": "center"
+    },
+    {
+      "type": "photo",
+      "x": 310,
+      "y": 92,
+      "width": 165,
+      "height": 66,
+      "placeholder": "#5a6e82"
+    },
+    {
+      "type": "photo",
+      "x": 490,
+      "y": 92,
+      "width": 165,
+      "height": 66,
+      "placeholder": "#8a5a68"
+    },
+    {
+      "type": "photo",
+      "x": 310,
+      "y": 192,
+      "width": 165,
+      "height": 66,
+      "placeholder": "#6d7a52"
+    },
+    {
+      "type": "photo",
+      "x": 490,
+      "y": 192,
+      "width": 165,
+      "height": 66,
+      "placeholder": "#a87850"
+    },
+    {
+      "type": "photo",
+      "x": 670,
+      "y": 192,
+      "width": 165,
+      "height": 66,
+      "placeholder": "#54687d"
+    },
+    {
+      "type": "photo",
+      "x": 310,
+      "y": 292,
+      "width": 165,
+      "height": 66,
+      "placeholder": "#7a6d8a"
+    },
+    {
+      "type": "photo",
+      "x": 310,
+      "y": 392,
+      "width": 165,
+      "height": 66,
+      "placeholder": "#4d6a6e"
+    },
+    {
+      "type": "photo",
+      "x": 490,
+      "y": 392,
+      "width": 165,
+      "height": 66,
+      "placeholder": "#93705a"
+    },
+    {
+      "type": "photo",
+      "x": 670,
+      "y": 392,
+      "width": 165,
+      "height": 66,
+      "placeholder": "#5f7d5a"
+    },
+    {
+      "type": "photo",
+      "x": 850,
+      "y": 392,
+      "width": 165,
+      "height": 66,
+      "placeholder": "#b08a4f"
+    },
+    {
+      "type": "sticker",
+      "sticker": "doodle-star",
+      "x": 1300,
+      "y": 92,
+      "colors": ["#f5d76e"]
+    },
+    {
+      "type": "sticker",
+      "sticker": "doodle-heart",
+      "x": 1300,
+      "y": 392
+    }
+  ]
+}

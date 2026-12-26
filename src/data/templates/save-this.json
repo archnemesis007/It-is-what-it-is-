@@ -1,0 +1,146 @@
+{
+  "id": "save-this",
+  "name": "Save this",
+  "category": "Stories",
+  "ratio": "4:5",
+  "slideCount": 5,
+  "background": {
+    "type": "solid",
+    "color": "#fdf6ec"
+  },
+  "tags": ["guide", "steps", "tips", "save", "tutorial", "checklist", "how to"],
+  "layers": [
+    {
+      "type": "text",
+      "x": 180,
+      "y": 185,
+      "width": 330,
+      "height": 150,
+      "text": "3 things\nworth saving",
+      "fontFamily": "Abril Fatface",
+      "fontSize": 54,
+      "color": "#26313a",
+      "align": "center",
+      "lineHeight": 1.05
+    },
+    {
+      "type": "sticker",
+      "sticker": "arrow-swipe",
+      "x": 180,
+      "y": 335
+    },
+    {
+      "type": "sticker",
+      "sticker": "number-disc",
+      "x": 655,
+      "y": 105,
+      "number": 1
+    },
+    {
+      "type": "sticker",
+      "sticker": "number-disc",
+      "x": 1015,
+      "y": 105,
+      "number": 2
+    },
+    {
+      "type": "sticker",
+      "sticker": "number-disc",
+      "x": 1375,
+      "y": 105,
+      "number": 3
+    },
+    {
+      "type": "text",
+      "x": 655,
+      "y": 190,
+      "width": 280,
+      "height": 44,
+      "text": "start here",
+      "fontFamily": "Caveat",
+      "fontSize": 32,
+      "color": "#26313a",
+      "align": "center"
+    },
+    {
+      "type": "text",
+      "x": 1015,
+      "y": 190,
+      "width": 280,
+      "height": 44,
+      "text": "then this bit",
+      "fontFamily": "Caveat",
+      "fontSize": 32,
+      "color": "#26313a",
+      "align": "center"
+    },
+    {
+      "type": "text",
+      "x": 1375,
+      "y": 190,
+      "width": 280,
+      "height": 44,
+      "text": "finish strong",
+      "fontFamily": "Caveat",
+      "fontSize": 32,
+      "color": "#26313a",
+      "align": "center"
+    },
+    {
+      "type": "photo",
+      "x": 655,
+      "y": 325,
+      "width": 280,
+      "height": 200,
+      "placeholder": "#7fa6b8"
+    },
+    {
+      "type": "photo",
+      "x": 1015,
+      "y": 325,
+      "width": 280,
+      "height": 200,
+      "placeholder": "#c2a878"
+    },
+    {
+      "type": "photo",
+      "x": 1375,
+      "y": 325,
+      "width": 280,
+      "height": 200,
+      "placeholder": "#8aa87f"
+    },
+    {
+      "type": "text",
+      "x": 1640,
+      "y": 165,
+      "width": 300,
+      "height": 120,
+      "text": "save this\nfor later",
+      "fontFamily": "Abril Fatface",
+      "fontSize": 42,
+      "color": "#c0392b",
+      "align": "center",
+      "lineHeight": 1.1
+    },
+    {
+      "type": "sticker",
+      "sticker": "doodle-underline",
+      "x": 1640,
+      "y": 245
+    },
+    {
+      "type": "text",
+      "x": 1640,
+      "y": 330,
+      "width": 300,
+      "height": 80,
+      "text": "you will want\nthis again",
+      "fontFamily": "Caveat",
+      "fontSize": 28,
+      "color": "#5a4632",
+      "align": "center",
+      "lineHeight": 1.15
+    }
+  ]
+}

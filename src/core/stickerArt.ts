@@ -844,4 +844,37 @@ export const STICKERS: Sticker[] = [
       ]
     },
   },
+  // Fasteners
+  {
+    id: 'pin-paperclip',
+    name: 'Paperclip',
+    category: 'Paper',
+    words: 'clip metal office hold',
+    ...{ width: 40, height: 100, colors: ['#8f979e'] },
+    draw: () => [ink('M11 96V25a9 9 0 0 1 18 0v52a7 7 0 0 1-14 0V32', 4.5)],
+  },
+  {
+    id: 'pin-pushpin',
+    name: 'Pushpin',
+    category: 'Paper',
+    words: 'pin thumbtack tack board',
+    ...{ width: 64, height: 64, colors: ['#d7263d', '#9aa3a8'] },
+    draw: () => [
+      { path: 'M29 38h6l1.5 21h-9Z', fill: 'second' },
+      { path: 'M13 36V17a6 6 0 0 1 6-6h26a6 6 0 0 1 6 6v19Z', fill: 'main' },
+      { path: rect(13, 33, 38, 3), fill: 'dark', opacity: 0.25 },
+      { path: rounded(19, 13, 26, 5, 2.5), fill: 'light', opacity: 0.7 },
+    ],
+  },
+  {
+    id: 'pin-staple',
+    name: 'Staple',
+    category: 'Paper',
+    words: 'metal join office small',
+    ...{ width: 56, height: 22, colors: ['#6b7178'] },
+    draw: () => [
+      ink('M10 18V9a5 5 0 0 1 5-5h26a5 5 0 0 1 5 5v9', 3.5),
+      { path: 'M8 20h40', stroke: 'dark', line: 1.2, opacity: 0.35 },
+    ],
+  },
 ]

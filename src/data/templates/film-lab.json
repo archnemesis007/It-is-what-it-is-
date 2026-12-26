@@ -1,0 +1,127 @@
+{
+  "id": "film-lab",
+  "name": "Film lab",
+  "category": "Film",
+  "ratio": "4:5",
+  "slideCount": 5,
+  "background": {
+    "type": "solid",
+    "color": "#14161a"
+  },
+  "tags": ["film", "kodak", "35mm", "strip", "lab", "analog"],
+  "layers": [
+    {
+      "type": "photo",
+      "x": 180,
+      "y": 228,
+      "width": 300,
+      "height": 300,
+      "placeholder": "#7a5a44"
+    },
+    {
+      "type": "photo",
+      "x": 540,
+      "y": 228,
+      "width": 300,
+      "height": 300,
+      "placeholder": "#54687d"
+    },
+    {
+      "type": "photo",
+      "x": 900,
+      "y": 228,
+      "width": 300,
+      "height": 300,
+      "placeholder": "#6d7a52"
+    },
+    {
+      "type": "photo",
+      "x": 1260,
+      "y": 228,
+      "width": 300,
+      "height": 300,
+      "placeholder": "#8a4a5e"
+    },
+    {
+      "type": "photo",
+      "x": 1620,
+      "y": 228,
+      "width": 300,
+      "height": 300,
+      "placeholder": "#4d6a6e"
+    },
+    {
+      "type": "text",
+      "x": 180,
+      "y": 52,
+      "width": 70,
+      "height": 22,
+      "text": "12A",
+      "fontFamily": "Space Mono",
+      "fontSize": 15,
+      "color": "#e8e4d8",
+      "align": "center"
+    },
+    {
+      "type": "text",
+      "x": 540,
+      "y": 52,
+      "width": 70,
+      "height": 22,
+      "text": "13A",
+      "fontFamily": "Space Mono",
+      "fontSize": 15,
+      "color": "#e8e4d8",
+      "align": "center"
+    },
+    {
+      "type": "text",
+      "x": 900,
+      "y": 52,
+      "width": 70,
+      "height": 22,
+      "text": "14A",
+      "fontFamily": "Space Mono",
+      "fontSize": 15,
+      "color": "#e8e4d8",
+      "align": "center"
+    },
+    {
+      "type": "text",
+      "x": 1260,
+      "y": 52,
+      "width": 70,
+      "height": 22,
+      "text": "15A",
+      "fontFamily": "Space Mono",
+      "fontSize": 15,
+      "color": "#e8e4d8",
+      "align": "center"
+    },
+    {
+      "type": "text",
+      "x": 1620,
+      "y": 52,
+      "width": 70,
+      "height": 22,
+      "text": "16A",
+      "fontFamily": "Space Mono",
+      "fontSize": 15,
+      "color": "#e8e4d8",
+      "align": "center"
+    },
+    {
+      "type": "text",
+      "x": 900,
+      "y": 418,
+      "width": 560,
+      "height": 30,
+      "text": "GOLD 200 - 36 EXP",
+      "fontFamily": "Bebas Neue",
+      "fontSize": 22,
+      "color": "#e8862a",
+      "align": "center",
+      "letterSpacing": 4
+    }
+  ]
+}
