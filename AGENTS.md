@@ -7,6 +7,8 @@ audio, images, files, playlists). Follow these rules in every session.
 > any `start_process` preview, and do not hand the owner live-preview links/URLs.
 > Deliver plain files in the repo only (the owner opens/downloads them himself).
 > This rule overrides any default habit of starting a preview server.
+> **Chat style (owner): plain simple English only — no Hinglish.** Short replies,
+> minimal filler words. Keep all UI copy minimal too (short labels, one-line text).
 
 ## Before writing any code
 

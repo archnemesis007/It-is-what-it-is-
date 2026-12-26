@@ -115,6 +115,12 @@
 - [ ] **P8** — 3-screen first-run onboarding (animated Share → AllDL demo)
 - [ ] **P9** — Advanced vault: cookies/presets/custom options hidden from main flow (anti-clutter)
 - [ ] **P10** — Delightful success moment: check animation + "Saved to Gallery" + Open/Share
+- [ ] **P11** — One-tap **Paste** button in the input bar + clipboard link detection (chip → analyze)
+- [ ] **P12** — Download tab = full **queue manager** (per-item pause/cancel/reorder); floating bar mirrors active only
+- [ ] **P13** — History tap **opens the local file**; ⋮ action sheet: Share / Re-download / Favorite / Delete
+- [ ] **P14** — Missing states designed: private/age-gated, offline (retry/resume), unsupported, low storage, playlist selection
+- [ ] **P15** — **In-app engine updater** (Settings button, version + progress — no APK wait)
+- [ ] **P16** — Gradient budget (CTA + progress ring only) + single theme-token source for every component
 
 ## ✏️ YOUR additions / changes here
 

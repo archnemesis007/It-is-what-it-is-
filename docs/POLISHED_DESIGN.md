@@ -131,5 +131,33 @@ reference only — its UX is explicitly **not** our target per owner decision.
 
 ---
 
+## 9. Refinement round v2 — external review (8/10) applied 🔒
+
+Feedback received and locked into the standard (prototype `preview/index.html` updated to match):
+
+- **Gradient budget:** the violet→fuchsia gradient is allowed on **only two things** —
+  the primary CTA button and the progress ring. Everything else (nav selection, chips,
+  switches, badges, avatars, storage bar, quick tiles) uses **flat accent tint/solid**.
+  Media thumbnails/previews are content, not chrome, and are exempt.
+- **No repeated jobs:** storage bar lives **only in History** (removed from Home).
+  The Download tab is a **full queue manager** (per-item pause/cancel/reorder/remove);
+  the floating bar only mirrors the active download and hides on the Download tab.
+- **Paste speed:** a **Paste button inside the input field** + clipboard-link detection
+  on focus (a "Link detected" chip, one tap to analyze).
+- **History tap rule:** tapping an item **opens the local file**. A bottom action sheet
+  offers Open / Share / Re-download / Favorite / Delete. The format picker opens only via Re-download.
+- **Missing states designed before Compose:** private/age-gated (→ cookies path),
+  offline (Retry/Resume), unsupported URL, low storage (→ free space in History),
+  and playlist/batch selection (checkbox list with count). Demo triggers live in the prototype side panel.
+- **One theme-token source:** in Compose, every component — progress ring, storage bar,
+  switches, badges — binds to `MaterialTheme` color tokens. **No hardcoded accent hex in
+  components.** (Prototype now binds SVG ring stops + storage bar to the accent too.)
+- **Engine updater in-app:** Settings → *Update engine* button with version + progress,
+  independent of APK updates. S1 spike must verify what the youtubedl-android library
+  supports for updating its bundled yt-dlp; if self-update is not supported, the updater
+  downloads a new engine bundle (or falls back to a clear APK-update prompt) — decision recorded in S1.
+- **Minimal copy rule (owner):** short labels, one-line descriptions, no repeated info
+  across screens, **no emoji in product UI** (icons/symbols only).
+
 **Owner review:** tell the agent your picks in the chat — visual style (Premium Dark /
 Minimal Light / Colorful Playful) and any P-features to add/remove in `FEATURES.md` §9.

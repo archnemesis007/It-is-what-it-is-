@@ -75,14 +75,14 @@
   .floatbar .ft b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .floatbar .ft span{font-size:11px;color:#B9A8F5}
   .fbar{height:4px;background:rgba(255,255,255,.14);border-radius:4px;margin-top:6px;overflow:hidden}
-  .fbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:4px;transition:width .15s linear}
-  .fpause{width:38px;height:38px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:900;cursor:pointer;flex-shrink:0;font-size:13px}
+  .fbar i{display:block;height:100%;width:0;background:var(--accent);border-radius:4px;transition:width .15s linear}
+  .fpause{width:38px;height:38px;border-radius:50%;border:none;background:var(--accent);color:#fff;font-weight:900;cursor:pointer;flex-shrink:0;font-size:13px}
   .bottomnav{position:absolute;left:14px;right:14px;bottom:14px;z-index:41;background:rgba(22,21,30,.9);backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:28px;display:flex;padding:8px}
   .phone[data-light="true"] .bottomnav{background:rgba(255,255,255,.92)}
   .phone[data-light="true"] .floatbar{background:rgba(255,255,255,.95);color:#17131F}
   .navbtn{flex:1;background:none;border:none;color:var(--text2);font-family:inherit;font-size:10.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 5px;border-radius:20px;cursor:pointer;position:relative}
   .navbtn svg{width:22px;height:22px}
-  .navbtn.sel{color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+  .navbtn.sel{color:#fff;background:var(--accent)}
   .phone[data-light="true"] .navbtn.sel{color:#fff}
   .navbadge{position:absolute;top:2px;right:calc(50% - 22px);background:var(--accent2);color:#fff;font-size:9px;font-weight:800;min-width:18px;height:18px;border-radius:9px;display:none;place-items:center;padding:0 5px}
   .navbadge.on{display:grid}
@@ -92,7 +92,7 @@
   .btn-primary:active{transform:scale(.98)}
   .btn-ghost{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:12px 20px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
   .chip{border:1px solid var(--border);background:var(--surface2);color:var(--text2);border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
-  .chip.sel{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+  .chip.sel{background:var(--accent);color:#fff;border-color:transparent}
   .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
   .thumb{border-radius:18px;position:relative;overflow:hidden;flex-shrink:0}
   .thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.45))}
@@ -110,22 +110,22 @@
 
   /* HOME */
   .home-head{display:flex;align-items:center;gap:13px;margin:8px 0 20px}
-  .avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:900;color:#fff;font-size:17px;flex-shrink:0}
+  .avatar{width:46px;height:46px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-weight:900;color:#fff;font-size:17px;flex-shrink:0}
   .home-head h2{font-size:19px;line-height:1.25}
   .home-head p{font-size:12.5px;color:var(--text2)}
   .icon-btn{margin-left:auto;width:42px;height:42px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);color:var(--text);cursor:pointer;font-size:17px;flex-shrink:0}
-  .paste-card{background:linear-gradient(160deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:28px;padding:18px;margin-bottom:14px}
+  .paste-card{background:var(--surface);border:1px solid var(--border);border-radius:28px;padding:18px;margin-bottom:14px}
   .paste-card h3{font-size:16px;margin-bottom:4px}
   .paste-card>p{font-size:12.5px;color:var(--text2);margin-bottom:14px;line-height:1.5}
   .paste-row{display:flex;gap:10px}
   .paste-row input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:999px;padding:14px 18px;color:var(--text);font-size:14px;font-family:inherit;outline:none}
   .paste-row input:focus{border-color:var(--accent)}
-  .analyze-btn{border:none;cursor:pointer;width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:19px;font-weight:900;flex-shrink:0;box-shadow:0 10px 24px rgba(139,92,246,.45)}
+  .analyze-btn{border:none;cursor:pointer;width:50px;height:50px;border-radius:50%;background:var(--accent);color:#fff;font-size:19px;font-weight:900;flex-shrink:0;box-shadow:0 10px 24px rgba(139,92,246,.45)}
   .tip{display:flex;gap:10px;align-items:center;background:var(--accent-soft);border:1px dashed rgba(167,139,250,.45);border-radius:18px;padding:12px 15px;font-size:12.5px;color:#CFC4F7;line-height:1.45;margin-bottom:22px}
   .phone[data-light="true"] .tip{color:#5B21B6}
   .quick-row{display:flex;gap:14px;margin-bottom:26px}
   .quick{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:none;color:var(--text);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
-  .quick .qc{width:56px;height:56px;border-radius:20px;display:grid;place-items:center;font-size:22px;color:#fff}
+  .quick .qc{width:56px;height:56px;border-radius:20px;display:grid;place-items:center;font-size:22px;background:var(--accent-soft);color:var(--accent)}
   .sec-title{display:flex;align-items:center;margin-bottom:13px}
   .sec-title h3{font-size:16px}
   .sec-title button{margin-left:auto;background:none;border:none;color:#B79CFF;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
@@ -177,8 +177,8 @@
   .fmt span{font-size:12px;color:var(--text2)}
   .fmt .radio{margin-left:auto;width:23px;height:23px;border-radius:50%;border:2.5px solid var(--text2);flex-shrink:0;position:relative}
   .fmt.sel .radio{border-color:var(--accent)}
-  .fmt.sel .radio::after{content:"";position:absolute;inset:4px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2))}
-  .best{font-size:9.5px;font-weight:900;letter-spacing:.06em;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;padding:4px 9px;border-radius:999px;margin-left:8px;vertical-align:2px}
+  .fmt.sel .radio::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--accent)}
+  .best{font-size:9.5px;font-weight:900;letter-spacing:.06em;background:var(--accent);color:#fff;padding:4px 9px;border-radius:999px;margin-left:8px;vertical-align:2px}
   .save-note{text-align:center;font-size:12px;color:var(--text2);margin:12px 0 4px}
   .skeleton{position:absolute;inset:0;z-index:20;background:var(--bg);padding:22px 20px;display:none}
   .skeleton.show{display:block}
@@ -235,7 +235,7 @@
   .set-card h4{font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--text2);margin-bottom:13px}
   .seg{display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:4px;gap:4px}
   .seg button{flex:1;border:none;background:none;color:var(--text2);font-family:inherit;font-weight:700;font-size:13px;padding:9px;border-radius:999px;cursor:pointer}
-  .seg button.sel{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+  .seg button.sel{background:var(--accent);color:#fff}
   .swatches{display:flex;gap:12px;margin-top:16px}
   .set-row{display:flex;align-items:center;gap:13px;padding:13px 2px;border-bottom:1px solid var(--border)}
   .set-row:last-child{border-bottom:none}
@@ -244,9 +244,35 @@
   .set-row span{font-size:12px;color:var(--text2)}
   .switch{margin-left:auto;width:52px;height:30px;border-radius:999px;background:var(--surface3);border:none;cursor:pointer;position:relative;transition:.2s;flex-shrink:0}
   .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 8px rgba(0,0,0,.35)}
-  .switch.on{background:linear-gradient(135deg,var(--accent),var(--accent2))}
+  .switch.on{background:var(--accent)}
   .switch.on::after{left:25px}
   .vault-tag{font-size:9.5px;font-weight:900;color:#FBBF24;border:1px solid rgba(251,191,36,.45);padding:3px 8px;border-radius:999px;letter-spacing:.06em}
+
+  .paste-wrap{position:relative;flex:1;display:flex;min-width:0}
+  .paste-wrap input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:999px;padding:14px 84px 14px 18px;color:var(--text);font-size:14px;font-family:inherit;outline:none;width:100%}
+  .paste-wrap input:focus{border-color:var(--accent)}
+  #pasteBtn{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:1px solid var(--border);background:var(--surface3);color:var(--accent);font-family:inherit;font-size:12px;font-weight:800;padding:8px 14px;border-radius:999px;cursor:pointer}
+  .qbtn{width:30px;height:30px;border-radius:50%;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:13px;cursor:pointer;font-family:inherit}
+  .qbtn.dangerbtn{color:#FCA5A5;border-color:rgba(248,113,113,.4)}
+  .qhandle{color:var(--text2);font-size:15px;cursor:grab;letter-spacing:-2px}
+  .pl-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface2);border:2px solid var(--border);border-radius:18px;padding:12px 14px;margin-bottom:9px;cursor:pointer;color:var(--text);font-family:inherit}
+  .pl-row.sel{border-color:var(--accent);background:var(--accent-soft)}
+  .pl-row .thumb{width:56px;height:36px;border-radius:10px}
+  .pl-row b{font-size:13.5px;display:block}
+  .pl-row span{font-size:11.5px;color:var(--text2)}
+  .pl-check{margin-left:auto;width:24px;height:24px;border-radius:8px;border:2px solid var(--text2);flex-shrink:0;display:grid;place-items:center;font-size:13px;font-weight:900;color:#fff}
+  .pl-row.sel .pl-check{background:var(--accent);border-color:var(--accent)}
+  .sheet-overlay{position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:65;display:none;align-items:flex-end}
+  .sheet-overlay.show{display:flex}
+  .action-sheet{width:100%;background:var(--surface);border-top:1px solid var(--border);border-radius:28px 28px 0 0;padding:10px 20px 108px;animation:slideUp .28s ease}
+  @keyframes slideUp{from{transform:translateY(36px);opacity:.4}to{transform:none;opacity:1}}
+  .act-btn{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--border);color:var(--text);font-family:inherit;font-size:15px;font-weight:600;padding:15px 2px;cursor:pointer}
+  .act-btn.primary{color:var(--accent)}
+  .act-btn.danger{color:#F87171;border-bottom:none}
+  .state-card{width:100%;max-width:320px;background:var(--surface);border:1px solid var(--border);border-radius:28px;padding:26px 22px;text-align:center;animation:slideUp .28s ease}
+  .state-icon{width:66px;height:66px;margin:0 auto 16px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:28px;font-weight:900}
+  .state-card h3{font-size:18px;margin-bottom:8px}
+  .state-card p{font-size:13.5px;color:var(--text2);line-height:1.55;margin-bottom:20px}
   footer.note{text-align:center;color:#6E6A82;font-size:12.5px;margin-top:26px;line-height:1.7}
   .hint{font-size:12px;color:#8E8AA3;text-align:center;margin-top:10px}
 </style>
@@ -259,18 +285,26 @@
     <h1>AllDL <span>Premium Dark</span></h1>
     <span class="badge">INTERACTIVE HTML PREVIEW</span>
   </header>
-  <p class="sub">Owner-selected style: <b style="color:#C4B5FD">true-black theme · violet accent · Spotify / YouTube Music feel.</b>
-  This is a clickable prototype of the real Android app — tap around inside the phone. Nothing here is the final app; the real app will be built in Kotlin with this exact design system (<span style="color:#C4B5FD">docs/POLISHED_DESIGN.md</span>).</p>
+  <p class="sub">Premium Dark · true-black · violet accent. <b style="color:#C4B5FD">Tap inside the phone.</b>
+  Prototype only. Real app: Kotlin + Compose, same design system.</p>
 
   <div class="layout">
     <!-- LEFT: screen switcher -->
     <aside class="side left">
       <h3>Try the screens</h3>
-      <button class="side-btn goto active" data-go="home">🏠 &nbsp;Home<small>Paste box · Share tip · Recent downloads</small></button>
-      <button class="side-btn goto" data-go="picker">🎬 &nbsp;Preview + Picker ⭐<small>Inline player · format cards · Recommended</small></button>
-      <button class="side-btn goto" data-go="download">⬇ &nbsp;Downloading<small>Progress ring · speed graph · floating bar</small></button>
-      <button class="side-btn goto" data-go="history">🕘 &nbsp;History<small>Grid/list · search · filters · favorites</small></button>
-      <button class="side-btn goto" data-go="settings">⚙ &nbsp;Settings<small>Themes &amp; accents · Advanced vault</small></button>
+      <button class="side-btn goto active" data-go="home">1 &nbsp;Home<small>Paste box · Share tip · Recent downloads</small></button>
+      <button class="side-btn goto" data-go="picker">2 &nbsp;Preview + Picker<small>Inline player · format cards · Recommended</small></button>
+      <button class="side-btn goto" data-go="download">3 &nbsp;Downloading<small>Progress ring · speed graph · floating bar</small></button>
+      <button class="side-btn goto" data-go="history">4 &nbsp;History<small>Grid/list · search · filters · favorites</small></button>
+      <button class="side-btn goto" data-go="settings">5 &nbsp;Settings<small>Themes &amp; accents · Advanced vault</small></button>
+      <div class="spec">
+        <h3 style="margin-bottom:10px">Missing states — try</h3>
+        <button class="side-btn" data-state="private" style="margin-bottom:8px">Private link</button>
+        <button class="side-btn" data-state="offline" style="margin-bottom:8px">No internet</button>
+        <button class="side-btn" data-state="unsupported" style="margin-bottom:8px">Unsupported link</button>
+        <button class="side-btn" data-state="storage" style="margin-bottom:8px">Low storage</button>
+        <button class="side-btn" data-demo="playlist">Playlist selection</button>
+      </div>
       <div class="spec">
         <h3 style="margin-bottom:8px">Accent color — tap to try</h3>
         <div class="swrow" id="outsideSwatches"></div>
@@ -297,32 +331,31 @@
             <section class="screen active" id="screen-home">
               <div class="home-head">
                 <div class="avatar">A</div>
-                <div><h2>Namaste 👋</h2><p>What do you want to save?</p></div>
-                <button class="icon-btn" id="themeQuick" title="Toggle light preview">☀️</button>
+                <div><h2>Namaste</h2><p>Save anything.</p></div>
+                <button class="icon-btn" id="themeQuick" title="Toggle light preview">◐</button>
               </div>
               <div class="paste-card">
                 <h3>Paste any link</h3>
-                <p>Video, audio, photo, playlist or file — one box for everything.</p>
+                <p>Video · audio · photo · file</p>
                 <div class="paste-row">
-                  <input id="urlInput" type="text" placeholder="youtube.com/watch?v=…" aria-label="Paste link">
+                  <div class="paste-wrap">
+                    <input id="urlInput" type="text" placeholder="Paste link" aria-label="Paste link">
+                    <button id="pasteBtn" type="button">Paste</button>
+                  </div>
                   <button class="analyze-btn" id="analyzeBtn" title="Analyze">→</button>
                 </div>
+                <button id="detectChip" class="chip" style="display:none;margin-top:12px">Link detected — tap to analyze</button>
               </div>
-              <div class="tip"><span style="font-size:17px">↗</span><span><b>Pro tip:</b> in YouTube / TikTok tap <b>Share → AllDL</b> and the link lands here automatically.</span></div>
+              <div class="tip"><span style="font-size:17px">↗</span><span><b>Share → AllDL</b> from any app</span></div>
               <div class="quick-row">
-                <button class="quick" data-sample="video"><span class="qc t1">▶</span>Video</button>
-                <button class="quick" data-sample="audio"><span class="qc t4">♪</span>Audio</button>
-                <button class="quick" data-sample="image"><span class="qc t2">▦</span>Photo</button>
-                <button class="quick" data-sample="file"><span class="qc t5">▤</span>File</button>
+                <button class="quick" data-sample="video"><span class="qc">▶</span>Video</button>
+                <button class="quick" data-sample="audio"><span class="qc">♪</span>Audio</button>
+                <button class="quick" data-sample="image"><span class="qc">▦</span>Photo</button>
+                <button class="quick" data-sample="file"><span class="qc">▤</span>File</button>
               </div>
               <div class="sec-title"><h3>Recent downloads</h3><button class="goto-link" data-go="history">See all</button></div>
               <div class="recent" id="recentRow"></div>
-              <div class="card storage">
-                <div class="row"><span>On your phone</span><b id="storageTxt">248 MB</b></div>
-                <div class="sbar"><i style="width:38%;background:linear-gradient(90deg,#8B5CF6,#D946EF)"></i><i style="width:22%;background:#38BDF8"></i><i style="width:14%;background:#34D399"></i><i style="width:26%;background:transparent"></i></div>
-                <div class="row" style="margin:9px 0 0"><span>🟣 Video 148 MB</span><span>🔵 Audio 86 MB</span><span>🟢 Other 14 MB</span></div>
-              </div>
-            </section>
+              </section>
 
             <!-- PICKER -->
             <section class="screen" id="screen-picker">
@@ -345,7 +378,7 @@
                   <div class="scrub-meta"><span id="curTime">0:00</span><span id="totTime">12:40</span></div>
                 </div>
               </div>
-              <h2 class="pick-title" id="pickTitle">Goa trip — hidden beaches &amp; sunset cliffs 🌅</h2>
+              <h2 class="pick-title" id="pickTitle">Goa trip — hidden beaches &amp; sunset cliffs</h2>
               <div class="channel">
                 <div class="avatar" id="chAvatar">W</div>
                 <div><b id="chName">Wander With Arjun</b><span id="chSub">842K subscribers</span></div>
@@ -353,9 +386,10 @@
               </div>
               <div class="sheet">
                 <div class="handle"></div>
-                <h4>Choose format</h4>
+                <h4 id="fmtHeading">Choose format</h4>
+                <div id="playlistBox" style="display:none;margin-bottom:14px"></div>
                 <div id="fmtList"></div>
-                <button class="btn-primary" id="dlBtn">⬇ &nbsp;Download 720p · 68 MB</button>
+                <button class="btn-primary" id="dlBtn">3 &nbsp;Download 720p · 68 MB</button>
                 <p class="save-note" id="saveNote">Saves to Gallery · Movies/AllDL</p>
               </div>
             </section>
@@ -372,7 +406,7 @@
                   <div class="ring-wrap">
                     <div class="ring">
                       <svg width="168" height="168" viewBox="0 0 168 168">
-                        <defs><linearGradient id="gradStroke" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#D946EF"/></linearGradient></defs>
+                        <defs><linearGradient id="gradStroke" x1="0" y1="0" x2="1" y2="1"><stop id="ringStop1" offset="0" stop-color="#8B5CF6"/><stop id="ringStop2" offset="1" stop-color="#D946EF"/></linearGradient></defs>
                         <circle cx="84" cy="84" r="74" fill="none" stroke="var(--surface3)" stroke-width="11"/>
                         <circle id="ringFg" cx="84" cy="84" r="74" fill="none" stroke="url(#gradStroke)" stroke-width="11" stroke-linecap="round" stroke-dasharray="465" stroke-dashoffset="465"/>
                       </svg>
@@ -390,19 +424,17 @@
                     <button class="btn-danger" id="cancelBtn">Cancel</button>
                   </div>
                 </div>
-                <h4 style="font-size:14px;margin:20px 2px 6px;color:var(--text2)">UP NEXT IN QUEUE</h4>
-                <div class="card" style="padding:6px 16px">
-                  <div class="queue-item"><div class="thumb t4"></div><div><b>Lo-fi beats to relax — 2 hour mix</b><span>MP3 · 320 kbps · waiting</span></div><span style="margin-left:auto">🕘</span></div>
-                  <div class="queue-item"><div class="thumb t2"></div><div><b>Semester notes — Unit 3 scans</b><span>PDF · 12 MB · waiting</span></div><span style="margin-left:auto">🕘</span></div>
-                </div>
+                <h4 style="font-size:14px;margin:20px 2px 8px;color:var(--text2)">QUEUE</h4>
+                <p style="font-size:12px;color:var(--text2);margin:0 2px 10px;line-height:1.5">Full control here. The floating bar only mirrors the active download.</p>
+                <div class="card" style="padding:6px 16px"><div id="queueList"></div></div>
               </div>
               <div class="done-panel" id="donePanel">
                 <svg class="check" viewBox="0 0 84 84">
-                  <defs><linearGradient id="gradStroke2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#D946EF"/></linearGradient></defs>
-                  <circle cx="42" cy="42" r="36" style="stroke:url(#gradStroke2)"/>
+                  <defs><linearGradient id="gradStroke2" x1="0" y1="0" x2="1" y2="1"><stop id="checkStop1" offset="0" stop-color="#8B5CF6"/><stop id="checkStop2" offset="1" stop-color="#D946EF"/></linearGradient></defs>
+                  <circle cx="42" cy="42" r="36" style="stroke:var(--accent)"/>
                   <path d="M27 43 L38 54 L58 32"/>
                 </svg>
-                <h3 style="font-size:19px;margin-bottom:7px">Saved to Gallery 🎉</h3>
+                <h3 style="font-size:19px;margin-bottom:7px">Saved to Gallery</h3>
                 <p style="color:var(--text2);font-size:13.5px;line-height:1.6" id="donePath">Movies/AllDL · 720p MP4 · 68 MB</p>
                 <div style="display:flex;gap:11px;margin-top:20px">
                   <button class="btn-primary" id="openBtn">Open file</button>
@@ -425,10 +457,10 @@
                 <button class="chip" data-cat="fav">★ Favorites</button>
               </div>
               <div class="hgrid" id="histGrid"></div>
-              <div class="empty" id="histEmpty">Nothing found 🔍<br>Try a different search or filter.</div>
+              <div class="empty" id="histEmpty">Nothing found<br>Try a different search or filter.</div>
               <div class="card storage" style="margin-top:22px">
-                <div class="row"><span>On your phone (standalone — no server copy)</span><b id="histStorage">248 MB</b></div>
-                <div class="sbar"><i style="width:38%;background:linear-gradient(90deg,#8B5CF6,#D946EF)"></i><i style="width:22%;background:#38BDF8"></i><i style="width:14%;background:#34D399"></i></div>
+                <div class="row"><span>On your phone</span><b id="histStorage">248 MB</b></div>
+                <div class="sbar"><i style="width:38%;background:var(--accent)"></i><i style="width:22%;background:#38BDF8"></i><i style="width:14%;background:#34D399"></i></div>
               </div>
             </section>
 
@@ -438,8 +470,8 @@
               <div class="card set-card">
                 <h4>Appearance — Premium Dark</h4>
                 <div class="seg" id="themeSeg">
-                  <button data-theme="dark" class="sel">🌙 Dark</button>
-                  <button data-theme="light">☀️ Light</button>
+                  <button data-theme="dark" class="sel">Dark</button>
+                  <button data-theme="light">Light</button>
                   <button data-theme="auto">Auto</button>
                 </div>
                 <p style="font-size:12px;color:var(--text2);margin-top:15px">Accent color</p>
@@ -448,26 +480,52 @@
               </div>
               <div class="card set-card">
                 <h4>Defaults</h4>
-                <div class="set-row"><span class="sic">🎬</span><div><b>Default quality</b><span>720p — best balance of size &amp; clarity</span></div><span style="margin-left:auto;color:var(--text2)">›</span></div>
-                <div class="set-row"><span class="sic">🔔</span><div><b>Notifications</b><span>Download progress in shade</span></div><button class="switch on" data-switch aria-label="Notifications toggle"></button></div>
-                <div class="set-row"><span class="sic">💾</span><div><b>Save location</b><span>Gallery · Movies/AllDL</span></div><span style="margin-left:auto;color:var(--text2)">›</span></div>
+                <div class="set-row"><span class="sic">▶</span><div><b>Default quality</b><span>720p recommended</span></div><span style="margin-left:auto;color:var(--text2)">›</span></div>
+                <div class="set-row"><span class="sic">●</span><div><b>Notifications</b><span>Progress notifications</span></div><button class="switch on" data-switch aria-label="Notifications toggle"></button></div>
+                <div class="set-row"><span class="sic">▤</span><div><b>Save location</b><span>Gallery · Movies/AllDL</span></div><span style="margin-left:auto;color:var(--text2)">›</span></div>
               </div>
               <div class="card set-card" style="border-color:rgba(251,191,36,.35)">
-                <h4>🔒 Advanced vault <span class="vault-tag" style="margin-left:6px">PRO</span></h4>
-                <div class="set-row"><span class="sic">🍪</span><div><b>Login cookies file</b><span>Your own Instagram/Facebook cookies</span></div><span style="margin-left:auto;color:var(--text2)">›</span></div>
-                <div class="set-row"><span class="sic">🎵</span><div><b>MP3 cover + tags</b><span>Embed title, artist &amp; artwork</span></div><button class="switch on" data-switch aria-label="MP3 tags toggle"></button></div>
-                <div class="set-row"><span class="sic">💬</span><div><b>Embed subtitles</b><span>Burn captions inside the video</span></div><button class="switch on" data-switch aria-label="Embed subtitles toggle"></button></div>
-                <div class="set-row"><span class="sic">⚡</span><div><b>Custom preset</b><span>e.g. “Always 720p + MP3 backup”</span></div><span style="margin-left:auto;color:var(--text2)">›</span></div>
+                <h4>Advanced vault <span class="vault-tag" style="margin-left:6px">PRO</span></h4>
+                <div class="set-row"><span class="sic">▣</span><div><b>Login cookies file</b><span>Your own login file</span></div><span style="margin-left:auto;color:var(--text2)">›</span></div>
+                <div class="set-row"><span class="sic">♪</span><div><b>MP3 cover + tags</b><span>Title · artist · artwork</span></div><button class="switch on" data-switch aria-label="MP3 tags toggle"></button></div>
+                <div class="set-row"><span class="sic">≣</span><div><b>Embed subtitles</b><span>Captions inside video</span></div><button class="switch on" data-switch aria-label="Embed subtitles toggle"></button></div>
+                <div class="set-row"><span class="sic">✦</span><div><b>Custom preset</b><span>Your saved preset</span></div><span style="margin-left:auto;color:var(--text2)">›</span></div>
               </div>
               <div class="card set-card">
                 <h4>Engine (on-device)</h4>
-                <div class="set-row"><span class="sic">🦾</span><div><b>yt-dlp engine</b><span>Version updates with app updates</span></div><span class="chip sel" style="margin-left:auto;padding:6px 11px">v2026.12</span></div>
-                <div class="set-row"><span class="sic">🌐</span><div><b>Language</b><span>English · हिंदी · বাংলা</span></div><span style="margin-left:auto;color:var(--text2)">›</span></div>
+                <div class="set-row"><span class="sic">⚙</span><div><b>yt-dlp engine</b><span id="engineStatus">Updates without APK</span></div><span class="chip sel" id="engineVer" style="margin-left:auto;padding:6px 11px">v2026.12</span></div>
+                <button class="btn-ghost" id="engineUpdateBtn" style="width:100%;margin-top:4px">Update engine</button>
+                <div class="set-row"><span class="sic">EN</span><div><b>Language</b><span>English · हिंदी · বাংলা</span></div><span style="margin-left:auto;color:var(--text2)">›</span></div>
               </div>
               <p style="text-align:center;color:var(--text2);font-size:11.5px;line-height:1.7;padding-bottom:6px">AllDL · fully standalone<br>Only download content you have the rights to.</p>
             </section>
           </div>
 
+
+          <div class="sheet-overlay" id="actionSheet">
+            <div class="action-sheet">
+              <div class="handle"></div>
+              <div class="queue-item" style="border:none;padding:0 0 12px">
+                <div class="thumb t1" id="asThumb" style="width:64px;height:44px;border-radius:12px"></div>
+                <div style="min-width:0"><b id="asTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Title</b><span id="asMeta">meta</span></div>
+              </div>
+              <button class="act-btn primary" id="asOpen">Open file</button>
+              <button class="act-btn" id="asShare">Share</button>
+              <button class="act-btn" id="asRedo">Re-download…</button>
+              <button class="act-btn" id="asFav">Favorite</button>
+              <button class="act-btn danger" id="asDelete">Delete</button>
+              <button class="act-btn" id="asClose" style="border-bottom:none;color:var(--text2)">Close</button>
+            </div>
+          </div>
+          <div class="sheet-overlay" id="stateOverlay" style="align-items:center;justify-content:center;padding:24px">
+            <div class="state-card">
+              <div class="state-icon" id="stIcon">⊘</div>
+              <h3 id="stTitle">Private video</h3>
+              <p id="stMsg">This link is private or age-restricted.</p>
+              <button class="btn-primary" id="stPrimary">Try another link</button>
+              <button class="btn-ghost" id="stSecondary" style="width:100%;margin-top:10px">Use my cookies</button>
+            </div>
+          </div>
           <div class="floatbar" id="floatBar">
             <div class="thumb t1 fthumb"></div>
             <div class="ft"><b id="fTitle">Goa trip — hidden beaches</b><span id="fMeta">0% · downloading…</span><div class="fbar"><i id="fFill"></i></div></div>
@@ -485,7 +543,7 @@
         </div>
         <div class="gesture"></div>
       </div>
-      <p class="hint">👆 Tap inside the phone — try <b>Analyze →</b>, pick a format, then <b>Download</b>.<br>Switch screens with the bottom bar. Accent colors live in Settings.</p>
+      <p class="hint">Try: Analyze → pick a format → Download. Accents are in Settings.</p>
     </div>
 
     <!-- RIGHT: specs -->
@@ -500,7 +558,7 @@
       <h3>Polished checklist (P1–P10)</h3>
       <div class="spec">
         <li><span class="tick">✓</span> P1 Inline preview player</li>
-        <li><span class="tick">✓</span> P2 ⭐ Recommended one-tap format</li>
+        <li><span class="tick">✓</span> P2 Recommended one-tap format</li>
         <li><span class="tick">✓</span> P3 Bottom-sheet format cards</li>
         <li><span class="tick">✓</span> P4 Floating download bar + speed graph</li>
         <li><span class="tick">✓</span> P5 Shimmer loading skeletons</li>
@@ -515,7 +573,7 @@
       </div>
     </aside>
   </div>
-  <p class="note">Prototype only — made so you can <i>see and tap</i> the Premium Dark design before we build it in Android.<br>Review it, tell me what to change (colors, layout, anything), then we start Phase S1.</p>
+  <p class="note">Prototype only. Next: review changes, then Phase S1.</p>
 </div>
 
 <script>
@@ -540,6 +598,8 @@ function go(name){
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]'); if(g){go(g.dataset.go); return;}
   const sw=e.target.closest('[data-switch]'); if(sw){sw.classList.toggle('on');}
+  const st=e.target.closest('[data-state]'); if(st){showState(st.dataset.state);return;}
+  const pld=e.target.closest('[data-demo="playlist"]'); if(pld){showPlaylist();return;}
 });
 $('#floatBar').addEventListener('click',e=>{if(!e.target.closest('#fPause'))go('download');});
 
@@ -560,6 +620,8 @@ function buildSwatches(el){
       document.documentElement.style.setProperty('--accent',c.a);
       document.documentElement.style.setProperty('--accent2',c.b);
       phone.style.setProperty('--accent',c.a);phone.style.setProperty('--accent2',c.b);
+      ['ringStop1','checkStop1'].forEach(id=>{const e=document.getElementById(id);if(e)e.setAttribute('stop-color',c.a);});
+      ['ringStop2','checkStop2'].forEach(id=>{const e=document.getElementById(id);if(e)e.setAttribute('stop-color',c.b);});
       $$('.sw').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');
       toast('Accent: '+c.name);
     };el.appendChild(d);
@@ -570,9 +632,9 @@ buildSwatches($('#outsideSwatches')); buildSwatches($('#phoneSwatches'));
 /* theme */
 function setLight(on){
   phone.dataset.light=on?'true':'false';
-  $('#themeQuick').textContent=on?'🌙':'☀️';
+  /* icon stays static */
   $$('#themeSeg button').forEach(b=>b.classList.toggle('sel',b.dataset.theme===(on?'light':'dark')));
-  toast(on?'Light preview (Dark is the default)':'Premium Dark 🌙');
+  toast(on?'Light preview (Dark is the default)':'Premium Dark');
 }
 $('#themeQuick').onclick=()=>setLight(phone.dataset.light!=='true');
 $$('#themeSeg button').forEach(b=>b.onclick=()=>{
@@ -582,14 +644,14 @@ $$('#themeSeg button').forEach(b=>b.onclick=()=>{
 
 /* sample data + recent row */
 const SAMPLES={
-  video:{title:'Goa trip — hidden beaches & sunset cliffs 🌅',channel:'Wander With Arjun',avatar:'W',sub:'842K subscribers',meta:'12:40 · 1.2M views',dur:'12:40',src:'YouTube',dot:'#FF0033',thumb:'t1'},
-  audio:{title:'Lo-fi beats to relax — 2 hour study mix 🎧',channel:'ChillLab',avatar:'C',sub:'2.1M subscribers',meta:'2:00:14 · 890K plays',dur:'2:00:14',src:'YouTube Music',dot:'#FF0033',thumb:'t4'},
+  video:{title:'Goa trip — hidden beaches & sunset cliffs',channel:'Wander With Arjun',avatar:'W',sub:'842K subscribers',meta:'12:40 · 1.2M views',dur:'12:40',src:'YouTube',dot:'#FF0033',thumb:'t1'},
+  audio:{title:'Lo-fi beats to relax — 2 hour study mix',channel:'ChillLab',avatar:'C',sub:'2.1M subscribers',meta:'2:00:14 · 890K plays',dur:'2:00:14',src:'YouTube Music',dot:'#FF0033',thumb:'t4'},
   image:{title:'Mountain sunrise — 12 photos',channel:'LensCulture',avatar:'L',sub:'310K followers',meta:'12 photos',dur:'12',src:'Instagram',dot:'#E1306C',thumb:'t2'},
   file:{title:'Semester notes — Unit 3 complete.pdf',channel:'notes.example.com',avatar:'N',sub:'Direct file',meta:'PDF · 12 MB',dur:'PDF',src:'Direct link',dot:'#22C55E',thumb:'t5'},
 };
 const RECENT=[
-  {t:'Goa trip — hidden beaches 🌅',m:'720p · 68 MB · 2h ago',d:'12:40',q:'720p',k:'video',s:'video',tc:'t1'},
-  {t:'Lo-fi beats to relax 🎧',m:'MP3 320 · 9.8 MB · yesterday',d:'2:00:14',q:'MP3',k:'audio',s:'audio',tc:'t4'},
+  {t:'Goa trip — hidden beaches',m:'720p · 68 MB · 2h ago',d:'12:40',q:'720p',k:'video',s:'video',tc:'t1'},
+  {t:'Lo-fi beats to relax',m:'MP3 320 · 9.8 MB · yesterday',d:'2:00:14',q:'MP3',k:'audio',s:'audio',tc:'t4'},
   {t:'College fest aftermovie',m:'1080p · 142 MB · 3d ago',d:'4:18',q:'1080p',k:'video',s:'video',tc:'t3'},
   {t:'Notes — Unit 3.pdf',m:'PDF · 12 MB · last week',d:'PDF',q:'PDF',k:'file',s:'file',tc:'t5'},
 ];
@@ -607,7 +669,7 @@ const FORMATS={
     {icon:'▶',cls:'t4',label:'360p',sub:'MP4 · 21 MB · light & fast',size:'21 MB',fmtLabel:'360p MP4 · 21 MB',kind:'video'},
     {icon:'♪',cls:'t6',label:'MP3 · 320 kbps',sub:'Audio only · 9.8 MB',size:'9.8 MB',fmtLabel:'MP3 320 kbps · 9.8 MB',kind:'audio'},
     {icon:'♪',cls:'t2',label:'MP3 · 128 kbps',sub:'Audio only · 3.9 MB',size:'3.9 MB',fmtLabel:'MP3 128 kbps · 3.9 MB',kind:'audio'},
-    {icon:'💬',cls:'t5',label:'Subtitles',sub:'.srt file · 84 KB',size:'84 KB',fmtLabel:'Subtitles .srt · 84 KB',kind:'file'},
+    {icon:'≣',cls:'t5',label:'Subtitles',sub:'.srt file · 84 KB',size:'84 KB',fmtLabel:'Subtitles .srt · 84 KB',kind:'file'},
   ],
   audio:[
     {icon:'♪',cls:'t6',label:'MP3 · 320 kbps',sub:'Audio · 28 MB',size:'28 MB',best:true,fmtLabel:'MP3 320 kbps · 28 MB',kind:'audio'},
@@ -627,18 +689,22 @@ function renderFormats(){
   $('#fmtList').innerHTML=FORMATS[curSample].map((f,i)=>`
     <button class="fmt ${f===curFmt?'sel':''}" data-i="${i}">
       <span class="fic ${f.cls}">${f.icon}</span>
-      <span><b>${f.label}${f.best?'<span class="best">⭐ BEST</span>':''}</b><span>${f.sub}</span></span>
+      <span><b>${f.label}${f.best?'<span class="best">★ BEST</span>':''}</b><span>${f.sub}</span></span>
       <span class="radio"></span>
     </button>`).join('');
   $$('#fmtList .fmt').forEach(el=>el.onclick=()=>{
     curFmt=FORMATS[curSample][+el.dataset.i];
     $$('#fmtList .fmt').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');
-    $('#dlBtn').innerHTML='⬇ &nbsp;Download '+curFmt.label+' · '+curFmt.size;
+    $('#dlBtn').innerHTML='3 &nbsp;Download '+curFmt.label+' · '+curFmt.size;
   });
-  $('#dlBtn').innerHTML='⬇ &nbsp;Download '+curFmt.label+' · '+curFmt.size;
+  $('#dlBtn').innerHTML='3 &nbsp;Download '+curFmt.label+' · '+curFmt.size;
 }
 function loadSample(key){
   curSample=key; const s=SAMPLES[key];
+  playlistMode=false;
+  const pvb=$('#previewBox'); if(pvb)pvb.style.display='';
+  const plb=$('#playlistBox'); if(plb)plb.style.display='none';
+  const fh=$('#fmtHeading'); if(fh)fh.textContent='Choose format';
   $('#pickTitle').textContent=s.title;
   $('#chName').textContent=s.channel; $('#chAvatar').textContent=s.avatar;
   $('#chSub').textContent=s.sub; $('#pickMetaTop').textContent=s.meta;
@@ -663,10 +729,31 @@ $('#analyzeBtn').onclick=()=>{
   let key='video';
   if(v.includes('instagram'))key='image'; else if(v.includes('spotify')||v.includes('soundcloud'))key='audio';
   else if(v.endsWith('.pdf')||v.includes('.zip'))key='file';
+  if(v.includes('private')||v.includes('age')){showState('private');return;}
+  if(v.includes('unsupported')||v.endsWith('.xyz')){showState('unsupported');return;}
+  if(v.includes('offline')){showState('offline');return;}
+  if(v.includes('list=')){showPlaylist();return;}
   loadSample(key);
   $('#skeleton').classList.add('show'); go('picker');
   setTimeout(()=>{$('#skeleton').classList.remove('show'); toast('Link analyzed ✓ '+FORMATS[key].length+' formats found'); if(v) toast('Detected: '+SAMPLES[key].src+' link');},950);
 };
+const URL_RE=/^(https?:\/\/|www\.|youtube\.com|youtu\.be|instagram|tiktok|x\.com)/i;
+$('#pasteBtn').onclick=async()=>{
+  let txt='';
+  try{ txt=await navigator.clipboard.readText(); }catch(e){}
+  if(txt&&URL_RE.test(txt.trim())){ $('#urlInput').value=txt.trim(); toast('Link pasted'); $('#analyzeBtn').click(); }
+  else if(txt){ $('#urlInput').value=txt; toast('Text pasted'); }
+  else{ $('#urlInput').value='https://youtube.com/watch?v=demo'; toast('Clipboard blocked here — demo link filled'); $('#analyzeBtn').click(); }
+};
+$('#urlInput').addEventListener('focus',async()=>{
+  try{
+    const txt=await navigator.clipboard.readText();
+    if(txt&&URL_RE.test(txt.trim())){
+      const chip=$('#detectChip'); chip.style.display='inline-block';
+      chip.onclick=()=>{ $('#urlInput').value=txt.trim(); chip.style.display='none'; $('#analyzeBtn').click(); };
+    }
+  }catch(e){}
+});
 $('#subBtn').onclick=e=>{const b=e.currentTarget;b.textContent=b.textContent==='Subscribed ✓'?'Subscribe':'Subscribed ✓';b.classList.toggle('sel',b.textContent.includes('Subscribed'));};
 
 /* preview play */
@@ -681,6 +768,57 @@ $('#playBtn').onclick=()=>{
   } else { $('#playBtn').textContent='▶'; }
 };
 
+/* missing states + playlist */
+function showState(type){
+  const C={
+    private:{icon:'⊘',title:'Private video',msg:'This link is private or age-restricted.',p:'Try another link',s:'Use my cookies'},
+    offline:{icon:'✕',title:'No internet',msg:'Check your connection. Download can resume.',p:'Retry',s:'Cancel'},
+    unsupported:{icon:'?',title:'Unsupported link',msg:'This site is not supported yet.',p:'Try another link',s:'Close'},
+    storage:{icon:'▤',title:'Storage full',msg:'Free space to continue downloading.',p:'View History',s:'Cancel'},
+  }[type]; if(!C)return;
+  $('#stIcon').textContent=C.icon; $('#stTitle').textContent=C.title; $('#stMsg').textContent=C.msg;
+  const pr=$('#stPrimary'), se=$('#stSecondary');
+  pr.textContent=C.p; se.textContent=C.s; se.style.display='';
+  const close=()=>$('#stateOverlay').classList.remove('show');
+  pr.onclick=()=>{
+    close();
+    if(type==='offline'){ loadSample('video'); $('#skeleton').classList.add('show'); go('picker'); setTimeout(()=>$('#skeleton').classList.remove('show'),950); }
+    else if(type==='storage'){ go('history'); }
+    else{ go('home'); }
+  };
+  se.onclick=()=>{ close(); if(type==='private'){ go('settings'); toast('Advanced vault → Login cookies'); } else go('home'); };
+  $('#stateOverlay').classList.add('show');
+}
+$('#stateOverlay').addEventListener('click',e=>{ if(e.target.id==='stateOverlay') e.currentTarget.classList.remove('show'); });
+let playlistMode=false, plSelected=new Set([0,1]);
+const PLAYLIST=[
+  {t:'Hidden beaches of Goa',m:'12:40 · 68 MB',tc:'t1'},
+  {t:'Cliff sunset timelapse',m:'3:18 · 24 MB',tc:'t3'},
+  {t:'Local food tour',m:'18:02 · 131 MB',tc:'t2'},
+  {t:'Budget travel tips',m:'8:44 · 57 MB',tc:'t6'},
+];
+function renderPlaylist(){
+  const box=$('#playlistBox'); if(!box)return;
+  box.innerHTML='<p style="font-size:12.5px;color:var(--text2);margin-bottom:10px">'+plSelected.size+' of '+PLAYLIST.length+' selected</p>'+
+    PLAYLIST.map((p,i)=>'<button class="pl-row '+(plSelected.has(i)?'sel':'')+'" data-pl="'+i+'"><span class="thumb '+p.tc+'"></span><span><b>'+p.t+'</b><span>'+p.m+'</span></span><span class="pl-check">'+(plSelected.has(i)?'✓':'')+'</span></button>').join('');
+  box.querySelectorAll('[data-pl]').forEach(el=>el.onclick=()=>{
+    const i=+el.dataset.pl;
+    if(plSelected.has(i))plSelected.delete(i); else plSelected.add(i);
+    renderPlaylist();
+    $('#dlBtn').innerHTML='3 &nbsp;Download '+plSelected.size+' video'+(plSelected.size===1?'':'s');
+  });
+  $('#dlBtn').innerHTML='3 &nbsp;Download '+plSelected.size+' video'+(plSelected.size===1?'':'s');
+}
+function showPlaylist(){
+  playlistMode=true; loadSample('video'); playlistMode=true;
+  $('#pickTitle').textContent='Watch later — 8 videos';
+  $('#pickMetaTop').textContent='Playlist · 8 videos';
+  $('#previewBox').style.display='none';
+  $('#fmtHeading').textContent='Select videos';
+  $('#playlistBox').style.display='block';
+  plSelected=new Set([0,1]); renderPlaylist();
+  go('picker'); toast('Playlist — select videos');
+}
 /* download simulation */
 let dlTimer=null, progress=0, paused=false, speedHist=[];
 const CIRC=465;
@@ -712,6 +850,7 @@ function drawGraph(){
 }
 function fmtMB(mb){return mb>=1024?(mb/1024).toFixed(1)+' GB':mb.toFixed(1)+' MB';}
 function startDownload(){
+  if(playlistMode){ curFmt={label:plSelected.size+' videos',size:'210 MB',fmtLabel:plSelected.size+' videos · 720p',kind:'video'}; }
   const totalMB=parseFloat(curFmt.size)||68;
   const title=$('#pickTitle').textContent.replace(/\s+/g,' ').trim();
   $('#dlTitle').textContent=title; $('#dlFmt').textContent=curFmt.fmtLabel;
@@ -785,10 +924,34 @@ function updateFloat(){
   if(current==='download') fb.classList.remove('show'); else if(progress>0&&progress<100) fb.classList.add('show');
 }
 
+/* queue manager */
+let QUEUE=[
+  {t:'Lo-fi beats to relax — 2 hour mix',m:'MP3 · 320 kbps',tc:'t4'},
+  {t:'Semester notes — Unit 3 scans',m:'PDF · 12 MB',tc:'t2'},
+];
+function renderQueue(){
+  const el=$('#queueList'); if(!el)return;
+  el.innerHTML=QUEUE.length?QUEUE.map((q,i)=>'<div class="queue-item"><span class="qhandle">⠿</span><div class="thumb '+q.tc+'"></div><div style="min-width:0"><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+q.t+'</b><span>'+q.m+' · Queued</span></div><span style="margin-left:auto;display:flex;gap:6px;flex-shrink:0"><button class="qbtn" data-qu="'+i+'" title="Move up">↑</button><button class="qbtn" data-qd="'+i+'" title="Move down">↓</button><button class="qbtn dangerbtn" data-qr="'+i+'" title="Remove">✕</button></span></div>').join('')
+    :'<p style="padding:14px 2px;color:var(--text2);font-size:13px">Queue is empty.</p>';
+  el.querySelectorAll('[data-qu]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qu;if(i>0){[QUEUE[i-1],QUEUE[i]]=[QUEUE[i],QUEUE[i-1]];renderQueue();}});
+  el.querySelectorAll('[data-qd]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qd;if(i<QUEUE.length-1){[QUEUE[i+1],QUEUE[i]]=[QUEUE[i],QUEUE[i+1]];renderQueue();}});
+  el.querySelectorAll('[data-qr]').forEach(b=>b.onclick=()=>{QUEUE.splice(+b.dataset.qr,1);renderQueue();toast('Removed from queue');});
+}
+renderQueue();
+/* engine updater */
+$('#engineUpdateBtn').onclick=()=>{
+  const btn=$('#engineUpdateBtn'), st=$('#engineStatus');
+  btn.disabled=true; btn.textContent='Checking…'; let p=0;
+  const iv=setInterval(()=>{
+    p+=16+Math.random()*14;
+    if(p>=100){ clearInterval(iv); $('#engineVer').textContent='v2026.13'; st.textContent='Up to date · no APK needed'; btn.textContent='Engine up to date'; toast('Engine updated — no APK needed'); }
+    else{ st.textContent='Downloading engine… '+Math.round(p)+'%'; btn.textContent='Updating… '+Math.round(p)+'%'; }
+  },180);
+};
 /* history */
 let HIST=[
-  {t:'Goa trip — hidden beaches 🌅',m:'720p · 68 MB · 2h ago',d:'12:40',q:'720p',k:'video',tc:'t1',fav:true},
-  {t:'Lo-fi beats to relax 🎧',m:'MP3 320 · 9.8 MB · yesterday',d:'2:00:14',q:'MP3',k:'audio',tc:'t4',fav:false},
+  {t:'Goa trip — hidden beaches',m:'720p · 68 MB · 2h ago',d:'12:40',q:'720p',k:'video',tc:'t1',fav:true},
+  {t:'Lo-fi beats to relax',m:'MP3 320 · 9.8 MB · yesterday',d:'2:00:14',q:'MP3',k:'audio',tc:'t4',fav:false},
   {t:'Mountain sunrise — 12 photos',m:'ZIP · 46 MB · yesterday',d:'12',q:'ZIP',k:'image',tc:'t2',fav:true},
   {t:'College fest aftermovie',m:'1080p · 142 MB · 3d ago',d:'4:18',q:'1080p',k:'video',tc:'t3',fav:false},
   {t:'Notes — Unit 3.pdf',m:'PDF · 12 MB · last week',d:'PDF',q:'PDF',k:'file',tc:'t5',fav:false},
@@ -806,15 +969,26 @@ function renderHistory(){
     </button>`).join('');
   $('#histEmpty').classList.toggle('show',items.length===0);
   $$('#histGrid [data-fav]').forEach(el=>el.onclick=e=>{
-    e.stopPropagation(); const h=HIST[+el.dataset.fav]; h.fav=!h.fav; renderHistory(); toast(h.fav?'Added to Favorites ⭐':'Removed from Favorites');
+    e.stopPropagation(); const h=HIST[+el.dataset.fav]; h.fav=!h.fav; renderHistory(); toast(h.fav?'Added to Favorites':'Removed from Favorites');
   });
-  $$('#histGrid [data-open]').forEach(el=>el.onclick=()=>{
-    const h=HIST[+el.dataset.open]; if(!h)return;
-    const key=h.k==='audio'?'audio':h.k==='image'?'image':h.k==='file'?'file':'video';
-    loadSample(key); $('#pickTitle').textContent=h.t; go('picker');
-    toast('Opening format picker for this item');
-  });
+  $$('#histGrid [data-open]').forEach(el=>el.onclick=()=>openAction(+el.dataset.open));
 }
+let actionIdx=-1;
+function openAction(i){
+  const h=HIST[i]; if(!h)return; actionIdx=i;
+  $('#asThumb').className='thumb '+h.tc;
+  $('#asTitle').textContent=h.t; $('#asMeta').textContent=h.m;
+  $('#asFav').textContent=h.fav?'Remove favorite':'Favorite';
+  $('#actionSheet').classList.add('show');
+}
+function closeAction(){$('#actionSheet').classList.remove('show');}
+$('#asClose').onclick=closeAction;
+$('#actionSheet').addEventListener('click',e=>{if(e.target.id==='actionSheet')closeAction();});
+$('#asOpen').onclick=()=>{closeAction();toast('Opening file (prototype)');};
+$('#asShare').onclick=()=>{closeAction();toast('Share sheet (prototype)');};
+$('#asRedo').onclick=()=>{const h=HIST[actionIdx];closeAction();if(!h)return;const key=h.k==='audio'?'audio':h.k==='image'?'image':h.k==='file'?'file':'video';loadSample(key);$('#pickTitle').textContent=h.t;go('picker');};
+$('#asFav').onclick=()=>{const h=HIST[actionIdx];if(!h)return;h.fav=!h.fav;$('#asFav').textContent=h.fav?'Remove favorite':'Favorite';renderHistory();toast(h.fav?'Added to Favorites':'Removed from Favorites');};
+$('#asDelete').onclick=()=>{if(actionIdx<0)return;HIST.splice(actionIdx,1);actionIdx=-1;renderHistory();closeAction();toast('Deleted');};
 function addHistory(kind,title,meta,tc){
   HIST.unshift({t:title,m:meta,d:kind==='audio'?'♪':kind==='image'?'12':'12:40',q:curFmt.label.split(' ')[0],k:kind,tc:tc||'t1',fav:false});
   renderHistory();
