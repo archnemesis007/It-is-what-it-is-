@@ -2,12 +2,6 @@ package com.archnemesis007.alliswell.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -64,25 +58,25 @@ fun AllIsWellApp(initialUrl: String?) {
                 NavigationBarItem(
                     selected = screen == Screen.HOME,
                     onClick = { screen = Screen.HOME },
-                    icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
+                    icon = { Text("⌂") },
                     label = { Text("Home") },
                 )
                 NavigationBarItem(
                     selected = screen == Screen.DOWNLOAD,
                     onClick = { screen = Screen.DOWNLOAD },
-                    icon = { Icon(Icons.Default.Download, contentDescription = "Download") },
+                    icon = { Text("↓") },
                     label = { Text("Download") },
                 )
                 NavigationBarItem(
                     selected = screen == Screen.HISTORY,
                     onClick = { screen = Screen.HISTORY },
-                    icon = { Icon(Icons.Default.History, contentDescription = "History") },
+                    icon = { Text("↺") },
                     label = { Text("History") },
                 )
                 NavigationBarItem(
                     selected = screen == Screen.SETTINGS,
                     onClick = { screen = Screen.SETTINGS },
-                    icon = { Icon(Icons.Default.Settings, contentDescription = "Settings") },
+                    icon = { Text("⚙") },
                     label = { Text("Settings") },
                 )
             }

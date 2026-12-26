@@ -46,7 +46,13 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew testDebugUnitTest assembleDebug --stacktrace
+          set -o pipefail
+          ./gradlew testDebugUnitTest assembleDebug --stacktrace 2>&1 | tee "$RUNNER_TEMP/build.log"
+
+      - name: Show build errors
+        if: failure()
+        run: |
+          grep -n -i -E "^e: |error:|FAILURE|Unresolved reference|Could not|What went wrong|Exception" -A 4 "$RUNNER_TEMP/build.log" | head -160 | while IFS= read -r line; do echo "::error::$line"; done || true
 
       - name: Upload spike APK
         uses: actions/upload-artifact@v4
