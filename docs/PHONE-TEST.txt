@@ -1,5 +1,5 @@
 SEAMLESS: PHONE TEST
-For version 0.1.15. One complete test of the app as it is now.
+For version 0.1.16. One complete test of the app as it is now.
 Takes about 30 minutes. This replaces all the older test files.
 New in 0.1.14: dark mode follows your phone's light/dark setting, a
 Settings screen (gear on the home screen) with app size and photo
@@ -7,6 +7,8 @@ counts, deleting a draft frees its photos at once, and the home
 screen footer is just the version again.
 New in 0.1.15: ten more templates (44 now), and paperclip, pushpin
 and staple stickers.
+New in 0.1.16: Settings now has System, Light and Dark appearance
+buttons; four holiday templates (46 now) and two ad-like ones removed.
 
 HOW TO USE THIS
 - Put Y (works), N (broken) or S (works but slow) in each [ ].
@@ -26,7 +28,7 @@ Phone and Android version (optional):
     Studio once seamless works, as you made nothing in it.)
 [y] The icon is the purple-pink-orange logo, named "seamless"
 [y] The home screen heading says "seamless" (lowercase, on purpose)
-[y] Scroll to the bottom of the home screen: it says Version 0.1.15
+[y] Scroll to the bottom of the home screen: it says Version 0.1.16
 [y] Nothing is hidden behind the clock, camera hole or bottom bar
 
 2. MAKE A CAROUSEL
@@ -89,16 +91,17 @@ Phone and Android version (optional):
 [ ] Background: try a photo and a texture
 
 8. TEMPLATES
-[ ] Scroll through all 44 on the home screen. The pictures appear
+[ ] Scroll through all 46 on the home screen. The pictures appear
     before you reach them, and scrolling does not stutter.
     Any you would remove?
 [ ] Search for "travel". Try the New, Picks and Love buttons.
 [ ] Tap the star on two, then Favourites
 [ ] Fill two templates with your own ordinary photos. Do they look good?
-[ ] Try the new ones: The month that was, Gallery wall, Tape day,
-    Save this, Film lab, Before / after, The setup, The rankings,
-    Ticket stubs, Now playing. Any you would remove? Also try the
-    new Paperclip, Pushpin and Staple stickers.
+[ ] Try the new holiday ones: Holiday dump, Places we went,
+    Souvenir shelf, On the way home. Made for posting after a tour
+    or holiday. Any you would remove? (Save this and The rankings
+    were removed for being too ad-like.) Also try the Paperclip,
+    Pushpin and Staple stickers if you have not yet.
 [ ] New blank, then "Story" (one tall slide, one tap)
 [ ] Open a draft, then Templates in the bottom bar, then "Add".
     Its slides come after yours.
@@ -130,10 +133,11 @@ Settings and dark mode:
     open Settings: that photo is no longer stored. (Android's own
     size number may take a while to fall while the database
     reclaims the space.)
-[ ] Appearance in Settings says dark mode follows your phone's
-    system setting. Switch your phone light/dark: seamless follows
-    straight away, no restart needed. Tell me if anything stayed
-    light that should not have.
+[ ] Settings > Appearance has System, Light and Dark buttons.
+    System follows your phone's light/dark straight away. Tap Dark
+    while your phone is light: seamless goes dark and stays dark
+    after closing and reopening. Tap Light: same the other way.
+    Tell me if anything stayed the wrong colour.
 Size (write the numbers down; this is the part I most want back):
 [ ] User data before opening seamless: ______ MB
 [ ] Open seamless, leave the home screen for a minute (older
