@@ -33,6 +33,10 @@ import theLetter from './the-letter.json'
 import threeDaysIn from './three-days-in.json'
 import tightSqueeze from './tight-squeeze.json'
 import weekendPile from './weekend-pile.json'
+import bigMoment from './big-moment.json'
+import pinnedPrint from './pinned-print.json'
+import tornPages from './torn-pages.json'
+import tornStory from './torn-story.json'
 import holidayDump from './holiday-dump.json'
 import onTheWayHome from './on-the-way-home.json'
 import placesWeWent from './places-we-went.json'
@@ -51,6 +55,10 @@ import ticketStubs from './ticket-stubs.json'
 // JSON imports widen literals ("4:5" becomes string), so the cast is needed.
 // templates.test.ts validates every file for real.
 export const templates = [
+  tornPages,
+  tornStory,
+  bigMoment,
+  pinnedPrint,
   holidayDump,
   placesWeWent,
   souvenirShelf,

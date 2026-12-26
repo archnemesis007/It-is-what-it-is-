@@ -1,0 +1,86 @@
+{
+  "id": "big-moment",
+  "name": "Big moment",
+  "category": "Stories",
+  "ratio": "9:16",
+  "slideCount": 1,
+  "background": {
+    "type": "solid",
+    "color": "#101012"
+  },
+  "tags": ["collage", "centre", "portrait", "grid", "story", "frames", "white border"],
+  "layers": [
+    {
+      "type": "photo",
+      "x": 97,
+      "y": 222.5,
+      "width": 158,
+      "height": 205,
+      "placeholder": "#b87a9a",
+      "border": {
+        "width": 5,
+        "color": "#ffffff"
+      }
+    },
+    {
+      "type": "photo",
+      "x": 263,
+      "y": 222.5,
+      "width": 158,
+      "height": 205,
+      "placeholder": "#7a9ab8",
+      "border": {
+        "width": 5,
+        "color": "#ffffff"
+      }
+    },
+    {
+      "type": "photo",
+      "x": 180,
+      "y": 408,
+      "width": 324,
+      "height": 150,
+      "placeholder": "#9ab87a",
+      "border": {
+        "width": 5,
+        "color": "#ffffff"
+      }
+    },
+    {
+      "type": "photo",
+      "x": 97,
+      "y": 556,
+      "width": 158,
+      "height": 132,
+      "placeholder": "#c98a6b",
+      "border": {
+        "width": 5,
+        "color": "#ffffff"
+      }
+    },
+    {
+      "type": "photo",
+      "x": 263,
+      "y": 556,
+      "width": 158,
+      "height": 132,
+      "placeholder": "#8a7a9a",
+      "border": {
+        "width": 5,
+        "color": "#ffffff"
+      }
+    },
+    {
+      "type": "photo",
+      "x": 187.5,
+      "y": 405,
+      "width": 185,
+      "height": 300,
+      "placeholder": "#c25e6d",
+      "border": {
+        "width": 6,
+        "color": "#ffffff"
+      }
+    }
+  ]
+}

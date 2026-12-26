@@ -1,0 +1,110 @@
+{
+  "id": "torn-pages",
+  "name": "Torn pages",
+  "category": "Scrapbook",
+  "ratio": "4:5",
+  "slideCount": 4,
+  "background": {
+    "type": "solid",
+    "color": "#f8f4ec"
+  },
+  "tags": ["torn", "ripped", "paper", "travel", "holiday", "sea", "edges"],
+  "layers": [
+    {
+      "type": "photo",
+      "x": 137.5,
+      "y": 225,
+      "width": 295,
+      "height": 470,
+      "placeholder": "#c9a87a",
+      "mask": "torn"
+    },
+    {
+      "type": "photo",
+      "x": 322.5,
+      "y": 225,
+      "width": 75,
+      "height": 470,
+      "placeholder": "#7fa8b8",
+      "mask": "torn"
+    },
+    {
+      "type": "photo",
+      "x": 480,
+      "y": 225,
+      "width": 240,
+      "height": 470,
+      "placeholder": "#6d9ab8",
+      "mask": "torn"
+    },
+    {
+      "type": "photo",
+      "x": 660,
+      "y": 225,
+      "width": 120,
+      "height": 470,
+      "placeholder": "#e8a88a",
+      "mask": "torn"
+    },
+    {
+      "type": "photo",
+      "x": 812.5,
+      "y": 225,
+      "width": 185,
+      "height": 470,
+      "placeholder": "#e8b09a",
+      "mask": "torn"
+    },
+    {
+      "type": "photo",
+      "x": 1012.5,
+      "y": 225,
+      "width": 215,
+      "height": 470,
+      "placeholder": "#7a9ac9",
+      "mask": "torn"
+    },
+    {
+      "type": "photo",
+      "x": 1260,
+      "y": 225,
+      "width": 360,
+      "height": 470,
+      "placeholder": "#b87a4f",
+      "mask": "torn"
+    },
+    {
+      "type": "photo",
+      "x": 935,
+      "y": 352.5,
+      "width": 200,
+      "height": 175,
+      "placeholder": "#7fa8b8",
+      "mask": "torn"
+    },
+    {
+      "type": "photo",
+      "x": 1260,
+      "y": 235,
+      "width": 290,
+      "height": 160,
+      "placeholder": "#d9b380",
+      "mask": "torn"
+    },
+    {
+      "type": "photo",
+      "x": 647.5,
+      "y": 103.5,
+      "width": 175,
+      "height": 175,
+      "placeholder": "#9ab87a",
+      "border": {
+        "width": 10,
+        "color": "#ffffff",
+        "chin": 26
+      },
+      "rotation": -2
+    }
+  ],
+  "pick": true
+}

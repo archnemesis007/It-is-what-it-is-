@@ -20,7 +20,7 @@ npm run dev      # opens on http://localhost:5173, and on your network IP for ph
 
 ## What works today
 
-Pick one of 46 templates or a blank canvas, fill it with photos, move, resize, rotate and crop them across
+Pick one of 50 templates or a blank canvas, fill it with photos, move, resize, rotate and crop them across
 cut lines, add text, shapes, light leaks, shadows and paper overlays, and stickers (tape, paper, film, arrows, dates, numbers and more, in any colour), reorder, lock and hide layers, select, group and align several things, flip and straighten photos, put them in twenty frame shapes with borders and shadows, blend them into what is behind, adjust light, colour and effects such as grain and blur, give every photo the same look, put colour behind text, set colour, photo and textured backgrounds, manage slides, undo and redo, show safe zones, preview the swipe, and
 export all or some slides as numbered JPG or PNG files. Drafts save on the device. Profile grids (3×1 to 3×3) work too.
 

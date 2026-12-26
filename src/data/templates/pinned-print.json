@@ -1,0 +1,61 @@
+{
+  "id": "pinned-print",
+  "name": "Pinned print",
+  "category": "Scrapbook",
+  "ratio": "4:5",
+  "slideCount": 1,
+  "background": {
+    "type": "solid",
+    "color": "#74503a",
+    "texture": {
+      "name": "grain",
+      "strength": 30
+    }
+  },
+  "tags": ["pinned", "print", "taped", "wall", "photo", "polaroid"],
+  "layers": [
+    {
+      "type": "photo",
+      "x": 129,
+      "y": 225,
+      "width": 258,
+      "height": 450,
+      "placeholder": "#5d7085"
+    },
+    {
+      "type": "photo",
+      "x": 296,
+      "y": 88,
+      "width": 128,
+      "height": 128,
+      "placeholder": "#7a9ab8",
+      "border": {
+        "width": 8,
+        "color": "#ffffff",
+        "chin": 20
+      },
+      "rotation": -3
+    },
+    {
+      "type": "sticker",
+      "sticker": "tape-plain",
+      "x": 290,
+      "y": 20,
+      "rotation": -5
+    },
+    {
+      "type": "sticker",
+      "sticker": "paper-tag",
+      "x": 285,
+      "y": 408,
+      "rotation": 4
+    },
+    {
+      "type": "sticker",
+      "sticker": "pin-pushpin",
+      "x": 262,
+      "y": 390,
+      "rotation": -8
+    }
+  ]
+}

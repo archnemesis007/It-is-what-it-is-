@@ -1,0 +1,44 @@
+{
+  "id": "torn-story",
+  "name": "Torn story",
+  "category": "Stories",
+  "ratio": "9:16",
+  "slideCount": 1,
+  "background": {
+    "type": "solid",
+    "color": "#f8f4ec"
+  },
+  "tags": ["torn", "ripped", "paper", "story", "seam", "stacked"],
+  "layers": [
+    {
+      "type": "photo",
+      "x": 180,
+      "y": 107.5,
+      "width": 380,
+      "height": 225,
+      "placeholder": "#8a6a58",
+      "mask": "torn"
+    },
+    {
+      "type": "photo",
+      "x": 180,
+      "y": 327.5,
+      "width": 380,
+      "height": 215,
+      "placeholder": "#5a7f9a",
+      "mask": "torn",
+      "rotation": -2.5
+    },
+    {
+      "type": "photo",
+      "x": 180,
+      "y": 545,
+      "width": 380,
+      "height": 220,
+      "placeholder": "#a87a5a",
+      "mask": "torn",
+      "rotation": 1.5
+    }
+  ],
+  "pick": true
+}
