@@ -13,6 +13,7 @@ import com.archnemesis007.touchgrass.util.LocalStorageManager;
 import com.archnemesis007.touchgrass.util.Utility;
 
 import com.celzero.firestack.backend.Backend;
+import com.celzero.firestack.backend.Tab;
 import com.celzero.firestack.intra.Bridge;
 import com.celzero.firestack.intra.DefaultDNS;
 import com.celzero.firestack.intra.FlowSummary;
@@ -289,9 +290,9 @@ public class InternetVpnService extends VpnService {
 
     private static Mark newMark(int uid, String destination) {
         Mark mark = new Mark();
-        mark.uid = String.valueOf(uid);
-        mark.cid = String.valueOf(System.nanoTime());
-        mark.pidcsv = destination;
+        mark.setUid(String.valueOf(uid));
+        mark.setCid(String.valueOf(System.nanoTime()));
+        mark.setPidcsv(destination);
         return mark;
     }
 
@@ -301,7 +302,7 @@ public class InternetVpnService extends VpnService {
     private final Bridge mEngineBridge = new Bridge() {
         @Override
         public void bind4(String who, String addrPort, long fid) {
-            // Socket binding to specific networks is not needed yet.
+            // Binding engine sockets to specific networks is not needed yet.
         }
 
         @Override
@@ -313,7 +314,7 @@ public class InternetVpnService extends VpnService {
             // The engine opens sockets to the real network through this service;
             // they must be protected from our own VPN.
             try {
-                if (!protect((int) fd)) {
+                if (!InternetVpnService.this.protect((int) fd)) {
                     Log.w(TAG, "Could not protect an engine socket");
                 }
             } catch (RuntimeException e) {
@@ -322,31 +323,43 @@ public class InternetVpnService extends VpnService {
         }
 
         @Override
-        public PreMark preflow(int protocol, int uid, String src, String dst) {
+        public Tab svcRoute(String sid, String pid, String cid, String network,
+                            String sipport, String dipport) {
+            // Engine-internal service routes are a later step; allow for now.
+            Tab tab = new Tab();
+            tab.setCid(cid == null || cid.isEmpty()
+                    ? String.valueOf(System.nanoTime()) : cid);
+            tab.setBlock(false);
+            return tab;
+        }
+
+        @Override
+        public void postflow(FlowSummary s) {
+        }
+
+        @Override
+        public PreMark preflow(int protocol, int uid, String cid, String src, String dst) {
             PreMark preMark = new PreMark();
-            preMark.uid = String.valueOf(uid);
-            preMark.isUidSelf = uid == android.os.Process.myUid();
+            preMark.setUid(String.valueOf(uid));
+            preMark.setIsUidSelf(uid == android.os.Process.myUid());
             return preMark;
         }
 
         @Override
-        public Mark flow(int protocol, int uid, String src, String dst, String realIps,
-                         String d, String probableDomains, String blocklists) {
+        public Mark flow(int protocol, int uid, String cid, String src, String dst,
+                         String realIps, String d, String probableDomains,
+                         String blocklists, boolean isAlg) {
             return newMark(uid, shouldBlockUid(uid) ? Backend.Block : Backend.Exit);
         }
 
         @Override
-        public Mark inflow(int protocol, int recvdUid, String src, String dst) {
+        public Mark inflow(int protocol, int recvdUid, String cid, String src, String dst) {
             // Inbound connections are forwarded; blocking is outgoing-only here.
             return newMark(recvdUid, Backend.Exit);
         }
 
         @Override
         public void flowing(Mark m) {
-        }
-
-        @Override
-        public void postflow(FlowSummary s) {
         }
     };
 }
