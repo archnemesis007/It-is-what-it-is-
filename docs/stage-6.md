@@ -1,6 +1,6 @@
 # Stage 6: connection proxy (RethinkDNS engine)
 
-Stage 6 follows the workflow's "one step at a time, with a test after each" rule. This record covers **step 1**; later steps (encrypted DNS, ad/tracker blocklists, WireGuard, SOCKS5, connection log) are not implemented yet. Source is present on `arena/05725380-it-is-what-it-is`; this is an implementation record, **not a compilation or device-validation result**.
+Stage 6 follows the workflow's "one step at a time, with a test after each" rule. This record covers **step 1**; later steps (encrypted DNS, ad/tracker blocklists, WireGuard, SOCKS5, connection log) are not implemented yet. Step 1 is on `arena/05725380-it-is-what-it-is`, **builds green in CI and passes the emulator smoke test** (release 0.1.26, `build-31057191`); the device checks below still need a phone.
 
 ## Step 1 in source: the engine, with blocking moved into it
 
@@ -9,6 +9,17 @@ Stage 6 follows the workflow's "one step at a time, with a test after each" rule
 - **With it on:** the sandbox VPN routes **every** sandbox app (no per-app allow list), establishes the tunnel with RethinkDNS's LAN conventions (gateway `10.111.222.1/24`, IPv6 `fd66:f83a:c650::1/128`, fake DNS `10.111.222.3` handed to both Android and the engine), and hands the TUN to `Intra.connect` with a system-DNS (UDP 53) default transport. The engine reads and writes the tunnel itself; TouchGrass no longer drains packets.
 - **Blocking moved into the engine:** the `Bridge` decides per connection — `flow()` maps the connection's uid to packages and returns the engine's block destination for apps on the internet-blocked list, the exit (forward) destination otherwise; inbound connections forward. Unknown uids fail **open** so the engine never cuts off an app it cannot identify. The engine's own sockets are protected through the service. Per-app passes and the exact-alarm expiry keep working unchanged because they only edit the same blocked list.
 - **Auto freeze/game mode untouched:** those use `setApplicationHidden`, not the VPN.
+
+## The engine's Java API, as the published AAR actually has it
+
+firestack is gomobile-generated, so the Java names are the Go names — the reason the first two CI builds failed was Java-style guessing (`mark.uid`, `mark.setUid`). What the pinned `com.celzero:firestack:390ee9e6a7` exposes, verified against the AAR and the Go source at that commit:
+
+- **`Mark`**: `setUID` / `getUID`, `setCID`, `setPIDCSV`, `setIP`. The proxy list decides the outcome: the `Backend.Block` constant blocks, `Backend.Exit` forwards.
+- **`PreMark`**: `setUID`, `setIsUidSelf`. **`Tab`**: `setCID`, `setBlock`. **`FlowSummary`/`DNSSummary`/`ServerSummary`/`DomainOpts`/`DNSOpts`**: read-only, returned by the engine.
+- **`Bridge`** = flow + DNS + server + proxy listener + controller, and it is entirely **abstract**: `preflow(int,int,String,String,String)`, `flow(int,int,String,String,String,String,String,String,String,boolean)`, `inflow(int,int,String,String,String)`, `flowing`, `postflow`; `onDNSAdded/onDNSRemoved/onDNSStopped`, `onPrequery(...long qtyp)`, `onQuery(...long qtyp)`, `onUpstreamAnswer(String,String,DNSSummary,DNSOpts,String)`, `onResponse`; `svcRoute(String×6)` returning `Tab`, `onSvcComplete`; `onProxyAdded/Removed/Updated/Stopped`, `onProxiesStopped`; `bind4/bind6(String,String,long)`, `protect(String,long)`.
+- **`Intra.connect(fd, linkmtu, tunmtu, ifaddrs, fakedns, defaultDns, bridge)`**; `ifaddrs` is a csv of **CIDR prefixes** (`10.111.222.1/24,fd66:f83a:c650::1/120`), `fakedns` a csv of **`ip:port`** pairs, and a **null** `defaultDns` makes the engine build its own system resolver — the reason no `newDefaultDNS` call is needed yet.
+- **Teardown is `Tunnel.disconnect()`**, which must run before the TUN descriptor is closed.
+- Go `int`/`int32` arrive as Java `long`/`int` respectively — hence `long qtyp` but `int protocol`.
 
 ## Known limits and cautions for step 1
 
