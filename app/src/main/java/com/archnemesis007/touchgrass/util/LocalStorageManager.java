@@ -26,6 +26,7 @@ public class LocalStorageManager {
     public static final String PREF_WIPE_PHOTOS_ON_LOCK = "wipe_photos_on_lock";
     public static final String PREF_GAME_MODE_STATE = "game_mode_state";
     public static final String PREF_GAME_MODE_AUTO = "game_mode_auto";
+    public static final String PREF_CONN_ENGINE = "connection_engine";
 
     private static final String LIST_DIVIDER = ",";
 

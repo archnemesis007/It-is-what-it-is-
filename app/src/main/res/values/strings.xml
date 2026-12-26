@@ -212,6 +212,11 @@
     <string name="game_mode_refresh_unsupported">This device does not accept a refresh-rate boost; the other boosts are still applied.</string>
     <string name="settings_game_mode_auto">Open game mode when a game starts</string>
     <string name="settings_game_mode_auto_desc">When you launch a game or an Auto Freeze app from TouchGrass, the slide-out game panel opens over it.</string>
+
+    <!-- Stage 6 connection proxy -->
+    <string name="settings_connection_proxy">Connection proxy</string>
+    <string name="settings_conn_engine">Use the connection engine</string>
+    <string name="settings_conn_engine_desc">Route every sandbox app through TouchGrass\u2019s engine, which blocks the internet of switched-off apps per connection instead of dropping their packets. Needed for encrypted DNS, ad blocking and proxies in later steps. With this off, internet blocking works as before.</string>
     <string name="request_usage_stats">TouchGrass needs <b>Usage access</b> for this. After you tap OK, turn it on for <b>both</b> TouchGrass apps in the list (main and sandbox).</string>
     <string name="launch_app_fail">Can\'t open %s: it has no screen.</string>
 

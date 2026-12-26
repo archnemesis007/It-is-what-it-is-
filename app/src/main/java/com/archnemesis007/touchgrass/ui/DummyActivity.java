@@ -843,6 +843,15 @@ public class DummyActivity extends Activity {
             storage.setBoolean(LocalStorageManager.PREF_WIPE_PHOTOS_ON_LOCK,
                     intent.getBooleanExtra(LocalStorageManager.PREF_WIPE_PHOTOS_ON_LOCK,
                             storage.getBoolean(LocalStorageManager.PREF_WIPE_PHOTOS_ON_LOCK, true)));
+            boolean engineWas = storage.getBoolean(LocalStorageManager.PREF_CONN_ENGINE);
+            storage.setBoolean(LocalStorageManager.PREF_CONN_ENGINE,
+                    intent.getBooleanExtra(LocalStorageManager.PREF_CONN_ENGINE, engineWas));
+            boolean engineNow = storage.getBoolean(LocalStorageManager.PREF_CONN_ENGINE);
+            if (engineWas != engineNow) {
+                // The VPN enforces blocking differently depending on the engine
+                // flag, so a change restarts it through the refresh flow.
+                InternetController.refresh(this);
+            }
 
             int scope = intent.getIntExtra(LocalStorageManager.PREF_AUTO_FREEZE_SCOPE,
                     PrivacyController.FREEZE_SCOPE_UNSET);

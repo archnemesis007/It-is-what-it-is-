@@ -84,6 +84,9 @@ public class SettingsManager {
         // this flag through its own storage.
         intent.putExtra(LocalStorageManager.PREF_WIPE_PHOTOS_ON_LOCK,
                 getWipePhotosOnLockEnabled());
+        // The sandbox runs the VPN, so the connection-engine flag must reach its
+        // storage for the next VPN (re)start.
+        intent.putExtra(LocalStorageManager.PREF_CONN_ENGINE, getConnEngineEnabled());
         if (hasAutoFreezeScope()) {
             intent.putExtra(LocalStorageManager.PREF_AUTO_FREEZE_SCOPE, getAutoFreezeScope());
         }
@@ -203,6 +206,19 @@ public class SettingsManager {
 
     public void setGameModeAutoEnabled(boolean enabled) {
         mStorage.setBoolean(LocalStorageManager.PREF_GAME_MODE_AUTO, enabled);
+    }
+
+    // Stage 6: run internet blocking through the connection engine instead of the
+    // drop-only tunnel. Off by default: with every switch off, internet is untouched.
+    public boolean getConnEngineEnabled() {
+        return mStorage.getBoolean(LocalStorageManager.PREF_CONN_ENGINE);
+    }
+
+    public void setConnEngineEnabled(boolean enabled) {
+        mStorage.setBoolean(LocalStorageManager.PREF_CONN_ENGINE, enabled);
+        // applyOrSync sends the snapshot; the sandbox refreshes its VPN when the
+        // value actually changes there (see the synchronize handler).
+        applyOrSync();
     }
 
     // Set the enabled state of "skip foreground"

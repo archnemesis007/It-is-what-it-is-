@@ -9,16 +9,35 @@ import android.util.Log;
 
 import com.archnemesis007.touchgrass.R;
 import com.archnemesis007.touchgrass.util.InternetController;
+import com.archnemesis007.touchgrass.util.LocalStorageManager;
 import com.archnemesis007.touchgrass.util.Utility;
+
+import com.celzero.firestack.backend.Backend;
+import com.celzero.firestack.intra.Bridge;
+import com.celzero.firestack.intra.DefaultDNS;
+import com.celzero.firestack.intra.FlowSummary;
+import com.celzero.firestack.intra.Intra;
+import com.celzero.firestack.intra.Mark;
+import com.celzero.firestack.intra.PreMark;
+import com.celzero.firestack.intra.Tunnel;
 
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 // A local, drop-only VPN. Blocked apps are put on this tunnel and their packets are
 // read and discarded; no traffic is sent to a VPN server. During a pass with no
 // blocked apps, TouchGrass itself is a placeholder so other apps still bypass it.
+//
+// Stage 6 adds the optional connection engine (RethinkDNS's firestack): when the
+// user enables it, the tunnel routes every sandbox app and the engine's Bridge
+// decides per connection whether to block or forward, which later steps build on
+// (encrypted DNS, blocklists, proxies). With the engine off, nothing changes.
 public class InternetVpnService extends VpnService {
     public static final String ACTION_REFRESH =
             "com.archnemesis007.touchgrass.action.INTERNET_VPN_REFRESH";
@@ -28,8 +47,21 @@ public class InternetVpnService extends VpnService {
     private static final String TAG = "InternetVpnService";
     private static final int NOTIFICATION_ID = 0x1a77e5;
 
+    // The LAN conventions RethinkDNS uses with firestack: the tunnel gateway ends
+    // in .1 and the fake DNS server (which the engine intercepts) in .3.
+    private static final String IPV4_TEMPLATE = "10.111.222.%d";
+    private static final String IPV6_TEMPLATE = "fd66:f83a:c650::%d";
+    private static final int IPV4_PREFIX = 24;
+    private static final int IPV6_PREFIX = 128;
+    private static final int TUN_MTU = 1500;
+
     private ParcelFileDescriptor mInterface;
     private Thread mDrainThread;
+
+    // === Connection engine state (only used when the engine is enabled) ===
+    private Tunnel mEngineTunnel = null;
+    private Set<String> mEngineBlockedApps = new HashSet<>();
+    private final Map<Integer, String[]> mUidPackages = new HashMap<>();
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
@@ -76,6 +108,20 @@ public class InternetVpnService extends VpnService {
         }
 
         closeInterface();
+        if (LocalStorageManager.getInstance()
+                .getBoolean(LocalStorageManager.PREF_CONN_ENGINE)) {
+            // Stage 6: the connection engine decides per connection; every sandbox
+            // app is routed through the tunnel and blocked apps are stopped there.
+            try {
+                establishEngineTunnel();
+            } catch (Exception e) {
+                Log.e(TAG, "Could not start the connection engine", e);
+                InternetController.onVpnUnavailable(this);
+                stopSelf();
+                return START_NOT_STICKY;
+            }
+            return START_STICKY;
+        }
         try {
             VpnService.Builder builder = new VpnService.Builder();
             builder.setSession(getString(R.string.app_name));
@@ -146,6 +192,8 @@ public class InternetVpnService extends VpnService {
     }
 
     private synchronized void closeInterface() {
+        mEngineTunnel = null;
+        mUidPackages.clear();
         if (mInterface != null) {
             try {
                 mInterface.close();
@@ -173,4 +221,132 @@ public class InternetVpnService extends VpnService {
         stopForeground(true);
         super.onDestroy();
     }
+
+    // === Stage 6: the connection engine (firestack) ===
+
+    /**
+     * Routes every sandbox app through the tunnel and lets the engine's Bridge
+     * decide per connection. The engine reads the TUN itself, so no drain thread
+     * is started here. The blocked set is read once at start; a settings change
+     * restarts the service through the existing refresh flow.
+     */
+    private void establishEngineTunnel() throws Exception {
+        mEngineBlockedApps = new HashSet<>(InternetController.getBlockedApps(this));
+        mUidPackages.clear();
+
+        VpnService.Builder builder = new VpnService.Builder();
+        builder.setSession(getString(R.string.app_name));
+        builder.setMtu(TUN_MTU);
+        builder.addAddress("10.111.222.1", IPV4_PREFIX);
+        builder.addRoute("0.0.0.0", 0);
+        try {
+            builder.addAddress("fd66:f83a:c650::1", IPV6_PREFIX);
+            builder.addRoute("::", 0);
+        } catch (IllegalArgumentException e) {
+            Log.w(TAG, "IPv6 is unavailable; the engine will use IPv4 only", e);
+        }
+        builder.addDnsServer("10.111.222.3");
+
+        ParcelFileDescriptor tunnel = builder.establish();
+        if (tunnel == null) {
+            Log.w(TAG, "Android could not establish the engine VPN");
+            InternetController.onVpnUnavailable(this);
+            stopSelf();
+            return;
+        }
+        mInterface = tunnel;
+
+        // The LAN conventions firestack expects (as RethinkDNS configures it):
+        // gateway .1 in the same subnet as the tunnel, fake DNS .3, and the fake
+        // DNS address also handed to the engine so it can intercept DNS.
+        String ifaceAddresses = "10.111.222.1,fd66:f83a:c650::1";
+        String fakeDns = "10.111.222.3,[fd66:f83a:c650::3]:53";
+        DefaultDNS dns = Intra.newDefaultDNS(Backend.DNS53, "", "");
+        mEngineTunnel = Intra.connect(tunnel.getFd(), TUN_MTU, TUN_MTU,
+                ifaceAddresses, fakeDns, dns, mEngineBridge);
+        Log.i(TAG, "Connection engine started with " + mEngineBlockedApps.size()
+                + " blocked app(s)");
+    }
+
+    /** True when the connection's uid belongs to a blocked sandbox app. */
+    private boolean shouldBlockUid(int uid) {
+        if (uid < 0) {
+            // The uid is unknown (Android quirk for some DNS traffic); fail open
+            // so the engine never cuts off an app it cannot identify.
+            return false;
+        }
+        String[] packages = mUidPackages.get(uid);
+        if (packages == null) {
+            packages = getPackageManager().getPackagesForUid(uid);
+            if (packages == null) packages = new String[0];
+            mUidPackages.put(uid, packages);
+        }
+        for (String pkg : packages) {
+            if (mEngineBlockedApps.contains(pkg)) return true;
+        }
+        return false;
+    }
+
+    private static Mark newMark(int uid, String destination) {
+        Mark mark = new Mark();
+        mark.uid = String.valueOf(uid);
+        mark.cid = String.valueOf(System.nanoTime());
+        mark.pidcsv = destination;
+        return mark;
+    }
+
+    // The engine asks this Bridge for a decision on every connection. Only the
+    // block/forward decision of step 1 is implemented here; DNS, blocklists and
+    // proxies are later steps of the connection-proxy plan.
+    private final Bridge mEngineBridge = new Bridge() {
+        @Override
+        public void bind4(String who, String addrPort, long fid) {
+            // Socket binding to specific networks is not needed yet.
+        }
+
+        @Override
+        public void bind6(String who, String addrPort, long fid) {
+        }
+
+        @Override
+        public void protect(String who, long fd) {
+            // The engine opens sockets to the real network through this service;
+            // they must be protected from our own VPN.
+            try {
+                if (!protect((int) fd)) {
+                    Log.w(TAG, "Could not protect an engine socket");
+                }
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Could not protect an engine socket", e);
+            }
+        }
+
+        @Override
+        public PreMark preflow(int protocol, int uid, String src, String dst) {
+            PreMark preMark = new PreMark();
+            preMark.uid = String.valueOf(uid);
+            preMark.isUidSelf = uid == android.os.Process.myUid();
+            return preMark;
+        }
+
+        @Override
+        public Mark flow(int protocol, int uid, String src, String dst, String realIps,
+                         String d, String probableDomains, String blocklists) {
+            return newMark(uid, shouldBlockUid(uid) ? Backend.Block : Backend.Exit);
+        }
+
+        @Override
+        public Mark inflow(int protocol, int recvdUid, String src, String dst) {
+            // Inbound connections are forwarded; blocking is outgoing-only here.
+            return newMark(recvdUid, Backend.Exit);
+        }
+
+        @Override
+        public void flowing(Mark m) {
+        }
+
+        @Override
+        public void postflow(FlowSummary s) {
+        }
+    };
 }
