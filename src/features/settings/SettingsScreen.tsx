@@ -5,8 +5,21 @@ import { APP_NAME, APP_VERSION } from '@/config/app'
 import { assetIdsIn } from '@/core/elements'
 import { listPhotos } from '@/storage/assets'
 import { listFonts } from '@/storage/fonts'
+import {
+  applyAppearance,
+  readAppearance,
+  resolvedAppearance,
+  storeAppearance,
+  type Appearance,
+} from '@/state/theme'
 import { listDrafts, listSavedTemplates, removeUnusedAssets } from '@/storage/projects'
 import { Button, IconButton } from '@/ui/Button'
+
+const APPEARANCES: { value: Appearance; label: string }[] = [
+  { value: 'system', label: 'System' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+]
 
 const megabytes = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 
@@ -44,14 +57,28 @@ export function SettingsScreen() {
   const [info, setInfo] = useState<StorageInfo | null>(null)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
-  const [dark, setDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches)
+  const [appearance, setAppearance] = useState<Appearance>(() => readAppearance())
+  const [systemDark, setSystemDark] = useState(
+    () => matchMedia('(prefers-color-scheme: dark)').matches,
+  )
 
   useEffect(() => {
     const query = matchMedia('(prefers-color-scheme: dark)')
-    const change = () => setDark(query.matches)
+    const change = () => setSystemDark(query.matches)
     query.addEventListener('change', change)
     return () => query.removeEventListener('change', change)
   }, [])
+
+  // Following the phone means a phone switch takes effect without reopening the app.
+  useEffect(() => {
+    applyAppearance(appearance, systemDark)
+  }, [appearance, systemDark])
+
+  const chooseAppearance = (value: Appearance) => {
+    setAppearance(value)
+    storeAppearance(value)
+    applyAppearance(value, systemDark)
+  }
 
   const refresh = useCallback(() => {
     void readStorage().then(setInfo, () => setError('Storage couldn’t be read on this device.'))
@@ -92,8 +119,26 @@ export function SettingsScreen() {
         <h2 id="appearance" className="mb-3 text-2xl font-semibold">
           Appearance
         </h2>
-        <p className="text-sm text-muted">Dark mode follows your phone’s system setting.</p>
-        <p className="mt-1 text-sm">Currently: {dark ? 'Dark' : 'Light'}</p>
+        <p className="text-sm text-muted">
+          Pick Light or Dark yourself, or leave it on System to follow your phone’s setting.
+        </p>
+        <div role="radiogroup" aria-label="Appearance" className="mt-3 flex flex-wrap gap-2">
+          {APPEARANCES.map(({ value, label }) => (
+            <Button
+              key={value}
+              role="radio"
+              aria-checked={appearance === value}
+              variant={appearance === value ? 'primary' : 'secondary'}
+              onClick={() => chooseAppearance(value)}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
+        <p className="mt-2 text-sm">
+          Currently: {resolvedAppearance(appearance, systemDark) === 'dark' ? 'Dark' : 'Light'}
+          {appearance === 'system' ? ' (your phone’s setting)' : ''}
+        </p>
       </section>
 
       <section aria-labelledby="storage" className="mb-10">

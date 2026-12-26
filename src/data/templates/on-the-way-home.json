@@ -1,0 +1,125 @@
+{
+  "id": "on-the-way-home",
+  "name": "On the way home",
+  "category": "Travel",
+  "ratio": "4:5",
+  "slideCount": 4,
+  "background": {
+    "type": "solid",
+    "color": "#f3ede0"
+  },
+  "tags": ["journey", "travel", "train", "home", "return", "window", "holiday", "trip"],
+  "layers": [
+    {
+      "type": "text",
+      "x": 180,
+      "y": 52,
+      "width": 520,
+      "height": 66,
+      "text": "on the way home",
+      "fontFamily": "Caveat",
+      "fontSize": 44,
+      "color": "#4a4438",
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "x": 186,
+      "y": 120,
+      "width": 420,
+      "height": 24,
+      "text": "window seat, aisle thoughts",
+      "fontFamily": "Courier Prime",
+      "fontSize": 13,
+      "color": "#8a7f68",
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "x": 1150,
+      "y": 48,
+      "width": 260,
+      "height": 80,
+      "text": "until\nnext time",
+      "fontFamily": "Caveat",
+      "fontSize": 28,
+      "color": "#4a4438",
+      "align": "center",
+      "lineHeight": 1.1
+    },
+    {
+      "type": "shape",
+      "x": 850,
+      "y": 150,
+      "width": 4,
+      "height": 280,
+      "fill": "#b8ab90"
+    },
+    {
+      "type": "photo",
+      "x": 180,
+      "y": 150,
+      "width": 640,
+      "height": 280,
+      "placeholder": "#87a8bb"
+    },
+    {
+      "type": "photo",
+      "x": 880,
+      "y": 150,
+      "width": 240,
+      "height": 170,
+      "placeholder": "#c9a87a"
+    },
+    {
+      "type": "photo",
+      "x": 880,
+      "y": 335,
+      "width": 240,
+      "height": 95,
+      "placeholder": "#a87a6d"
+    },
+    {
+      "type": "photo",
+      "x": 1180,
+      "y": 170,
+      "width": 240,
+      "height": 180,
+      "placeholder": "#8aa87f"
+    },
+    {
+      "type": "photo",
+      "x": 1180,
+      "y": 360,
+      "width": 240,
+      "height": 85,
+      "placeholder": "#6d7fa8"
+    },
+    {
+      "type": "sticker",
+      "sticker": "arrow-straight",
+      "x": 770,
+      "y": 262
+    },
+    {
+      "type": "sticker",
+      "sticker": "paper-ticket",
+      "x": 560,
+      "y": 388,
+      "rotation": -4
+    },
+    {
+      "type": "sticker",
+      "sticker": "date-postmark",
+      "x": 1310,
+      "y": 128
+    },
+    {
+      "type": "sticker",
+      "sticker": "tape-check",
+      "x": 815,
+      "y": 118,
+      "rotation": 8
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "id": "holiday-dump",
+  "name": "Holiday dump",
+  "category": "Photo dump",
+  "ratio": "4:5",
+  "slideCount": 5,
+  "background": {
+    "type": "solid",
+    "color": "#f6efe0"
+  },
+  "tags": ["holiday", "tour", "trip", "vacation", "travel", "recap", "dump", "summer"],
+  "layers": [
+    {
+      "type": "text",
+      "x": 180,
+      "y": 62,
+      "width": 330,
+      "height": 70,
+      "text": "holiday dump",
+      "fontFamily": "Caveat",
+      "fontSize": 46,
+      "color": "#5a4632",
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "x": 186,
+      "y": 132,
+      "width": 320,
+      "height": 24,
+      "text": "too many photos again",
+      "fontFamily": "Courier Prime",
+      "fontSize": 14,
+      "color": "#8a7a63",
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "x": 1560,
+      "y": 52,
+      "width": 240,
+      "height": 80,
+      "text": "back home,\nstill there\nin my head",
+      "fontFamily": "Caveat",
+      "fontSize": 27,
+      "color": "#5a4632",
+      "align": "center",
+      "lineHeight": 1.1
+    },
+    {
+      "type": "photo",
+      "x": 430,
+      "y": 180,
+      "width": 520,
+      "height": 265,
+      "placeholder": "#d9b380"
+    },
+    {
+      "type": "photo",
+      "x": 880,
+      "y": 120,
+      "width": 300,
+      "height": 230,
+      "placeholder": "#7fa8b8"
+    },
+    {
+      "type": "photo",
+      "x": 180,
+      "y": 300,
+      "width": 240,
+      "height": 145,
+      "placeholder": "#8aa87f"
+    },
+    {
+      "type": "photo",
+      "x": 1120,
+      "y": 260,
+      "width": 340,
+      "height": 185,
+      "placeholder": "#c98a6b"
+    },
+    {
+      "type": "photo",
+      "x": 1400,
+      "y": 170,
+      "width": 300,
+      "height": 210,
+      "placeholder": "#6d7fa8"
+    },
+    {
+      "type": "photo",
+      "x": 1560,
+      "y": 320,
+      "width": 230,
+      "height": 125,
+      "placeholder": "#a8b87f"
+    },
+    {
+      "type": "sticker",
+      "sticker": "tape-check",
+      "x": 380,
+      "y": 150,
+      "rotation": -6
+    },
+    {
+      "type": "sticker",
+      "sticker": "pin-paperclip",
+      "x": 1090,
+      "y": 100,
+      "rotation": 10
+    },
+    {
+      "type": "sticker",
+      "sticker": "date-written",
+      "x": 1190,
+      "y": 255
+    },
+    {
+      "type": "sticker",
+      "sticker": "tape-plain",
+      "x": 1490,
+      "y": 140,
+      "rotation": -5
+    },
+    {
+      "type": "sticker",
+      "sticker": "paper-ticket",
+      "x": 1610,
+      "y": 270,
+      "rotation": -5
+    }
+  ],
+  "pick": true
+}

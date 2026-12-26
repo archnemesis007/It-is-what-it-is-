@@ -42,15 +42,47 @@ test('settings show storage, and removing unused photos frees them at once', asy
   await expect(page.getByText(/Photos stored: 1 \(0 not used/)).toBeVisible()
 })
 
-test('dark mode follows the system colour scheme', async ({ page }) => {
+const panel = (page: import('@playwright/test').Page) =>
+  page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue('--color-panel').trim(),
+  )
+
+test('appearance follows the phone, and an explicit Light or Dark choice sticks', async ({
+  page,
+}) => {
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'seamless' })).toBeVisible()
-  const panel = await page.evaluate(() =>
-    getComputedStyle(document.documentElement).getPropertyValue('--color-panel').trim(),
-  )
-  expect(panel).toBe('#171a1c')
+  expect(await panel(page)).toBe('#171a1c')
 
   await page.getByRole('button', { name: 'Settings' }).click()
+  await expect(page.getByRole('radio', { name: 'System' })).toHaveAttribute('aria-checked', 'true')
+  await expect(page.getByText('Currently: Dark (your phone’s setting)')).toBeVisible()
+
+  // Picking Light wins over the phone's dark setting, and survives a reload.
+  await page.getByRole('radio', { name: 'Light' }).click()
+  expect(await panel(page)).toBe('#fff')
+  await expect(page.getByText('Currently: Light')).toBeVisible()
+  await page.reload()
+  expect(await panel(page)).toBe('#fff')
+  // Reload keeps us on Settings, still showing the saved choice.
+  await expect(page.getByRole('radio', { name: 'Light' })).toHaveAttribute('aria-checked', 'true')
+
+  // Back to System, and the phone's dark setting takes over again.
+  await page.getByRole('radio', { name: 'System' }).click()
+  expect(await panel(page)).toBe('#171a1c')
+})
+
+test('Dark can be picked while the phone is light', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'seamless' })).toBeVisible()
+  expect(await panel(page)).toBe('#fff')
+
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('radio', { name: 'Dark' }).click()
+  expect(await panel(page)).toBe('#171a1c')
   await expect(page.getByText('Currently: Dark')).toBeVisible()
+  await page.reload()
+  expect(await panel(page)).toBe('#171a1c')
 })

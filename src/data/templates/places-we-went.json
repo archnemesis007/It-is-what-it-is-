@@ -1,0 +1,141 @@
+{
+  "id": "places-we-went",
+  "name": "Places we went",
+  "category": "Travel",
+  "ratio": "4:5",
+  "slideCount": 4,
+  "background": {
+    "type": "solid",
+    "color": "#20383a"
+  },
+  "tags": ["holiday", "tour", "trip", "route", "stops", "journey", "travel", "itinerary"],
+  "layers": [
+    {
+      "type": "text",
+      "x": 180,
+      "y": 62,
+      "width": 330,
+      "height": 70,
+      "text": "places we went",
+      "fontFamily": "Caveat",
+      "fontSize": 44,
+      "color": "#f3ead9",
+      "align": "left"
+    },
+    {
+      "type": "text",
+      "x": 186,
+      "y": 136,
+      "width": 380,
+      "height": 24,
+      "text": "four stops, one long way round",
+      "fontFamily": "Space Mono",
+      "fontSize": 13,
+      "color": "#b9d2cc",
+      "align": "left"
+    },
+    {
+      "type": "photo",
+      "x": 190,
+      "y": 180,
+      "width": 260,
+      "height": 170,
+      "placeholder": "#b87a9a"
+    },
+    {
+      "type": "photo",
+      "x": 510,
+      "y": 230,
+      "width": 260,
+      "height": 170,
+      "placeholder": "#7a9ab8"
+    },
+    {
+      "type": "photo",
+      "x": 830,
+      "y": 180,
+      "width": 260,
+      "height": 170,
+      "placeholder": "#9ab87a"
+    },
+    {
+      "type": "photo",
+      "x": 1150,
+      "y": 230,
+      "width": 250,
+      "height": 170,
+      "placeholder": "#d9b380"
+    },
+    {
+      "type": "sticker",
+      "sticker": "arrow-loop",
+      "x": 460,
+      "y": 205
+    },
+    {
+      "type": "sticker",
+      "sticker": "arrow-curve",
+      "x": 785,
+      "y": 215
+    },
+    {
+      "type": "sticker",
+      "sticker": "arrow-loop",
+      "x": 1105,
+      "y": 255,
+      "flipX": true
+    },
+    {
+      "type": "sticker",
+      "sticker": "number-disc",
+      "x": 175,
+      "y": 165,
+      "number": 1
+    },
+    {
+      "type": "sticker",
+      "sticker": "number-disc",
+      "x": 495,
+      "y": 215,
+      "number": 2
+    },
+    {
+      "type": "sticker",
+      "sticker": "number-disc",
+      "x": 815,
+      "y": 165,
+      "number": 3
+    },
+    {
+      "type": "sticker",
+      "sticker": "number-disc",
+      "x": 1135,
+      "y": 215,
+      "number": 4
+    },
+    {
+      "type": "text",
+      "x": 190,
+      "y": 362,
+      "width": 260,
+      "height": 24,
+      "text": "first stop",
+      "fontFamily": "Courier Prime",
+      "fontSize": 14,
+      "color": "#b9d2cc",
+      "align": "center"
+    },
+    {
+      "type": "text",
+      "x": 830,
+      "y": 362,
+      "width": 260,
+      "height": 24,
+      "text": "nearly there",
+      "fontFamily": "Courier Prime",
+      "fontSize": 14,
+      "color": "#b9d2cc",
+      "align": "center"
+    }
+  ]
+}

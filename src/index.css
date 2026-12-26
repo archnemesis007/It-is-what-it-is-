@@ -20,9 +20,12 @@
   color-scheme: light dark;
 }
 
-/* The same tokens, dark. The canvas keeps the user's own colours; only the interface around it changes. */
+/* The same tokens, dark. The canvas keeps the user's own colours; only the interface around it changes.
+   Dark applies when the phone is dark and the user has not picked Light in Settings
+   (the index.html boot script sets data-theme before anything paints), or whenever
+   the user picks Dark there, whatever the phone is set to. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --color-ink: #e9ebec;
     --color-muted: #9aa4a9;
     --color-line: #3a4145;
@@ -32,6 +35,22 @@
     --color-accent: #0d7a62;
     --color-accent-strong: #0a6653;
   }
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-ink: #e9ebec;
+  --color-muted: #9aa4a9;
+  --color-line: #3a4145;
+  --color-panel: #171a1c;
+  --color-wash: #222729;
+  --color-workspace: #33393e;
+  --color-accent: #0d7a62;
+  --color-accent-strong: #0a6653;
 }
 
 @layer base {

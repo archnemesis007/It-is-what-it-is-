@@ -7,8 +7,25 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <!-- Page zoom stays enabled everywhere; the canvas handles its own pinch via touch-action. -->
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171a1c" />
+    <meta name="theme-color" content="#ffffff" />
+    <script>
+      // The Appearance choice in Settings, applied before first paint so the app never
+      // flashes the wrong colours. src/state/theme.ts owns the same key.
+      try {
+        var appearance = localStorage.getItem('seamless-appearance')
+        if (appearance === 'light' || appearance === 'dark' || appearance === 'system') {
+          document.documentElement.dataset.theme = appearance
+          var dark =
+            appearance === 'dark' ||
+            (appearance !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+          document
+            .querySelector('meta[name="theme-color"]')
+            .setAttribute('content', dark ? '#171a1c' : '#ffffff')
+        }
+      } catch (e) {
+        // Storage unavailable: the system setting decides, as it does by default.
+      }
+    </script>
     <meta
       name="description"
       content="Design one continuous canvas and export it as a seamless Instagram carousel."
