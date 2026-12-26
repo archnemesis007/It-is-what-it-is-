@@ -434,7 +434,7 @@ public class MainActivity extends AppCompatActivity {
         } else if (itemId == R.id.main_menu_add_photos) {
             if (mServiceWork == null) return true;
             mPickPhotos.launch(new PickVisualMediaRequest.Builder()
-                    .setMediaType(ActivityResultContracts.PickVisualMedia.Companion.getImageOnly())
+                    .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
                     .build());
             return true;
         } else if (itemId == R.id.main_menu_wipe_photos) {
