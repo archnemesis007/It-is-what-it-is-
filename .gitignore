@@ -1,0 +1,26 @@
+# Reference projects cloned locally for study only — never commit/push (no-fork rule)
+references/
+
+# Runtime downloads & secrets
+downloads/
+.env
+cookies/
+*.cookies.txt
+cookies.txt
+
+# Dependencies & build output
+node_modules/
+dist/
+build/
+__pycache__/
+*.pyc
+.venv/
+
+# Android (build output + signing secrets — NEVER commit)
+android/app/build/
+android/build/
+.gradle/
+local.properties
+*.keystore
+*.jks
+keystore.properties

@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AllDL — Premium Dark Design Preview</title>
+<style>
+  :root{
+    --accent:#8B5CF6; --accent2:#D946EF; --accent-soft:rgba(139,92,246,.16);
+    --bg:#000000; --surface:#101014; --surface2:#17171F; --surface3:#1F1F28;
+    --text:#F5F3FF; --text2:#A7A3B8; --border:rgba(255,255,255,.09);
+    --green:#34D399; --red:#F87171; --amber:#FBBF24;
+    --radius:24px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
+    background:#050508;color:#EDEDF2;min-height:100vh;overflow-x:hidden;
+  }
+  .glow{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0}
+  .glow.a{width:560px;height:560px;background:rgba(139,92,246,.28);top:-180px;left:-120px}
+  .glow.b{width:480px;height:480px;background:rgba(217,70,239,.14);bottom:-160px;right:-100px}
+  .wrap{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:28px 20px 40px}
+  header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+  .logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:900;font-size:20px;color:#fff;box-shadow:0 10px 30px rgba(139,92,246,.45)}
+  header.top h1{font-size:24px;letter-spacing:-.02em}
+  header.top h1 span{background:linear-gradient(90deg,#A78BFA,#E879F9);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .badge{font-size:11px;font-weight:700;letter-spacing:.08em;padding:6px 12px;border-radius:999px;border:1px solid rgba(167,139,250,.4);color:#C4B5FD;background:rgba(139,92,246,.12)}
+  .sub{color:#9B98AC;font-size:14px;margin:4px 0 24px;max-width:640px;line-height:1.55}
+  .layout{display:flex;gap:36px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+  .side{width:270px;display:flex;flex-direction:column;gap:16px}
+  .side h3{font-size:12px;letter-spacing:.14em;color:#8E8AA3;text-transform:uppercase;margin-bottom:2px}
+  .side-btn{width:100%;text-align:left;background:rgba(255,255,255,.04);border:1px solid var(--border);color:#EDEDF2;border-radius:16px;padding:14px 16px;font-size:14px;font-weight:600;cursor:pointer;transition:.2s;font-family:inherit}
+  .side-btn small{display:block;font-weight:400;color:#8E8AA3;font-size:12px;margin-top:3px}
+  .side-btn:hover{border-color:rgba(167,139,250,.5)}
+  .side-btn.active{background:linear-gradient(135deg,rgba(139,92,246,.28),rgba(217,70,239,.16));border-color:rgba(167,139,250,.65)}
+  .spec{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:18px;padding:16px}
+  .spec li{list-style:none;font-size:13px;color:#B9B6C9;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.06);display:flex;gap:8px}
+  .spec li:last-child{border-bottom:none}
+  .spec .tick{color:var(--green);font-weight:800}
+  .swrow{display:flex;gap:10px;padding:8px 2px}
+  .sw{width:30px;height:30px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:.2s}
+  .sw.sel{border-color:#fff;transform:scale(1.12)}
+  @media(max-width:1080px){.side.right{display:none}}
+  @media(max-width:640px){.side.left{flex-direction:row;flex-wrap:wrap;width:100%}.side.left h3{width:100%}.side-btn{width:auto;flex:1 1 40%}.side-btn small{display:none}}
+
+  /* ---------- PHONE ---------- */
+  .phone-col{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .phone{
+    width:min(402px,94vw);height:min(844px,92vh);min-height:640px;position:relative;
+    background:var(--bg);border-radius:52px;padding:11px;
+    box-shadow:0 40px 100px rgba(0,0,0,.7),0 0 0 2px #26262e,0 0 90px rgba(139,92,246,.22);
+    color:var(--text);transition:background .3s,color .3s;display:flex;flex-direction:column;overflow:hidden;
+  }
+  .phone::before{content:"";position:absolute;right:-3px;top:170px;width:3px;height:90px;border-radius:3px;background:#2c2c34}
+  .phone::after{content:"";position:absolute;left:-3px;top:150px;width:3px;height:130px;border-radius:3px;background:#2c2c34}
+  .phone[data-light="true"]{--bg:#F4F3FA;--surface:#FFFFFF;--surface2:#ECEAF6;--surface3:#E2DEF2;--text:#17131F;--text2:#6E6A82;--border:rgba(20,10,50,.1)}
+  .screen-wrap{position:relative;flex:1;border-radius:42px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+  .notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:#000;box-shadow:inset 0 0 3px #3b3b46;z-index:60;border:1px solid #1c1c22}
+  .statusbar{display:flex;justify-content:space-between;align-items:center;padding:12px 26px 6px;font-size:13px;font-weight:700;z-index:55;position:relative}
+  .statusbar .icons{display:flex;gap:6px;align-items:center;font-size:11px}
+  .screens{position:relative;flex:1;overflow:hidden}
+  .screen{position:absolute;inset:0;overflow-y:auto;padding:10px 20px 118px;opacity:0;pointer-events:none;transform:translateX(26px);transition:.32s ease;scrollbar-width:none}
+  .screen::-webkit-scrollbar{display:none}
+  .screen.active{opacity:1;pointer-events:auto;transform:none}
+  .gesture{width:130px;height:4px;border-radius:4px;background:rgba(255,255,255,.35);margin:8px auto 6px;flex-shrink:0}
+  .phone[data-light="true"] .gesture{background:rgba(0,0,0,.3)}
+
+  /* bottom nav + floating bar */
+  .floatbar{position:absolute;left:14px;right:14px;bottom:86px;z-index:40;background:rgba(28,24,38,.92);backdrop-filter:blur(14px);border:1px solid rgba(167,139,250,.35);border-radius:20px;padding:10px 14px;display:none;align-items:center;gap:12px;cursor:pointer;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+  .floatbar.show{display:flex}
+  .floatbar .fthumb{width:44px;height:44px;border-radius:12px;flex-shrink:0}
+  .floatbar .ft{flex:1;min-width:0}
+  .floatbar .ft b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .floatbar .ft span{font-size:11px;color:#B9A8F5}
+  .fbar{height:4px;background:rgba(255,255,255,.14);border-radius:4px;margin-top:6px;overflow:hidden}
+  .fbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:4px;transition:width .15s linear}
+  .fpause{width:38px;height:38px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:900;cursor:pointer;flex-shrink:0;font-size:13px}
+  .bottomnav{position:absolute;left:14px;right:14px;bottom:14px;z-index:41;background:rgba(22,21,30,.9);backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:28px;display:flex;padding:8px}
+  .phone[data-light="true"] .bottomnav{background:rgba(255,255,255,.92)}
+  .phone[data-light="true"] .floatbar{background:rgba(255,255,255,.95);color:#17131F}
+  .navbtn{flex:1;background:none;border:none;color:var(--text2);font-family:inherit;font-size:10.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 5px;border-radius:20px;cursor:pointer;position:relative}
+  .navbtn svg{width:22px;height:22px}
+  .navbtn.sel{color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+  .phone[data-light="true"] .navbtn.sel{color:#fff}
+  .navbadge{position:absolute;top:2px;right:calc(50% - 22px);background:var(--accent2);color:#fff;font-size:9px;font-weight:800;min-width:18px;height:18px;border-radius:9px;display:none;place-items:center;padding:0 5px}
+  .navbadge.on{display:grid}
+
+  /* shared bits */
+  .btn-primary{width:100%;border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:15.5px;color:#fff;padding:16px;border-radius:999px;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 12px 30px rgba(139,92,246,.4);transition:.2s;display:flex;align-items:center;justify-content:center;gap:9px}
+  .btn-primary:active{transform:scale(.98)}
+  .btn-ghost{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:12px 20px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+  .chip{border:1px solid var(--border);background:var(--surface2);color:var(--text2);border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .chip.sel{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+  .thumb{border-radius:18px;position:relative;overflow:hidden;flex-shrink:0}
+  .thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.45))}
+  .t1{background:linear-gradient(135deg,#7C3AED,#DB2777 55%,#F59E0B)}
+  .t2{background:linear-gradient(135deg,#0EA5E9,#22C55E)}
+  .t3{background:linear-gradient(135deg,#F97316,#EF4444)}
+  .t4{background:linear-gradient(135deg,#06B6D4,#6366F1)}
+  .t5{background:linear-gradient(135deg,#84CC16,#0D9488)}
+  .t6{background:linear-gradient(135deg,#EC4899,#8B5CF6)}
+  .dur{position:absolute;right:8px;bottom:8px;z-index:2;background:rgba(0,0,0,.72);color:#fff;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:8px}
+  .q-badge{position:absolute;left:8px;top:8px;z-index:2;background:rgba(139,92,246,.92);color:#fff;font-size:10px;font-weight:800;padding:4px 9px;border-radius:999px}
+  .toast{position:absolute;left:50%;transform:translate(-50%,16px);bottom:170px;z-index:70;background:#241E33;color:#EDE9FE;border:1px solid rgba(167,139,250,.4);font-size:13px;font-weight:600;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.3s;box-shadow:0 14px 40px rgba(0,0,0,.55);max-width:88%;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .phone[data-light="true"] .toast{background:#17131F;color:#fff}
+
+  /* HOME */
+  .home-head{display:flex;align-items:center;gap:13px;margin:8px 0 20px}
+  .avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:900;color:#fff;font-size:17px;flex-shrink:0}
+  .home-head h2{font-size:19px;line-height:1.25}
+  .home-head p{font-size:12.5px;color:var(--text2)}
+  .icon-btn{margin-left:auto;width:42px;height:42px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);color:var(--text);cursor:pointer;font-size:17px;flex-shrink:0}
+  .paste-card{background:linear-gradient(160deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:28px;padding:18px;margin-bottom:14px}
+  .paste-card h3{font-size:16px;margin-bottom:4px}
+  .paste-card>p{font-size:12.5px;color:var(--text2);margin-bottom:14px;line-height:1.5}
+  .paste-row{display:flex;gap:10px}
+  .paste-row input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:999px;padding:14px 18px;color:var(--text);font-size:14px;font-family:inherit;outline:none}
+  .paste-row input:focus{border-color:var(--accent)}
+  .analyze-btn{border:none;cursor:pointer;width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:19px;font-weight:900;flex-shrink:0;box-shadow:0 10px 24px rgba(139,92,246,.45)}
+  .tip{display:flex;gap:10px;align-items:center;background:var(--accent-soft);border:1px dashed rgba(167,139,250,.45);border-radius:18px;padding:12px 15px;font-size:12.5px;color:#CFC4F7;line-height:1.45;margin-bottom:22px}
+  .phone[data-light="true"] .tip{color:#5B21B6}
+  .quick-row{display:flex;gap:14px;margin-bottom:26px}
+  .quick{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:none;color:var(--text);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
+  .quick .qc{width:56px;height:56px;border-radius:20px;display:grid;place-items:center;font-size:22px;color:#fff}
+  .sec-title{display:flex;align-items:center;margin-bottom:13px}
+  .sec-title h3{font-size:16px}
+  .sec-title button{margin-left:auto;background:none;border:none;color:#B79CFF;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+  .recent{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none;margin:0 -20px;padding-left:20px;padding-right:20px}
+  .recent::-webkit-scrollbar{display:none}
+  .rcard{width:168px;flex-shrink:0;cursor:pointer;background:none;border:none;text-align:left;color:var(--text);font-family:inherit;padding:0}
+  .rcard .thumb{height:104px;width:100%}
+  .rcard b{display:block;font-size:13px;line-height:1.35;margin:9px 2px 3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .rcard span{font-size:11.5px;color:var(--text2)}
+  .storage{margin-top:20px}
+  .storage .row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text2);margin-bottom:9px}
+  .storage .row b{color:var(--text)}
+  .sbar{height:8px;border-radius:8px;background:var(--surface3);overflow:hidden;display:flex}
+  .sbar i{display:block;height:100%}
+
+  /* PICKER */
+  .backbtn{width:42px;height:42px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:18px;cursor:pointer;flex-shrink:0}
+  .toprow{display:flex;align-items:center;gap:12px;margin:6px 0 16px}
+  .src-badge{display:flex;align-items:center;gap:7px;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:7px 13px;font-size:12px;font-weight:800}
+  .src-dot{width:9px;height:9px;border-radius:50%;background:#FF0033}
+  .preview{height:212px;border-radius:26px;position:relative;overflow:hidden;margin-bottom:16px;background:linear-gradient(160deg,#312E81,#7C3AED 45%,#DB2777)}
+  .preview .scene{position:absolute;inset:0;transition:transform 6s ease}
+  .preview.playing .scene{transform:scale(1.08)}
+  .preview .sun{position:absolute;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle,#FDE68A,#F59E0B);top:26px;right:44px;box-shadow:0 0 44px rgba(245,158,11,.8)}
+  .preview .hill{position:absolute;left:-10%;right:-10%;bottom:-46px;height:130px;background:linear-gradient(180deg,#1E1B4B,#0B0620);border-radius:50% 50% 0 0}
+  .preview .hill2{bottom:-70px;left:22%;right:-24%;background:linear-gradient(180deg,#4C1D95,#160A38)}
+  .playbtn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:66px;height:66px;border-radius:50%;border:none;background:rgba(255,255,255,.92);color:#7C3AED;font-size:24px;cursor:pointer;z-index:3;box-shadow:0 14px 34px rgba(0,0,0,.4);display:grid;place-items:center;transition:.2s}
+  .playbtn:hover{transform:translate(-50%,-50%) scale(1.07)}
+  .preview.playing .playbtn{background:rgba(10,6,24,.55);color:#fff;font-size:16px}
+  .scrub{position:absolute;left:16px;right:16px;bottom:15px;z-index:3}
+  .scrub-track{height:5px;border-radius:5px;background:rgba(255,255,255,.35);overflow:hidden}
+  .scrub-fill{height:100%;width:14%;background:#fff;border-radius:5px}
+  .preview.playing .scrub-fill{animation:scrub 14s linear infinite alternate}
+  @keyframes scrub{from{width:6%}to{width:82%}}
+  .scrub-meta{display:flex;justify-content:space-between;color:#fff;font-size:11px;font-weight:700;margin-top:7px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+  .pick-title{font-size:18.5px;line-height:1.35;margin-bottom:10px}
+  .channel{display:flex;align-items:center;gap:11px;margin-bottom:18px}
+  .channel .avatar{width:40px;height:40px;font-size:14px}
+  .channel b{font-size:14px;display:block}
+  .channel span{font-size:12px;color:var(--text2)}
+  .sheet{background:var(--surface);border:1px solid var(--border);border-radius:28px;padding:8px 16px 18px;margin:0 -6px}
+  .handle{width:44px;height:5px;border-radius:5px;background:var(--surface3);margin:8px auto 14px}
+  .sheet h4{font-size:15px;margin-bottom:13px}
+  .fmt{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:var(--surface2);border:2px solid var(--border);border-radius:20px;padding:13px 15px;margin-bottom:10px;cursor:pointer;color:var(--text);font-family:inherit;transition:.18s}
+  .fmt:hover{border-color:rgba(167,139,250,.6)}
+  .fmt.sel{border-color:var(--accent);background:var(--accent-soft)}
+  .fmt .fic{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;font-size:19px;color:#fff;flex-shrink:0}
+  .fmt b{font-size:14.5px;display:block}
+  .fmt span{font-size:12px;color:var(--text2)}
+  .fmt .radio{margin-left:auto;width:23px;height:23px;border-radius:50%;border:2.5px solid var(--text2);flex-shrink:0;position:relative}
+  .fmt.sel .radio{border-color:var(--accent)}
+  .fmt.sel .radio::after{content:"";position:absolute;inset:4px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+  .best{font-size:9.5px;font-weight:900;letter-spacing:.06em;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;padding:4px 9px;border-radius:999px;margin-left:8px;vertical-align:2px}
+  .save-note{text-align:center;font-size:12px;color:var(--text2);margin:12px 0 4px}
+  .skeleton{position:absolute;inset:0;z-index:20;background:var(--bg);padding:22px 20px;display:none}
+  .skeleton.show{display:block}
+  .sk{border-radius:16px;background:linear-gradient(100deg,var(--surface2) 40%,var(--surface3) 50%,var(--surface2) 60%);background-size:200% 100%;animation:shim 1.2s infinite;margin-bottom:16px}
+  @keyframes shim{to{background-position:-200% 0}}
+
+  /* DOWNLOAD */
+  .ring-wrap{display:flex;flex-direction:column;align-items:center;padding:14px 0 6px}
+  .ring{position:relative;width:168px;height:168px}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring .center b{font-size:32px}
+  .ring .center span{font-size:12px;color:var(--text2)}
+  .stats{display:flex;gap:10px;margin:18px 0}
+  .stat{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:13px;text-align:center}
+  .stat b{font-size:15px;display:block}
+  .stat span{font-size:11px;color:var(--text2)}
+  #speedGraph{width:100%;height:68px;display:block}
+  .dl-actions{display:flex;gap:11px;margin:16px 0 20px}
+  .dl-actions .btn-primary{flex:1.4}
+  .btn-danger{flex:1;background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.4);color:#FCA5A5;border-radius:999px;font-weight:800;font-size:14.5px;cursor:pointer;font-family:inherit}
+  .queue-item{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--border)}
+  .queue-item:last-child{border-bottom:none}
+  .queue-item .thumb{width:52px;height:34px;border-radius:10px}
+  .queue-item b{font-size:13px;display:block}
+  .queue-item span{font-size:11.5px;color:var(--text2)}
+  .done-panel{display:none;text-align:center;padding:22px 10px 6px}
+  .done-panel.show{display:block}
+  .check{width:82px;height:82px;margin:0 auto 14px}
+  .check circle{stroke:url(#gradStroke);stroke-width:5;fill:none;stroke-dasharray:230;stroke-dashoffset:230;animation:draw .7s ease forwards}
+  .check path{stroke:var(--green);stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .45s .4s ease forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+
+  /* HISTORY */
+  .search-row{display:flex;gap:10px;margin:8px 0 14px}
+  .search-row input{flex:1;min-width:0;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:13px 18px;color:var(--text);font-size:14px;font-family:inherit;outline:none}
+  .chips{display:flex;gap:9px;overflow-x:auto;margin:0 -20px 16px;padding:2px 20px 6px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .hgrid.list{grid-template-columns:1fr}
+  .hitem{background:none;border:none;text-align:left;color:var(--text);font-family:inherit;cursor:pointer;padding:0}
+  .hitem .thumb{height:104px;width:100%}
+  .hgrid.list .hitem{display:flex;gap:13px;align-items:center}
+  .hgrid.list .thumb{width:104px;height:66px}
+  .hitem b{display:block;font-size:13px;line-height:1.35;margin:9px 2px 3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .hgrid.list .hitem b{margin-top:0}
+  .hitem span{font-size:11.5px;color:var(--text2)}
+  .fav{position:absolute;right:9px;top:9px;z-index:2;width:28px;height:28px;border-radius:50%;border:none;background:rgba(0,0,0,.55);color:#FBBF24;cursor:pointer;font-size:13px}
+  .empty{display:none;text-align:center;color:var(--text2);padding:36px 10px;font-size:14px;line-height:1.6}
+  .empty.show{display:block}
+
+  /* SETTINGS */
+  .set-card{margin-bottom:16px}
+  .set-card h4{font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--text2);margin-bottom:13px}
+  .seg{display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:4px;gap:4px}
+  .seg button{flex:1;border:none;background:none;color:var(--text2);font-family:inherit;font-weight:700;font-size:13px;padding:9px;border-radius:999px;cursor:pointer}
+  .seg button.sel{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+  .swatches{display:flex;gap:12px;margin-top:16px}
+  .set-row{display:flex;align-items:center;gap:13px;padding:13px 2px;border-bottom:1px solid var(--border)}
+  .set-row:last-child{border-bottom:none}
+  .set-row .sic{width:40px;height:40px;border-radius:14px;background:var(--accent-soft);display:grid;place-items:center;font-size:17px;flex-shrink:0}
+  .set-row b{font-size:14px;display:block}
+  .set-row span{font-size:12px;color:var(--text2)}
+  .switch{margin-left:auto;width:52px;height:30px;border-radius:999px;background:var(--surface3);border:none;cursor:pointer;position:relative;transition:.2s;flex-shrink:0}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  .switch.on{background:linear-gradient(135deg,var(--accent),var(--accent2))}
+  .switch.on::after{left:25px}
+  .vault-tag{font-size:9.5px;font-weight:900;color:#FBBF24;border:1px solid rgba(251,191,36,.45);padding:3px 8px;border-radius:999px;letter-spacing:.06em}
+  footer.note{text-align:center;color:#6E6A82;font-size:12.5px;margin-top:26px;line-height:1.7}
+  .hint{font-size:12px;color:#8E8AA3;text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="glow a"></div><div class="glow b"></div>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">A</div>
+    <h1>AllDL <span>Premium Dark</span></h1>
+    <span class="badge">INTERACTIVE HTML PREVIEW</span>
+  </header>
+  <p class="sub">Owner-selected style: <b style="color:#C4B5FD">true-black theme · violet accent · Spotify / YouTube Music feel.</b>
+  This is a clickable prototype of the real Android app — tap around inside the phone. Nothing here is the final app; the real app will be built in Kotlin with this exact design system (<span style="color:#C4B5FD">docs/POLISHED_DESIGN.md</span>).</p>
+
+  <div class="layout">
+    <!-- LEFT: screen switcher -->
+    <aside class="side left">
+      <h3>Try the screens</h3>
+      <button class="side-btn goto active" data-go="home">🏠 &nbsp;Home<small>Paste box · Share tip · Recent downloads</small></button>
+      <button class="side-btn goto" data-go="picker">🎬 &nbsp;Preview + Picker ⭐<small>Inline player · format cards · Recommended</small></button>
+      <button class="side-btn goto" data-go="download">⬇ &nbsp;Downloading<small>Progress ring · speed graph · floating bar</small></button>
+      <button class="side-btn goto" data-go="history">🕘 &nbsp;History<small>Grid/list · search · filters · favorites</small></button>
+      <button class="side-btn goto" data-go="settings">⚙ &nbsp;Settings<small>Themes &amp; accents · Advanced vault</small></button>
+      <div class="spec">
+        <h3 style="margin-bottom:8px">Accent color — tap to try</h3>
+        <div class="swrow" id="outsideSwatches"></div>
+        <p style="font-size:12px;color:#8E8AA3;line-height:1.55">Same picker inside the phone's Settings. Violet is the locked default.</p>
+      </div>
+    </aside>
+
+    <!-- PHONE -->
+    <div class="phone-col">
+      <div class="phone" id="phone">
+        <div class="notch"></div>
+        <div class="screen-wrap">
+          <div class="statusbar">
+            <span id="clock">9:41</span>
+            <span class="icons">
+              <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="5" width="3" height="7" rx="1"/><rect x="9" y="2.5" width="3" height="9.5" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+              <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 10.5 1 4.2c2-1.9 4.4-2.9 7-2.9s5 1 7 2.9L8 10.5zm0-3.2 3.1-2.9c-1-.8-2-1.2-3.1-1.2S5.9 3.6 4.9 4.4L8 7.3z"/></svg>
+              <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="20" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".5"/><rect x="2.5" y="2.5" width="14" height="7" rx="2" fill="currentColor"/><path d="M23 4v4a2.2 2.2 0 0 0 0-4z" fill="currentColor" opacity=".5"/></svg>
+            </span>
+          </div>
+
+          <div class="screens">
+            <!-- HOME -->
+            <section class="screen active" id="screen-home">
+              <div class="home-head">
+                <div class="avatar">A</div>
+                <div><h2>Namaste 👋</h2><p>What do you want to save?</p></div>
+                <button class="icon-btn" id="themeQuick" title="Toggle light preview">☀️</button>
+              </div>
+              <div class="paste-card">
+                <h3>Paste any link</h3>
+                <p>Video, audio, photo, playlist or file — one box for everything.</p>
+                <div class="paste-row">
+                  <input id="urlInput" type="text" placeholder="youtube.com/watch?v=…" aria-label="Paste link">
+                  <button class="analyze-btn" id="analyzeBtn" title="Analyze">→</button>
+                </div>
+              </div>
+              <div class="tip"><span style="font-size:17px">↗</span><span><b>Pro tip:</b> in YouTube / TikTok tap <b>Share → AllDL</b> and the link lands here automatically.</span></div>
+              <div class="quick-row">
+                <button class="quick" data-sample="video"><span class="qc t1">▶</span>Video</button>
+                <button class="quick" data-sample="audio"><span class="qc t4">♪</span>Audio</button>
+                <button class="quick" data-sample="image"><span class="qc t2">▦</span>Photo</button>
+                <button class="quick" data-sample="file"><span class="qc t5">▤</span>File</button>
+              </div>
+              <div class="sec-title"><h3>Recent downloads</h3><button class="goto-link" data-go="history">See all</button></div>
+              <div class="recent" id="recentRow"></div>
+              <div class="card storage">
+                <div class="row"><span>On your phone</span><b id="storageTxt">248 MB</b></div>
+                <div class="sbar"><i style="width:38%;background:linear-gradient(90deg,#8B5CF6,#D946EF)"></i><i style="width:22%;background:#38BDF8"></i><i style="width:14%;background:#34D399"></i><i style="width:26%;background:transparent"></i></div>
+                <div class="row" style="margin:9px 0 0"><span>🟣 Video 148 MB</span><span>🔵 Audio 86 MB</span><span>🟢 Other 14 MB</span></div>
+              </div>
+            </section>
+
+            <!-- PICKER -->
+            <section class="screen" id="screen-picker">
+              <div class="skeleton" id="skeleton">
+                <div class="sk" style="height:212px;border-radius:26px"></div>
+                <div class="sk" style="height:22px;width:82%"></div>
+                <div class="sk" style="height:16px;width:55%"></div>
+                <div class="sk" style="height:64px"></div><div class="sk" style="height:64px"></div><div class="sk" style="height:64px"></div>
+              </div>
+              <div class="toprow">
+                <button class="backbtn goto-link" data-go="home">←</button>
+                <span class="src-badge"><span class="src-dot" id="srcDot"></span><span id="srcName">YouTube</span></span>
+                <span style="margin-left:auto;font-size:12px;color:var(--text2)" id="pickMetaTop">12:40 · 1.2M views</span>
+              </div>
+              <div class="preview" id="previewBox">
+                <div class="scene"><div class="sun"></div><div class="hill hill2"></div><div class="hill"></div></div>
+                <button class="playbtn" id="playBtn" aria-label="Play preview">▶</button>
+                <div class="scrub">
+                  <div class="scrub-track"><div class="scrub-fill"></div></div>
+                  <div class="scrub-meta"><span id="curTime">0:00</span><span id="totTime">12:40</span></div>
+                </div>
+              </div>
+              <h2 class="pick-title" id="pickTitle">Goa trip — hidden beaches &amp; sunset cliffs 🌅</h2>
+              <div class="channel">
+                <div class="avatar" id="chAvatar">W</div>
+                <div><b id="chName">Wander With Arjun</b><span id="chSub">842K subscribers</span></div>
+                <button class="chip" style="margin-left:auto" id="subBtn">Subscribe</button>
+              </div>
+              <div class="sheet">
+                <div class="handle"></div>
+                <h4>Choose format</h4>
+                <div id="fmtList"></div>
+                <button class="btn-primary" id="dlBtn">⬇ &nbsp;Download 720p · 68 MB</button>
+                <p class="save-note" id="saveNote">Saves to Gallery · Movies/AllDL</p>
+              </div>
+            </section>
+
+            <!-- DOWNLOAD -->
+            <section class="screen" id="screen-download">
+              <div class="toprow"><h2 style="font-size:20px">Downloading</h2><span class="chip sel" id="dlStateChip" style="margin-left:auto">● LIVE</span></div>
+              <div id="dlMain">
+                <div class="card">
+                  <div class="queue-item" style="border:none;padding:0 0 8px">
+                    <div class="thumb t1" style="width:64px;height:44px;border-radius:12px"></div>
+                    <div style="min-width:0"><b id="dlTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Goa trip — hidden beaches</b><span id="dlFmt">720p MP4 · 68 MB</span></div>
+                  </div>
+                  <div class="ring-wrap">
+                    <div class="ring">
+                      <svg width="168" height="168" viewBox="0 0 168 168">
+                        <defs><linearGradient id="gradStroke" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#D946EF"/></linearGradient></defs>
+                        <circle cx="84" cy="84" r="74" fill="none" stroke="var(--surface3)" stroke-width="11"/>
+                        <circle id="ringFg" cx="84" cy="84" r="74" fill="none" stroke="url(#gradStroke)" stroke-width="11" stroke-linecap="round" stroke-dasharray="465" stroke-dashoffset="465"/>
+                      </svg>
+                      <div class="center"><b id="pctTxt">0%</b><span id="etaTxt">starting…</span></div>
+                    </div>
+                  </div>
+                  <div class="stats">
+                    <div class="stat"><b id="speedTxt">—</b><span>speed</span></div>
+                    <div class="stat"><b id="doneTxt">0 MB</b><span>downloaded</span></div>
+                    <div class="stat"><b id="leftTxt">68 MB</b><span>remaining</span></div>
+                  </div>
+                  <canvas id="speedGraph" width="640" height="136"></canvas>
+                  <div class="dl-actions">
+                    <button class="btn-primary" id="pauseBtn">❚❚ &nbsp;Pause</button>
+                    <button class="btn-danger" id="cancelBtn">Cancel</button>
+                  </div>
+                </div>
+                <h4 style="font-size:14px;margin:20px 2px 6px;color:var(--text2)">UP NEXT IN QUEUE</h4>
+                <div class="card" style="padding:6px 16px">
+                  <div class="queue-item"><div class="thumb t4"></div><div><b>Lo-fi beats to relax — 2 hour mix</b><span>MP3 · 320 kbps · waiting</span></div><span style="margin-left:auto">🕘</span></div>
+                  <div class="queue-item"><div class="thumb t2"></div><div><b>Semester notes — Unit 3 scans</b><span>PDF · 12 MB · waiting</span></div><span style="margin-left:auto">🕘</span></div>
+                </div>
+              </div>
+              <div class="done-panel" id="donePanel">
+                <svg class="check" viewBox="0 0 84 84">
+                  <defs><linearGradient id="gradStroke2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#D946EF"/></linearGradient></defs>
+                  <circle cx="42" cy="42" r="36" style="stroke:url(#gradStroke2)"/>
+                  <path d="M27 43 L38 54 L58 32"/>
+                </svg>
+                <h3 style="font-size:19px;margin-bottom:7px">Saved to Gallery 🎉</h3>
+                <p style="color:var(--text2);font-size:13.5px;line-height:1.6" id="donePath">Movies/AllDL · 720p MP4 · 68 MB</p>
+                <div style="display:flex;gap:11px;margin-top:20px">
+                  <button class="btn-primary" id="openBtn">Open file</button>
+                  <button class="btn-ghost" id="shareBtn">Share</button>
+                </div>
+                <button class="btn-ghost goto-link" data-go="history" style="margin-top:12px;width:100%">View in History</button>
+              </div>
+            </section>
+
+            <!-- HISTORY -->
+            <section class="screen" id="screen-history">
+              <div class="toprow"><h2 style="font-size:20px">History</h2><span class="chip" id="layoutBtn" style="margin-left:auto">☰ List</span></div>
+              <div class="search-row"><input id="histSearch" type="text" placeholder="Search downloads…" aria-label="Search downloads"></div>
+              <div class="chips" id="histChips">
+                <button class="chip sel" data-cat="all">All</button>
+                <button class="chip" data-cat="video">Videos</button>
+                <button class="chip" data-cat="audio">Audio</button>
+                <button class="chip" data-cat="image">Photos</button>
+                <button class="chip" data-cat="file">Files</button>
+                <button class="chip" data-cat="fav">★ Favorites</button>
+              </div>
+              <div class="hgrid" id="histGrid"></div>
+              <div class="empty" id="histEmpty">Nothing found 🔍<br>Try a different search or filter.</div>
+              <div class="card storage" style="margin-top:22px">
+                <div class="row"><span>On your phone (standalone — no server copy)</span><b id="histStorage">248 MB</b></div>
+                <div class="sbar"><i style="width:38%;background:linear-gradient(90deg,#8B5CF6,#D946EF)"></i><i style="width:22%;background:#38BDF8"></i><i style="width:14%;background:#34D399"></i></div>
+              </div>
+            </section>
+
+            <!-- SETTINGS -->
+            <section class="screen" id="screen-settings">
+              <div class="toprow"><h2 style="font-size:20px">Settings</h2></div>
+              <div class="card set-card">
+                <h4>Appearance — Premium Dark</h4>
+                <div class="seg" id="themeSeg">
+                  <button data-theme="dark" class="sel">🌙 Dark</button>
+                  <button data-theme="light">☀️ Light</button>
+                  <button data-theme="auto">Auto</button>
+                </div>
+                <p style="font-size:12px;color:var(--text2);margin-top:15px">Accent color</p>
+                <div class="swatches" id="phoneSwatches"></div>
+                <p style="font-size:11.5px;color:var(--text2);margin-top:9px">Violet is your locked default — others are a preview.</p>
+              </div>
+              <div class="card set-card">
+                <h4>Defaults</h4>
+                <div class="set-row"><span class="sic">🎬</span><div><b>Default quality</b><span>720p — best balance of size &amp; clarity</span></div><span style="margin-left:auto;color:var(--text2)">›</span></div>
+                <div class="set-row"><span class="sic">🔔</span><div><b>Notifications</b><span>Download progress in shade</span></div><button class="switch on" data-switch aria-label="Notifications toggle"></button></div>
+                <div class="set-row"><span class="sic">💾</span><div><b>Save location</b><span>Gallery · Movies/AllDL</span></div><span style="margin-left:auto;color:var(--text2)">›</span></div>
+              </div>
+              <div class="card set-card" style="border-color:rgba(251,191,36,.35)">
+                <h4>🔒 Advanced vault <span class="vault-tag" style="margin-left:6px">PRO</span></h4>
+                <div class="set-row"><span class="sic">🍪</span><div><b>Login cookies file</b><span>Your own Instagram/Facebook cookies</span></div><span style="margin-left:auto;color:var(--text2)">›</span></div>
+                <div class="set-row"><span class="sic">🎵</span><div><b>MP3 cover + tags</b><span>Embed title, artist &amp; artwork</span></div><button class="switch on" data-switch aria-label="MP3 tags toggle"></button></div>
+                <div class="set-row"><span class="sic">💬</span><div><b>Embed subtitles</b><span>Burn captions inside the video</span></div><button class="switch on" data-switch aria-label="Embed subtitles toggle"></button></div>
+                <div class="set-row"><span class="sic">⚡</span><div><b>Custom preset</b><span>e.g. “Always 720p + MP3 backup”</span></div><span style="margin-left:auto;color:var(--text2)">›</span></div>
+              </div>
+              <div class="card set-card">
+                <h4>Engine (on-device)</h4>
+                <div class="set-row"><span class="sic">🦾</span><div><b>yt-dlp engine</b><span>Version updates with app updates</span></div><span class="chip sel" style="margin-left:auto;padding:6px 11px">v2026.12</span></div>
+                <div class="set-row"><span class="sic">🌐</span><div><b>Language</b><span>English · हिंदी · বাংলা</span></div><span style="margin-left:auto;color:var(--text2)">›</span></div>
+              </div>
+              <p style="text-align:center;color:var(--text2);font-size:11.5px;line-height:1.7;padding-bottom:6px">AllDL · fully standalone<br>Only download content you have the rights to.</p>
+            </section>
+          </div>
+
+          <div class="floatbar" id="floatBar">
+            <div class="thumb t1 fthumb"></div>
+            <div class="ft"><b id="fTitle">Goa trip — hidden beaches</b><span id="fMeta">0% · downloading…</span><div class="fbar"><i id="fFill"></i></div></div>
+            <button class="fpause" id="fPause">❚❚</button>
+          </div>
+
+          <div class="toast" id="toast"></div>
+
+          <nav class="bottomnav">
+            <button class="navbtn sel" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Home</button>
+            <button class="navbtn" data-go="download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>Download<span class="navbadge" id="navBadge">0%</span></button>
+            <button class="navbtn" data-go="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>History</button>
+            <button class="navbtn" data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14.1 3h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2l.4 2.6h4l.4-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>Settings</button>
+          </nav>
+        </div>
+        <div class="gesture"></div>
+      </div>
+      <p class="hint">👆 Tap inside the phone — try <b>Analyze →</b>, pick a format, then <b>Download</b>.<br>Switch screens with the bottom bar. Accent colors live in Settings.</p>
+    </div>
+
+    <!-- RIGHT: specs -->
+    <aside class="side right">
+      <h3>Premium Dark tokens</h3>
+      <div class="spec">
+        <li><span style="width:16px;height:16px;border-radius:5px;background:#000;border:1px solid #444;display:inline-block"></span> Background <b style="margin-left:auto">#000000</b></li>
+        <li><span style="width:16px;height:16px;border-radius:5px;background:#17171F;display:inline-block"></span> Surface <b style="margin-left:auto">#17171F</b></li>
+        <li><span style="width:16px;height:16px;border-radius:5px;background:linear-gradient(135deg,#8B5CF6,#D946EF);display:inline-block"></span> Accent gradient <b style="margin-left:auto">#8B5CF6→#D946EF</b></li>
+        <li><span style="width:16px;height:16px;border-radius:5px;background:#34D399;display:inline-block"></span> Success <b style="margin-left:auto">#34D399</b></li>
+      </div>
+      <h3>Polished checklist (P1–P10)</h3>
+      <div class="spec">
+        <li><span class="tick">✓</span> P1 Inline preview player</li>
+        <li><span class="tick">✓</span> P2 ⭐ Recommended one-tap format</li>
+        <li><span class="tick">✓</span> P3 Bottom-sheet format cards</li>
+        <li><span class="tick">✓</span> P4 Floating download bar + speed graph</li>
+        <li><span class="tick">✓</span> P5 Shimmer loading skeletons</li>
+        <li><span class="tick">✓</span> P6 OLED dark theme + accents</li>
+        <li><span class="tick">✓</span> P7 History grid/search/favorites</li>
+        <li><span class="tick">✓</span> P9 Advanced vault (anti-clutter)</li>
+        <li><span class="tick">✓</span> P10 Success animation</li>
+      </div>
+      <div class="spec" style="font-size:12.5px;color:#9B98AC;line-height:1.65">
+        Real app = Kotlin + Jetpack Compose implementing this design system.
+        Engine runs fully on-device (standalone). Design law: <span style="color:#C4B5FD">POLISHED_DESIGN.md</span>
+      </div>
+    </aside>
+  </div>
+  <p class="note">Prototype only — made so you can <i>see and tap</i> the Premium Dark design before we build it in Android.<br>Review it, tell me what to change (colors, layout, anything), then we start Phase S1.</p>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const phone=$('#phone');
+let toastT;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
+
+/* clock */
+function tickClock(){const d=new Date();let h=d.getHours()%12||12,m=String(d.getMinutes()).padStart(2,'0');$('#clock').textContent=h+':'+m;}
+tickClock();setInterval(tickClock,30000);
+
+/* navigation */
+let current='home';
+function go(name){
+  current=name;
+  $$('.screen').forEach(s=>s.classList.toggle('active',s.id==='screen-'+name));
+  $$('.navbtn').forEach(b=>b.classList.toggle('sel',b.dataset.go===name));
+  $$('.side-btn.goto').forEach(b=>b.classList.toggle('active',b.dataset.go===name));
+  updateFloat();
+}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]'); if(g){go(g.dataset.go); return;}
+  const sw=e.target.closest('[data-switch]'); if(sw){sw.classList.toggle('on');}
+});
+$('#floatBar').addEventListener('click',e=>{if(!e.target.closest('#fPause'))go('download');});
+
+/* accents */
+const ACCENTS=[
+  {name:'Violet (default)',a:'#8B5CF6',b:'#D946EF'},
+  {name:'Ocean',a:'#0EA5E9',b:'#22D3EE'},
+  {name:'Emerald',a:'#059669',b:'#34D399'},
+  {name:'Sunset',a:'#F97316',b:'#F43F5E'},
+  {name:'Rose',a:'#EC4899',b:'#FB7185'},
+  {name:'Amber',a:'#D97706',b:'#FACC15'},
+];
+function buildSwatches(el){
+  ACCENTS.forEach((c,i)=>{
+    const d=document.createElement('button');d.className='sw'+(i===0?' sel':'');d.title=c.name;
+    d.style.background=`linear-gradient(135deg,${c.a},${c.b})`;
+    d.onclick=()=>{
+      document.documentElement.style.setProperty('--accent',c.a);
+      document.documentElement.style.setProperty('--accent2',c.b);
+      phone.style.setProperty('--accent',c.a);phone.style.setProperty('--accent2',c.b);
+      $$('.sw').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');
+      toast('Accent: '+c.name);
+    };el.appendChild(d);
+  });
+}
+buildSwatches($('#outsideSwatches')); buildSwatches($('#phoneSwatches'));
+
+/* theme */
+function setLight(on){
+  phone.dataset.light=on?'true':'false';
+  $('#themeQuick').textContent=on?'🌙':'☀️';
+  $$('#themeSeg button').forEach(b=>b.classList.toggle('sel',b.dataset.theme===(on?'light':'dark')));
+  toast(on?'Light preview (Dark is the default)':'Premium Dark 🌙');
+}
+$('#themeQuick').onclick=()=>setLight(phone.dataset.light!=='true');
+$$('#themeSeg button').forEach(b=>b.onclick=()=>{
+  if(b.dataset.theme==='auto'){toast('Auto follows your phone system theme');return;}
+  setLight(b.dataset.theme==='light');
+});
+
+/* sample data + recent row */
+const SAMPLES={
+  video:{title:'Goa trip — hidden beaches & sunset cliffs 🌅',channel:'Wander With Arjun',avatar:'W',sub:'842K subscribers',meta:'12:40 · 1.2M views',dur:'12:40',src:'YouTube',dot:'#FF0033',thumb:'t1'},
+  audio:{title:'Lo-fi beats to relax — 2 hour study mix 🎧',channel:'ChillLab',avatar:'C',sub:'2.1M subscribers',meta:'2:00:14 · 890K plays',dur:'2:00:14',src:'YouTube Music',dot:'#FF0033',thumb:'t4'},
+  image:{title:'Mountain sunrise — 12 photos',channel:'LensCulture',avatar:'L',sub:'310K followers',meta:'12 photos',dur:'12',src:'Instagram',dot:'#E1306C',thumb:'t2'},
+  file:{title:'Semester notes — Unit 3 complete.pdf',channel:'notes.example.com',avatar:'N',sub:'Direct file',meta:'PDF · 12 MB',dur:'PDF',src:'Direct link',dot:'#22C55E',thumb:'t5'},
+};
+const RECENT=[
+  {t:'Goa trip — hidden beaches 🌅',m:'720p · 68 MB · 2h ago',d:'12:40',q:'720p',k:'video',s:'video',tc:'t1'},
+  {t:'Lo-fi beats to relax 🎧',m:'MP3 320 · 9.8 MB · yesterday',d:'2:00:14',q:'MP3',k:'audio',s:'audio',tc:'t4'},
+  {t:'College fest aftermovie',m:'1080p · 142 MB · 3d ago',d:'4:18',q:'1080p',k:'video',s:'video',tc:'t3'},
+  {t:'Notes — Unit 3.pdf',m:'PDF · 12 MB · last week',d:'PDF',q:'PDF',k:'file',s:'file',tc:'t5'},
+];
+$('#recentRow').innerHTML=RECENT.map((r,i)=>`
+  <button class="rcard" data-sample="${r.s}">
+    <div class="thumb ${r.tc}"><span class="q-badge">${r.q}</span><span class="dur">${r.d}</span></div>
+    <b>${r.t}</b><span>${r.m}</span>
+  </button>`).join('');
+
+/* formats per sample */
+const FORMATS={
+  video:[
+    {icon:'▶',cls:'t1',label:'720p',sub:'MP4 · 68 MB · best balance',size:'68 MB',best:true,fmtLabel:'720p MP4 · 68 MB',kind:'video'},
+    {icon:'▶',cls:'t3',label:'1080p',sub:'MP4 · 142 MB · full HD',size:'142 MB',fmtLabel:'1080p MP4 · 142 MB',kind:'video'},
+    {icon:'▶',cls:'t4',label:'360p',sub:'MP4 · 21 MB · light & fast',size:'21 MB',fmtLabel:'360p MP4 · 21 MB',kind:'video'},
+    {icon:'♪',cls:'t6',label:'MP3 · 320 kbps',sub:'Audio only · 9.8 MB',size:'9.8 MB',fmtLabel:'MP3 320 kbps · 9.8 MB',kind:'audio'},
+    {icon:'♪',cls:'t2',label:'MP3 · 128 kbps',sub:'Audio only · 3.9 MB',size:'3.9 MB',fmtLabel:'MP3 128 kbps · 3.9 MB',kind:'audio'},
+    {icon:'💬',cls:'t5',label:'Subtitles',sub:'.srt file · 84 KB',size:'84 KB',fmtLabel:'Subtitles .srt · 84 KB',kind:'file'},
+  ],
+  audio:[
+    {icon:'♪',cls:'t6',label:'MP3 · 320 kbps',sub:'Audio · 28 MB',size:'28 MB',best:true,fmtLabel:'MP3 320 kbps · 28 MB',kind:'audio'},
+    {icon:'♪',cls:'t2',label:'MP3 · 128 kbps',sub:'Audio · 11 MB',size:'11 MB',fmtLabel:'MP3 128 kbps · 11 MB',kind:'audio'},
+    {icon:'▶',cls:'t1',label:'360p video',sub:'MP4 · 96 MB',size:'96 MB',fmtLabel:'360p MP4 · 96 MB',kind:'video'},
+  ],
+  image:[
+    {icon:'▦',cls:'t2',label:'All 12 photos',sub:'Original quality · ZIP 46 MB',size:'46 MB',best:true,fmtLabel:'12 photos ZIP · 46 MB',kind:'image'},
+    {icon:'▦',cls:'t5',label:'Photo 1–4',sub:'Original · 15 MB',size:'15 MB',fmtLabel:'Photos 1–4 · 15 MB',kind:'image'},
+  ],
+  file:[
+    {icon:'▤',cls:'t5',label:'Original file',sub:'PDF · 12 MB',size:'12 MB',best:true,fmtLabel:'PDF · 12 MB',kind:'file'},
+  ],
+};
+let curSample='video', curFmt=FORMATS.video[0];
+function renderFormats(){
+  $('#fmtList').innerHTML=FORMATS[curSample].map((f,i)=>`
+    <button class="fmt ${f===curFmt?'sel':''}" data-i="${i}">
+      <span class="fic ${f.cls}">${f.icon}</span>
+      <span><b>${f.label}${f.best?'<span class="best">⭐ BEST</span>':''}</b><span>${f.sub}</span></span>
+      <span class="radio"></span>
+    </button>`).join('');
+  $$('#fmtList .fmt').forEach(el=>el.onclick=()=>{
+    curFmt=FORMATS[curSample][+el.dataset.i];
+    $$('#fmtList .fmt').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');
+    $('#dlBtn').innerHTML='⬇ &nbsp;Download '+curFmt.label+' · '+curFmt.size;
+  });
+  $('#dlBtn').innerHTML='⬇ &nbsp;Download '+curFmt.label+' · '+curFmt.size;
+}
+function loadSample(key){
+  curSample=key; const s=SAMPLES[key];
+  $('#pickTitle').textContent=s.title;
+  $('#chName').textContent=s.channel; $('#chAvatar').textContent=s.avatar;
+  $('#chSub').textContent=s.sub; $('#pickMetaTop').textContent=s.meta;
+  $('#totTime').textContent=s.dur; $('#srcName').textContent=s.src;
+  $('#srcDot').style.background=s.dot;
+  const pv=$('#previewBox');
+  pv.className='preview '+($('#previewBox').classList.contains('playing')?'playing':'');
+  pv.querySelector('.scene').style.background=`linear-gradient(160deg,var(--x1,#312E81),var(--x2,#7C3AED) 45%,var(--x3,#DB2777))`;
+  curFmt=FORMATS[key][0]; renderFormats();
+  $('#subBtn').textContent = key==='file' ? 'Open site' : 'Subscribe';
+}
+document.addEventListener('click',e=>{
+  const q=e.target.closest('[data-sample]'); if(!q) return;
+  const key=q.dataset.sample;
+  if(q.id==='analyzeBtn') return;
+  loadSample(key);
+  $('#skeleton').classList.add('show'); go('picker');
+  setTimeout(()=>{$('#skeleton').classList.remove('show'); toast('Link analyzed ✓ '+FORMATS[key].length+' formats found');},950);
+});
+$('#analyzeBtn').onclick=()=>{
+  const v=$('#urlInput').value.trim().toLowerCase();
+  let key='video';
+  if(v.includes('instagram'))key='image'; else if(v.includes('spotify')||v.includes('soundcloud'))key='audio';
+  else if(v.endsWith('.pdf')||v.includes('.zip'))key='file';
+  loadSample(key);
+  $('#skeleton').classList.add('show'); go('picker');
+  setTimeout(()=>{$('#skeleton').classList.remove('show'); toast('Link analyzed ✓ '+FORMATS[key].length+' formats found'); if(v) toast('Detected: '+SAMPLES[key].src+' link');},950);
+};
+$('#subBtn').onclick=e=>{const b=e.currentTarget;b.textContent=b.textContent==='Subscribed ✓'?'Subscribe':'Subscribed ✓';b.classList.toggle('sel',b.textContent.includes('Subscribed'));};
+
+/* preview play */
+let playT=null,playSec=14;
+$('#playBtn').onclick=()=>{
+  const pv=$('#previewBox'), playing=pv.classList.toggle('playing');
+  $('#playBtn').textContent=playing?'❚❚':'▶';
+  clearInterval(playT);
+  if(playing){
+    playT=setInterval(()=>{playSec=(playSec+1)%761;const m=Math.floor(playSec/60),s=String(playSec%60).padStart(2,'0');$('#curTime').textContent=m+':'+s;},1000);
+    toast('Preview playing (muted)');
+  } else { $('#playBtn').textContent='▶'; }
+};
+
+/* download simulation */
+let dlTimer=null, progress=0, paused=false, speedHist=[];
+const CIRC=465;
+function setProgress(p){
+  progress=Math.max(0,Math.min(100,p));
+  $('#ringFg').style.strokeDashoffset=CIRC-(CIRC*progress/100);
+  $('#pctTxt').textContent=Math.round(progress)+'%';
+  $('#fFill').style.width=progress+'%';
+  const badge=$('#navBadge'); badge.classList.toggle('on',progress>0&&progress<100);
+  badge.textContent=Math.round(progress)+'%';
+  $('#fMeta').textContent=paused?'paused':(progress>=100?'done ✓':Math.round(progress)+'% · '+currentSpeed.toFixed(1)+' MB/s');
+}
+let currentSpeed=0;
+function drawGraph(){
+  const c=$('#speedGraph'),x=c.getContext('2d');const W=c.width,H=c.height;
+  x.clearRect(0,0,W,H);
+  x.strokeStyle='rgba(255,255,255,.08)';x.lineWidth=1;
+  [0.25,0.5,0.75].forEach(f=>{x.beginPath();x.moveTo(0,H*f);x.lineTo(W,H*f);x.stroke();});
+  if(speedHist.length<2)return;
+  const max=14;
+  const pts=speedHist.map((v,i)=>[i/(Math.max(speedHist.length-1,1))*W,H-8-(v/max)*(H-22)]);
+  const grad=x.createLinearGradient(0,0,W,0);grad.addColorStop(0,'#8B5CF6');grad.addColorStop(1,'#D946EF');
+  x.beginPath();x.moveTo(pts[0][0],pts[0][1]);
+  for(let i=1;i<pts.length;i++){const xc=(pts[i-1][0]+pts[i][0])/2,yc=(pts[i-1][1]+pts[i][1])/2;x.quadraticCurveTo(pts[i-1][0],pts[i-1][1],xc,yc);}
+  x.lineTo(pts[pts.length-1][0],pts[pts.length-1][1]);x.strokeStyle=grad;x.lineWidth=4;x.lineCap='round';x.stroke();
+  x.lineTo(W,H);x.lineTo(0,H);x.closePath();
+  const fg=x.createLinearGradient(0,0,0,H);fg.addColorStop(0,'rgba(139,92,246,.35)');fg.addColorStop(1,'rgba(139,92,246,0)');
+  x.fillStyle=fg;x.fill();
+}
+function fmtMB(mb){return mb>=1024?(mb/1024).toFixed(1)+' GB':mb.toFixed(1)+' MB';}
+function startDownload(){
+  const totalMB=parseFloat(curFmt.size)||68;
+  const title=$('#pickTitle').textContent.replace(/\s+/g,' ').trim();
+  $('#dlTitle').textContent=title; $('#dlFmt').textContent=curFmt.fmtLabel;
+  $('#fTitle').textContent=title;
+  $('#donePath').textContent=(curFmt.kind==='audio'?'Music/AllDL':curFmt.kind==='image'?'Pictures/AllDL':curFmt.kind==='file'?'Download/AllDL':'Movies/AllDL')+' · '+curFmt.fmtLabel;
+  $('#saveNote').textContent='Saves to Gallery · '+curFmt.fmtLabel;
+  $('#donePanel').classList.remove('show'); $('#dlMain').style.display='block';
+  $('#dlStateChip').textContent='● LIVE'; $('#dlStateChip').classList.remove('sel');
+  progress=0; paused=false; speedHist=[]; currentSpeed=0;
+  $('#pauseBtn').innerHTML='❚❚ &nbsp;Pause'; $('#fPause').textContent='❚❚';
+  setProgress(0); drawGraph(); go('download');
+  $('#floatBar').classList.add('show');
+  toast('Download started — keep it running in background');
+  clearInterval(dlTimer);
+  dlTimer=setInterval(()=>{
+    if(paused) return;
+    currentSpeed=2.5+Math.random()*7;
+    speedHist.push(currentSpeed); if(speedHist.length>42)speedHist.shift();
+    const inc=(currentSpeed/ Math.max(totalMB,1))*4.2;
+    setProgress(progress+inc);
+    const done=(progress/100)*totalMB;
+    $('#speedTxt').textContent=currentSpeed.toFixed(1)+' MB/s';
+    $('#doneTxt').textContent=fmtMB(done);
+    $('#leftTxt').textContent=fmtMB(totalMB-done);
+    $('#etaTxt').textContent=progress>=100?'complete':'~'+Math.max(1,Math.round((100-progress)/ (currentSpeed/Math.max(totalMB,1)*4.2) *0.12))+' sec left';
+    drawGraph();
+    if(progress>=100) finishDownload(totalMB);
+  },160);
+}
+function finishDownload(totalMB){
+  clearInterval(dlTimer); setProgress(100);
+  $('#speedTxt').textContent='—'; $('#etaTxt').textContent='complete';
+  $('#dlStateChip').textContent='✓ DONE';
+  $('#floatBar').classList.remove('show'); $('#navBadge').classList.remove('on');
+  speedHist.push(0); drawGraph();
+  setTimeout(()=>{
+    $('#dlMain').style.display='none'; $('#donePanel').classList.add('show');
+    const panel=$('#donePanel'); const svg=panel.querySelector('.check');
+    const clone=svg.cloneNode(true); svg.replaceWith(clone);
+    addHistory(curFmt.kind, $('#dlTitle').textContent, curFmt.label+' · '+curFmt.size+' · just now', curSampleThumb());
+    toast('Saved to your phone ✓');
+  },650);
+}
+function curSampleThumb(){return SAMPLES[curSample].thumb;}
+function cancelDownload(silent){
+  clearInterval(dlTimer); progress=0; paused=false; speedHist=[];currentSpeed=0;
+  setProgress(0); drawGraph();
+  $('#pauseBtn').innerHTML='❚❚ &nbsp;Pause'; $('#fPause').textContent='❚❚';
+  $('#etaTxt').textContent='cancelled'; $('#dlStateChip').textContent='● LIVE';
+  $('#floatBar').classList.remove('show'); $('#navBadge').classList.remove('on');
+  if(!silent)toast('Download cancelled — partial file cleaned');
+}
+function togglePause(){
+  if(progress>=100)return;
+  paused=!paused;
+  $('#pauseBtn').innerHTML=paused?'▶ &nbsp;Resume':'❚❚ &nbsp;Pause';
+  $('#fPause').textContent=paused?'▶':'❚❚';
+  $('#etaTxt').textContent=paused?'paused':'';
+  toast(paused?'Paused':'Resumed');
+}
+$('#dlBtn').onclick=startDownload;
+$('#pauseBtn').onclick=togglePause;
+$('#fPause').onclick=e=>{e.stopPropagation();togglePause();};
+$('#cancelBtn').onclick=()=>{cancelDownload(false);};
+$('#openBtn').onclick=()=>toast('Opening Gallery → Movies/AllDL (prototype)');
+$('#shareBtn').onclick=()=>toast('Share sheet would open here (prototype)');
+function updateFloat(){
+  const fb=$('#floatBar');
+  if(progress>0&&progress<100) fb.classList.add('show'); else if(progress>=100||progress===0&&!dlTimer) fb.classList.remove('show');
+  if(current!=='download'&&progress>0&&progress<100) fb.classList.add('show');
+  if(current==='download') fb.classList.remove('show'); else if(progress>0&&progress<100) fb.classList.add('show');
+}
+
+/* history */
+let HIST=[
+  {t:'Goa trip — hidden beaches 🌅',m:'720p · 68 MB · 2h ago',d:'12:40',q:'720p',k:'video',tc:'t1',fav:true},
+  {t:'Lo-fi beats to relax 🎧',m:'MP3 320 · 9.8 MB · yesterday',d:'2:00:14',q:'MP3',k:'audio',tc:'t4',fav:false},
+  {t:'Mountain sunrise — 12 photos',m:'ZIP · 46 MB · yesterday',d:'12',q:'ZIP',k:'image',tc:'t2',fav:true},
+  {t:'College fest aftermovie',m:'1080p · 142 MB · 3d ago',d:'4:18',q:'1080p',k:'video',tc:'t3',fav:false},
+  {t:'Notes — Unit 3.pdf',m:'PDF · 12 MB · last week',d:'PDF',q:'PDF',k:'file',tc:'t5',fav:false},
+  {t:'Old lecture recording',m:'MP3 128 · 22 MB · last week',d:'58:02',q:'MP3',k:'audio',tc:'t6',fav:false},
+];
+function renderHistory(){
+  const q=$('#histSearch').value.toLowerCase();
+  const cat=document.querySelector('#histChips .sel')?.dataset.cat||'all';
+  const items=HIST.filter(h=>(cat==='all'||(cat==='fav'?h.fav:h.k===cat))&&h.t.toLowerCase().includes(q));
+  $('#histGrid').innerHTML=items.map((h,i)=>`
+    <button class="hitem" data-open="${i}">
+      <div class="thumb ${h.tc}"><span class="q-badge">${h.q}</span><span class="dur">${h.d}</span>
+      <span class="fav" data-fav="${HIST.indexOf(h)}" title="Favorite">${h.fav?'★':'☆'}</span></div>
+      <span style="display:block"><b>${h.t}</b><span>${h.m}</span></span>
+    </button>`).join('');
+  $('#histEmpty').classList.toggle('show',items.length===0);
+  $$('#histGrid [data-fav]').forEach(el=>el.onclick=e=>{
+    e.stopPropagation(); const h=HIST[+el.dataset.fav]; h.fav=!h.fav; renderHistory(); toast(h.fav?'Added to Favorites ⭐':'Removed from Favorites');
+  });
+  $$('#histGrid [data-open]').forEach(el=>el.onclick=()=>{
+    const h=HIST[+el.dataset.open]; if(!h)return;
+    const key=h.k==='audio'?'audio':h.k==='image'?'image':h.k==='file'?'file':'video';
+    loadSample(key); $('#pickTitle').textContent=h.t; go('picker');
+    toast('Opening format picker for this item');
+  });
+}
+function addHistory(kind,title,meta,tc){
+  HIST.unshift({t:title,m:meta,d:kind==='audio'?'♪':kind==='image'?'12':'12:40',q:curFmt.label.split(' ')[0],k:kind,tc:tc||'t1',fav:false});
+  renderHistory();
+  const r=$('#recentRow'); /*storage bump*/
+  const st=$('#storageTxt'); const cur=parseFloat(st.textContent)||248;
+  const addMB=parseFloat(curFmt.size)||0;
+  st.textContent=Math.round(cur+addMB)+' MB';
+  const hs=$('#histStorage'); if(hs)hs.textContent=Math.round(cur+addMB)+' MB';
+}
+$('#histSearch').addEventListener('input',renderHistory);
+$$('#histChips .chip').forEach(c=>c.onclick=()=>{
+  $$('#histChips .chip').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');renderHistory();
+});
+$('#layoutBtn').onclick=e=>{
+  const g=$('#histGrid'); const list=g.classList.toggle('list');
+  e.currentTarget.textContent=list?'▦ Grid':'☰ List';
+};
+renderHistory(); loadSample('video'); setProgress(0);
+setTimeout(()=>toast('Welcome — tap Analyze → to try the flow'),700);
+</script>
+</body>
+</html>
