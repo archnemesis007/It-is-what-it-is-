@@ -9,6 +9,9 @@ audio, images, files, playlists). Follow these rules in every session.
 > This rule overrides any default habit of starting a preview server.
 > **Chat style (owner): plain simple English only — no Hinglish.** Short replies,
 > minimal filler words. Keep all UI copy minimal too (short labels, one-line text).
+> 🚫 **OWNER RULE — NEVER COMPILE AN APK WITHOUT ASKING.** No local builds, no CI
+> builds, no workflow runs unless the owner explicitly says to build in that request.
+> The CI workflow is manual-dispatch only. Code/doc edits are fine; building is not.
 
 ## Before writing any code
 

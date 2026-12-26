@@ -1,12 +1,7 @@
 name: S1 spike APK
 
 on:
-  workflow_dispatch:
-  push:
-    branches: ["arena/6d40da22-it-is-what-it-is"]
-    paths:
-      - "android/**"
-      - ".github/workflows/s1-spike-apk.yml"
+  workflow_dispatch: # manual only — owner rule: never compile an APK without asking first
 
 permissions:
   contents: read
