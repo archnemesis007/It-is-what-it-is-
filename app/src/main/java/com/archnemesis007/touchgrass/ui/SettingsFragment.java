@@ -26,6 +26,7 @@ import com.archnemesis007.touchgrass.R;
 import com.archnemesis007.touchgrass.services.ISandboxService;
 import com.archnemesis007.touchgrass.util.EncryptedDns;
 import com.archnemesis007.touchgrass.util.PrivacyController;
+import com.archnemesis007.touchgrass.util.ProxyRules;
 import com.archnemesis007.touchgrass.util.Socks5Proxy;
 import com.archnemesis007.touchgrass.util.SettingsManager;
 import com.archnemesis007.touchgrass.util.Utility;
