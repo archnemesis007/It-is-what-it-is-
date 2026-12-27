@@ -30,3 +30,5 @@ Details: `android/README_BUILD.md`.
 Owner test device: Motorola Edge 60 Fusion · Android 16 (W1VC36H.14-20-19).
 
 Update installs: builds 1–7 each carry a different per-run debug signature (fresh GitHub VM keystore) → Android refuses update-over-install; uninstall + fresh install works (owner-confirmed). Sandbox token cannot write GitHub Actions secrets (403), so no stable spike key in CI yet: spike workflow = uninstall first (no data loss pre-S4). versionCode bumps every build from build 8; stable signing key at S8/S9.
+
+Storage on first launch (~40 MB user data, owner-observed): one-time engine unpack into noBackupFilesDir — Python stdlib tree extracted from libpython.zip.so (11.7 MB compressed in APK) + yt-dlp program file (3.0 MB). Fixed size, not growth-per-use; rebuilt only on engine/app update; self-heals after Clear storage (source files remain in APK). FFmpeg stays packed until S4 merging needs it.
