@@ -43,6 +43,8 @@ import com.archnemesis007.touchgrass.services.SandboxService;
 import com.archnemesis007.touchgrass.util.ApplicationInfoWrapper;
 import com.archnemesis007.touchgrass.util.LocalStorageManager;
 import com.archnemesis007.touchgrass.util.PrivacyController;
+import com.archnemesis007.touchgrass.util.ProxyRules;
+import com.archnemesis007.touchgrass.util.SettingsManager;
 import com.archnemesis007.touchgrass.util.Utility;
 
 import java.util.ArrayList;
@@ -68,6 +70,7 @@ public class AppListFragment extends BaseFragment {
     private static final int MENU_ITEM_INTERNET_PASS = 10011;
     private static final int MENU_ITEM_PERMISSIONS = 10012;
     private static final int MENU_ITEM_GAME_MODE = 10013;
+    private static final int MENU_ITEM_PROXY_ROUTING = 10014;
 
     private ISandboxService mService = null;
     private boolean mIsRemote = false;
@@ -362,6 +365,11 @@ public class AppListFragment extends BaseFragment {
             }
             menu.add(Menu.NONE, MENU_ITEM_PERMISSIONS, Menu.NONE, R.string.app_permissions);
             menu.add(Menu.NONE, MENU_ITEM_GAME_MODE, Menu.NONE, R.string.game_mode);
+            // Stage 6: which way this app's traffic leaves, when the engine is on.
+            if (mIsRemote && SettingsManager.getInstance() != null
+                    && SettingsManager.getInstance().getConnEngineEnabled()) {
+                menu.add(Menu.NONE, MENU_ITEM_PROXY_ROUTING, Menu.NONE, R.string.proxy_routing);
+            }
 
             // Cross-profile widget / packages settings is also limited to work profile
             MenuItem crossProfileWdiegt =
@@ -467,6 +475,9 @@ public class AppListFragment extends BaseFragment {
                 return true;
             case MENU_ITEM_GAME_MODE:
                 startGameModeDrawer(mSelectedApp.getPackageName());
+                return true;
+            case MENU_ITEM_PROXY_ROUTING:
+                showProxyRoutingDialog(mSelectedApp);
                 return true;
             case MENU_ITEM_CREATE_UNFREEZE_SHORTCUT:
                 loadIconAndAddUnfreezeShortcut(mSelectedApp, null);
@@ -729,5 +740,32 @@ public class AppListFragment extends BaseFragment {
         Utility.createLauncherShortcut(getContext(), launchIntent,
                 Icon.createWithBitmap(icon), id,
                 app.getLabel());
+    }
+
+    // Which way one app's traffic leaves: its own rule, or the global setting.
+    private void showProxyRoutingDialog(ApplicationInfoWrapper app) {
+        SettingsManager manager = SettingsManager.getInstance();
+        if (manager == null) return;
+        final String pkg = app.getPackageName();
+        final String[] modes = {
+                ProxyRules.MODE_DEFAULT, ProxyRules.MODE_DIRECT, ProxyRules.MODE_PROXY};
+        final String[] labels = {
+                getString(R.string.proxy_route_default),
+                getString(R.string.proxy_route_direct),
+                getString(R.string.proxy_route_proxy)};
+        String current = manager.getProxyRule(pkg);
+        int checked = 0;
+        for (int i = 0; i < modes.length; i++) {
+            if (modes[i].equals(current)) checked = i;
+        }
+        new AlertDialog.Builder(getContext())
+                .setTitle(getString(R.string.proxy_route_title, app.getLabel()))
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    manager.setProxyRule(pkg, modes[which]);
+                    dialog.dismiss();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .setMessage(R.string.proxy_routing_note)
+                .show();
     }
 }

@@ -866,6 +866,11 @@ public class DummyActivity extends Activity {
             copyIfPresent(intent, storage, LocalStorageManager.PREF_CONN_SOCKS_PORT);
             copyIfPresent(intent, storage, LocalStorageManager.PREF_CONN_SOCKS_USER);
             copyIfPresent(intent, storage, LocalStorageManager.PREF_CONN_SOCKS_PASS);
+            if (intent.hasExtra(LocalStorageManager.PREF_CONN_PROXY_RULES)) {
+                String[] rules = intent.getStringArrayExtra(LocalStorageManager.PREF_CONN_PROXY_RULES);
+                storage.setStringList(LocalStorageManager.PREF_CONN_PROXY_RULES,
+                        rules == null ? new String[0] : rules);
+            }
             if (!connectionProxySignature(storage).equals(engineBefore)) {
                 InternetController.refresh(this);
             }
@@ -909,7 +914,9 @@ public class DummyActivity extends Activity {
                 + storage.getString(LocalStorageManager.PREF_CONN_SOCKS_HOST) + "|"
                 + storage.getString(LocalStorageManager.PREF_CONN_SOCKS_PORT) + "|"
                 + storage.getString(LocalStorageManager.PREF_CONN_SOCKS_USER) + "|"
-                + storage.getString(LocalStorageManager.PREF_CONN_SOCKS_PASS);
+                + storage.getString(LocalStorageManager.PREF_CONN_SOCKS_PASS) + "|"
+                + java.util.Arrays.toString(
+                        storage.getStringList(LocalStorageManager.PREF_CONN_PROXY_RULES));
     }
 
     // Copies a string setting from the settings snapshot, if this snapshot has it.

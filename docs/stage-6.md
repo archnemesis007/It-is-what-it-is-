@@ -49,6 +49,15 @@ Settings → Connection proxy → **Use a SOCKS5 proxy**, with host, port and op
 - **Visible in the connection log.** A connection that left through the proxy is logged as `ALLOW→P` instead of `ALLOW`, so the log still tells the truth about what happened.
 - **Restart semantics.** The proxy is registered when the tunnel starts, so changing any proxy field restarts the sandbox VPN through the same settings-signature check added in step 2.
 
+## Step 5 in source: per-app proxy rules
+
+Long-press a sandbox app → **Proxy routing** → *Follow the global setting* / *Connect directly* / *Through the SOCKS5 proxy*. The menu entry only appears when the connection engine is on (the rules are meaningless without it).
+
+- **Storage and travel.** Rules are a `package=mode` list in `PREF_CONN_PROXY_RULES`, so they ride the existing settings snapshot to the sandbox like every other list and are part of the connection-proxy signature — changing one restarts the tunnel, which is what makes the new routing take effect. `default` is stored as the *absence* of a rule, so old entries never accumulate.
+- **Decision order in the engine.** `flow()` blocks a connection when the app's internet is off, then asks `routingForUid()`: a `direct` rule wins, then a `proxy` rule, then the global switch. With no usable proxy registered, every app goes out directly regardless of rules — the failure mode stays "open", never "silently offline".
+- **Shared uids.** Apps sharing one uid are judged by the first rule found among them, because the engine decides per uid while rules are per package; that limit is inherent to uid-based routing and is worth knowing for cloned/shared-uid apps.
+- **Visible.** The proxy row in settings says how many apps override the global choice, so per-app rules are never invisible, and the connection log's `ALLOW→P` marker still shows what actually left through the proxy.
+
 ## Privacy item worth knowing about the proxy password
 
 The proxy password is stored in TouchGrass's **app-private** preferences in both profiles — not encrypted at rest. That is the same place every other setting lives, and it is not readable by other apps, but a device backup or a rooted device could expose it. Encrypted storage for this one field is a sensible follow-up (an `EncryptedSharedPreferences` dependency or a keystore-wrapped value), not something step 4 silently pretends to have solved.
@@ -93,4 +102,11 @@ The proxy password is stored in TouchGrass's **app-private** preferences in both
 16. With a working SOCKS5 proxy (for example one on the same Wi-Fi) and the engine on, a sandbox browser loads sites, and the connection log shows `ALLOW→P` lines. Turning the proxy off returns to `ALLOW` and the tunnel restarts.
 17. Point the proxy at a host/port that is unreachable: pages fail while the proxy is on (that is the honest result of an unreachable proxy, not a TouchGrass failure), and switching it off restores connectivity.
 18. Switch the proxy on with an empty host or a bad port: the summary says it is not used yet, and the sandbox keeps working directly.
-19. Username/password proxies: authentication works, and no password appears in the connection log or in `logcat`.)
+19. Username/password proxies: authentication works, and no password appears in the connection log or in `logcat`.
+
+## Device checks for step 5
+
+20. Proxy on, one app set to **Connect directly**: that app's traffic loads without the proxy (the log shows `ALLOW` rather than `ALLOW→P` for it) while other apps still show `ALLOW→P`.
+21. Proxy off, one app set to **Through the SOCKS5 proxy**: nothing breaks — traffic goes direct and the log shows `ALLOW`, because a rule cannot invent a proxy that is switched off.
+22. Set an app back to **Follow the global setting**: it returns to the global behaviour, and the settings row's override count drops.
+23. A switched-off app stays offline no matter which proxy rule it has.)

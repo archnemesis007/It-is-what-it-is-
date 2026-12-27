@@ -509,7 +509,14 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
         } else if (endpoint == null) {
             mPrefConnSocks.setSummary(R.string.settings_conn_socks_incomplete);
         } else {
-            mPrefConnSocks.setSummary(getString(R.string.settings_conn_socks_active, endpoint));
+            String summary = getString(R.string.settings_conn_socks_active, endpoint);
+            int overrides = ProxyRules.count(mManager.getConnProxyRules());
+            if (overrides > 0) {
+                // Per-app rules live in the app list's long-press menu; say so here
+                // rather than hiding that they exist.
+                summary = summary + " " + getString(R.string.settings_conn_socks_overrides, overrides);
+            }
+            mPrefConnSocks.setSummary(summary);
         }
     }
 }

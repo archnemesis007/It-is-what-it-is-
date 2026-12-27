@@ -96,6 +96,7 @@ public class SettingsManager {
         intent.putExtra(LocalStorageManager.PREF_CONN_SOCKS_PORT, getConnSocksPort());
         intent.putExtra(LocalStorageManager.PREF_CONN_SOCKS_USER, getConnSocksUser());
         intent.putExtra(LocalStorageManager.PREF_CONN_SOCKS_PASS, getConnSocksPass());
+        intent.putExtra(LocalStorageManager.PREF_CONN_PROXY_RULES, getConnProxyRules());
         if (hasAutoFreezeScope()) {
             intent.putExtra(LocalStorageManager.PREF_AUTO_FREEZE_SCOPE, getAutoFreezeScope());
         }
@@ -319,6 +320,31 @@ public class SettingsManager {
 
     public void setConnSocksPass(String pass) {
         mStorage.setString(LocalStorageManager.PREF_CONN_SOCKS_PASS, pass == null ? "" : pass);
+        applyOrSync();
+    }
+
+    /** The per-app proxy rules, as "package=mode" strings. */
+    public String[] getConnProxyRules() {
+        return cleanRules(mStorage.getStringList(LocalStorageManager.PREF_CONN_PROXY_RULES));
+    }
+
+    private static String[] cleanRules(String[] stored) {
+        if (stored == null) return new String[0];
+        java.util.List<String> kept = new java.util.ArrayList<>();
+        for (String entry : stored) {
+            if (entry != null && !entry.trim().isEmpty()) kept.add(entry.trim());
+        }
+        return kept.toArray(new String[0]);
+    }
+
+    /** How one sandbox app should be routed: default, direct or proxy. */
+    public String getProxyRule(String pkgName) {
+        return ProxyRules.modeOf(ProxyRules.parse(getConnProxyRules()), pkgName);
+    }
+
+    public void setProxyRule(String pkgName, String mode) {
+        String[] updated = ProxyRules.with(getConnProxyRules(), pkgName, mode);
+        mStorage.setStringList(LocalStorageManager.PREF_CONN_PROXY_RULES, updated);
         applyOrSync();
     }
 

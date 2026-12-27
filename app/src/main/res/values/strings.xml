@@ -223,6 +223,12 @@
     <string name="settings_conn_dns_ips">Custom resolver IP addresses</string>
     <string name="settings_conn_dns_ips_desc">Comma-separated addresses of the Custom resolver, for example 45.90.28.0,2a07:a8c0::1. The engine needs them to reach the resolver before DNS works.</string>
     <string name="settings_conn_blocklist">Block ads and trackers</string>
+    <string name="proxy_routing">Proxy routing</string>
+    <string name="proxy_routing_note">Only matters while the SOCKS5 proxy is switched on and the connection engine is enabled.</string>
+    <string name="proxy_route_default">Follow the global setting</string>
+    <string name="proxy_route_direct">Connect directly</string>
+    <string name="proxy_route_proxy">Through the SOCKS5 proxy</string>
+    <string name="proxy_route_title">Proxy routing for %s</string>
     <string name="settings_conn_socks">Use a SOCKS5 proxy</string>
     <string name="settings_conn_socks_desc">Sends the sandbox apps\' internet through your own SOCKS5 proxy. Apps whose internet is switched off stay offline.</string>
     <string name="settings_conn_socks_host">Proxy host</string>
@@ -233,6 +239,7 @@
     <string name="settings_conn_socks_user_desc">Only needed when the proxy asks for one.</string>
     <string name="settings_conn_socks_pass">Proxy password (optional)</string>
     <string name="settings_conn_socks_pass_desc">Stored in TouchGrass\'s private settings on this phone.</string>
+    <string name="settings_conn_socks_overrides">%d app(s) override this in their app menu.</string>
     <string name="settings_conn_socks_incomplete">Not used yet: enter a host and a valid port (1-65535).</string>
     <string name="settings_conn_socks_active">Traffic goes through %s.</string>
     <string name="settings_conn_log">Connection log</string>

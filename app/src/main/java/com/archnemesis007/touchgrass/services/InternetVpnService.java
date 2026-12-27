@@ -14,6 +14,7 @@ import com.archnemesis007.touchgrass.util.DnsBlocklist;
 import com.archnemesis007.touchgrass.util.EncryptedDns;
 import com.archnemesis007.touchgrass.util.InternetController;
 import com.archnemesis007.touchgrass.util.LocalStorageManager;
+import com.archnemesis007.touchgrass.util.ProxyRules;
 import com.archnemesis007.touchgrass.util.Socks5Proxy;
 import com.archnemesis007.touchgrass.util.Utility;
 
@@ -84,6 +85,8 @@ public class InternetVpnService extends VpnService {
     private volatile DnsBlocklist mBlocklist = null;
     // The proxy id to route connections through, or null to send them out direct.
     private volatile String mProxyId = null;
+    // Per-app overrides of that decision: package -> "direct" | "proxy".
+    private volatile Map<String, String> mProxyRules = new HashMap<>();
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
@@ -226,6 +229,7 @@ public class InternetVpnService extends VpnService {
         }
         mUidPackages.clear();
         mProxyId = null;
+        mProxyRules = new HashMap<>();
         if (mInterface != null) {
             try {
                 mInterface.close();
@@ -310,6 +314,8 @@ public class InternetVpnService extends VpnService {
             stopSelf();
             return;
         }
+        mProxyRules = ProxyRules.parse(LocalStorageManager.getInstance()
+                .getStringList(LocalStorageManager.PREF_CONN_PROXY_RULES));
         registerSocks5Proxy();
         Log.i(TAG, "Connection engine started with " + mEngineBlockedApps.size()
                 + " blocked app(s)");
@@ -420,6 +426,23 @@ public class InternetVpnService extends VpnService {
         return packages.length > 0 ? packages[0] : "uid " + uid;
     }
 
+    /**
+     * Where this uid's connections should go: its own rule if it has one, the
+     * global switch otherwise, and always directly when no proxy is registered.
+     */
+    private String routingForUid(int uid) {
+        String proxyId = mProxyId;
+        // Without a usable proxy every app goes out directly, rules or not.
+        if (proxyId == null) return null;
+        Map<String, String> rules = mProxyRules;
+        for (String pkg : packagesForUid(uid)) {
+            String mode = rules.get(pkg);
+            if (ProxyRules.MODE_DIRECT.equals(mode)) return null;
+            if (ProxyRules.MODE_PROXY.equals(mode)) return proxyId;
+        }
+        return proxyId;
+    }
+
     /** True when the connection's uid belongs to a blocked sandbox app. */
     private boolean shouldBlockUid(int uid) {
         if (uid < 0) {
@@ -493,10 +516,10 @@ public class InternetVpnService extends VpnService {
             // the user much less about what an app was doing.
             String dest = (domains != null && !domains.isEmpty())
                     ? domains : (dst == null ? "?" : dst);
-            String proxyId = mProxyId;
-            ConnectionLog.connection(blocked, appLabelForUid(uid), dest, proxyId != null);
+            String routeProxy = blocked ? null : routingForUid(uid);
+            ConnectionLog.connection(blocked, appLabelForUid(uid), dest, routeProxy != null);
             return newMark(uid, cid,
-                    blocked ? Backend.Block : (proxyId != null ? proxyId : Backend.Exit));
+                    blocked ? Backend.Block : (routeProxy != null ? routeProxy : Backend.Exit));
         }
 
         @Override
