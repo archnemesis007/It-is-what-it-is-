@@ -29,7 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.archnemesis007.lucifer.ui.theme.AccentGradient
 
-const val SAMPLE_URL = "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
+const val SAMPLE_URL = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
 
 @Composable
 fun HomeScreen(

@@ -14,7 +14,7 @@ Package: `com.archnemesis007.lucifer` · Fully standalone (engine on-device) · 
 1. Push/open this repo branch → **Actions** tab → workflow **S1 spike APK**.
 2. Open the latest successful run → download artifact `lucifer-s1-spike-debug-apk` (a zip).
 3. Unzip → install `app-arm64-v8a-debug.apk` on your phone (allow install from browser/files if asked).
-4. Open **Lucifer** → tap **Analyze** (sample YouTube link is pre-filled when empty).
+4. Open **Lucifer** → tap **Analyze** (sample video link is pre-filled when empty).
 5. **Pass:** Picker shows the real video title + a format list. Also try Settings → **Update engine**.
 6. **Fail:** note the exact error text on the Home screen and tell the agent. Do not uninstall yet if asked.
 
@@ -46,6 +46,7 @@ Your phone must be arm64 (almost every Android phone since ~2018). If install sa
 - [ ] Engine init succeeds (Settings shows a yt-dlp version, not "not initialized")
 - [ ] Analyze returns real title + formats for the sample link
 - [ ] Settings → Update engine completes or fails with a clear, reportable message
+- [x] Device result (2026-12-27): engine init + update + subprocess verified on Motorola Edge 60 Fusion (Android 16). YouTube sample hit YouTube's sign-in bot check — known limitation; cookies/PO-token handling is planned for S3/S6, so the spike sample link is non-YouTube.
 
 If any fail: stop. Report exact error + phone model/Android version to the agent.
 Fallback evaluation (Chaquopy route) is documented in `docs/ANDROID_PLAN.md` §3/§6.

@@ -5,7 +5,7 @@ Package: `com.archnemesis007.lucifer` · Design: Premium Dark (`POLISHED_DESIGN.
 | Phase | What | Status |
 |-------|------|--------|
 | S0 | Scope: standalone Android, polished design, features reviewed | ✅ Done |
-| **S1** | **Spike + scaffold:** Android project created in `android/` (Kotlin/Compose, engine pinned `youtubedl-android 0.17.2`), CI builds debug APK | 🔨 Build 5 ✅ (run 52107101540; v0.1.1-s1 diagnostics build) — builds 1–3 phone tests: engine init failed (`failed to initialize`; root cause for 1–3 = native libs packed in APK, library needs real files on disk); build 4 fix `e857de3` (extracted libs + cause chain) unconfirmed on phone (reported error text identical to build 3); build 5 adds preflight file checks + Settings App-build label — **owner phone test pending** |
+| **S1** | **Spike + scaffold:** Android project created in `android/` (Kotlin/Compose, engine pinned `youtubedl-android 0.17.2`), CI builds debug APK | 🔨 Engine VERIFIED on device (build 5, run 52107101540, Motorola Edge 60 Fusion/Android 16): init ✅, Update engine ✅ DONE, yt-dlp subprocess + network ✅ — YouTube sample blocked by YouTube bot check (`Please sign in` / precondition failed; needs cookies or PO token → S3/S6). Build 6 pushed (not compiled): non-YouTube sample link + friendly short errors — **owner build permission pending** |
 | S2 | Direct-file engine + detector hardening | ⬜ Not started (blocked by S1 pass) |
 | S3 | yt-dlp extractor (formats, playlists, subtitles, missing states) | ⬜ |
 | S4 | Download manager (foreground service, queue, MediaStore save) | ⬜ |

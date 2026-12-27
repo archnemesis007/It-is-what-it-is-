@@ -23,6 +23,16 @@ import kotlinx.coroutines.withContext
 
 private enum class Screen { HOME, DOWNLOAD, HISTORY, SETTINGS, PICKER }
 
+/** Short, human errors. Raw multi-line yt-dlp stderr stays in logcat only. */
+private fun friendlyError(raw: String): String = when {
+    raw.contains("Please sign in") || raw.contains("Precondition check failed") ->
+        "YouTube asks for sign-in (bot check). Sign-in cookies arrive in S6. Try a non-YouTube link."
+    raw.contains("Unsupported URL") ->
+        "This link type is not supported yet."
+    raw.length > 220 -> raw.take(220) + "…"
+    else -> raw
+}
+
 @Composable
 fun LuciferApp(initialUrl: String?) {
     var screen by remember { mutableStateOf(Screen.HOME) }
@@ -46,7 +56,7 @@ fun LuciferApp(initialUrl: String?) {
                 media = result
                 screen = Screen.PICKER
             } catch (e: Exception) {
-                analyzeError = e.message ?: e.javaClass.simpleName
+                analyzeError = friendlyError(e.message ?: e.javaClass.simpleName)
             } finally {
                 analyzing = false
             }
