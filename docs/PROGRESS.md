@@ -6,7 +6,7 @@ Package: `com.archnemesis007.lucifer` · Design: Premium Dark (`POLISHED_DESIGN.
 |-------|------|--------|
 | S0 | Scope: standalone Android, polished design, features reviewed | ✅ Done |
 | **S1** | **Spike + scaffold:** Android project created in `android/` (Kotlin/Compose, engine pinned `youtubedl-android 0.17.2`), CI builds debug APK | 🔨 Engine VERIFIED on device (build 5, run 52107101540): init ✅, Update engine ✅ DONE, yt-dlp subprocess + network ✅ — YouTube sample blocked by bot check (cookies/PO → S3/S6). Build 6 ✅ compiled (run 52135781181; v0.1.2-s1: non-YouTube sample link + friendly short errors) — **owner phone test pending (sample Analyze = spike pass)** |
-| S2 | Direct-file engine + detector hardening | ⬜ Not started (blocked by S1 pass) |
+| S2 | Direct-file engine + detector hardening | 🔨 Code pushed (not compiled): detector hardening + direct probe (analyze: real size/type/title, no yt-dlp) + unit tests; file download execution stays in S4 — **build only on owner request** |
 | S3 | yt-dlp extractor (formats, playlists, subtitles, missing states) | ⬜ |
 | S4 | Download manager (foreground service, queue, MediaStore save) | ⬜ |
 | S5 | Polish pass (preview player, picker sheet, themes, onboarding) | ⬜ |

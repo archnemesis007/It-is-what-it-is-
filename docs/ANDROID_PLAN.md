@@ -123,7 +123,7 @@ and Settings has **no server-URL field** (replaced by engine/storage info).
 |-------|------|-----------|
 | **S0 Scope** | ✅ Done: Android standalone + polished design | This doc + FEATURES reviewed |
 | **S1 Spike + scaffold** | Android project (Kotlin/Compose); **engine spike test on real phone** (§3 gate); hello screen showing yt-dlp version | Real YouTube URL extracts formats **on-device** |
-| **S2 Direct + detector** | OkHttp direct-file engine, URL classifier, filename sanitization, unit tests | Direct `.mp4/.pdf` link analyzes + downloads to Downloads folder |
+| **S2 Direct + detector** | Direct-file probe engine (stdlib HEAD/range; OkHttp arrives with S4 downloads), URL classifier, filename sanitization, unit tests | Direct `.mp4/.pdf` link analyzes + downloads to Downloads folder |
 | **S3 yt-dlp extractor** | `extractInfo` → MediaInfo/formats, playlists, subtitles list, error mapping (private/age-gate/login), missing states (private/offline/unsupported/low-storage), playlist selection, engine-updater path evaluated | Guide §10 rows 1–8, 10 pass **on phone** |
 | **S4 Download manager** | Foreground service + notification, progress callback, cancel, per-item queue controls (pause/cancel/reorder), merge/MP3/subtitle-embed/metadata postprocessors, MediaStore save | 720p MP4 + MP3 end-to-end on phone, Gallery-visible; cancel cleans partials |
 | **S5 Polish** | Full `POLISHED_DESIGN.md` incl. v2 rules (§9): preview player, bottom-sheet picker, queue manager + floating bar, Paste button + clipboard detection, History tap opens file (action sheet), gradient budget (CTA+ring only), single theme-token source, themes, onboarding | POLISHED_DESIGN §6 checklist on real phone |

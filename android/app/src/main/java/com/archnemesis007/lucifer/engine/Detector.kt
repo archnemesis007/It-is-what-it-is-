@@ -10,8 +10,9 @@ enum class LinkKind { DIRECT_FILE, HLS, WEB_PAGE, INVALID }
  */
 object Detector {
     private val directExts = listOf(
-        ".mp4", ".mkv", ".webm", ".mov", ".mp3", ".m4a", ".ogg", ".wav",
-        ".jpg", ".jpeg", ".png", ".webp", ".gif",
+        ".mp4", ".mkv", ".webm", ".mov", ".m4v", ".avi",
+        ".mp3", ".m4a", ".aac", ".ogg", ".opus", ".wav", ".flac",
+        ".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".heic",
         ".pdf", ".zip", ".apk", ".txt",
     )
 
@@ -25,6 +26,10 @@ object Detector {
         }
         val scheme = uri.scheme?.lowercase()
         if (scheme != "http" && scheme != "https") return LinkKind.INVALID
+        // Hardening (§11): a real host is required, and embedded credentials
+        // in URLs are rejected (they leak into logs/history otherwise).
+        if (uri.host.isNullOrBlank()) return LinkKind.INVALID
+        if (uri.userInfo != null) return LinkKind.INVALID
         val path = uri.path?.lowercase().orEmpty()
         return when {
             path.endsWith(".m3u8") || path.endsWith(".mpd") -> LinkKind.HLS

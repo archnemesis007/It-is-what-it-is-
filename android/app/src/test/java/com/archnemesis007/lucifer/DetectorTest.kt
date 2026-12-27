@@ -30,4 +30,16 @@ class DetectorTest {
         assertEquals(LinkKind.INVALID, Detector.classify("ftp://example.com/file.mp4"))
         assertEquals(LinkKind.INVALID, Detector.classify("not a url"))
     }
+
+    @Test
+    fun hardening() {
+        // No host / embedded credentials -> invalid (§11).
+        assertEquals(LinkKind.INVALID, Detector.classify("https:///no-host.mp4"))
+        assertEquals(LinkKind.INVALID, Detector.classify("https://user:pass@example.com/a.mp4"))
+        // New direct extensions, case-insensitive, query-proof.
+        assertEquals(LinkKind.DIRECT_FILE, Detector.classify("https://example.com/pic.HEIC"))
+        assertEquals(LinkKind.DIRECT_FILE, Detector.classify("https://example.com/song.flac"))
+        assertEquals(LinkKind.DIRECT_FILE, Detector.classify("https://example.com/clip.m4v?token=abc"))
+        assertEquals(LinkKind.HLS, Detector.classify("https://example.com/live.m3u8?token=abc"))
+    }
 }

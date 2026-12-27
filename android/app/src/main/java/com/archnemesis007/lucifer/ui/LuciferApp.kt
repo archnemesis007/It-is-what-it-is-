@@ -15,6 +15,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.archnemesis007.lucifer.BuildConfig
+import com.archnemesis007.lucifer.engine.DirectProbe
+import com.archnemesis007.lucifer.engine.Detector
+import com.archnemesis007.lucifer.engine.LinkKind
 import com.archnemesis007.lucifer.engine.MediaInfo
 import com.archnemesis007.lucifer.engine.YtDlpEngine
 import kotlinx.coroutines.Dispatchers
@@ -29,6 +32,12 @@ private fun friendlyError(raw: String): String = when {
         "YouTube asks for sign-in (bot check). Sign-in cookies arrive in S6. Try a non-YouTube link."
     raw.contains("Unsupported URL") ->
         "This link type is not supported yet."
+    raw.contains("Unable to resolve host") || raw.contains("Failed to connect") || raw.contains("timed out") ->
+        "No connection. Check internet and try again."
+    raw.contains("HTTP 404") ->
+        "Link not found (404)."
+    raw.contains("HTTP 403") ->
+        "Server refused this link (403)."
     raw.length > 220 -> raw.take(220) + "…"
     else -> raw
 }
@@ -48,11 +57,22 @@ fun LuciferApp(initialUrl: String?) {
     fun analyze(url: String) {
         val clean = url.trim()
         if (clean.isEmpty()) return
+        val kind = Detector.classify(clean)
+        if (kind == LinkKind.INVALID) {
+            analyzeError = "Link not supported. Paste an http/https link."
+            return
+        }
         analyzing = true
         analyzeError = null
         scope.launch {
             try {
-                val result = withContext(Dispatchers.IO) { YtDlpEngine.extractReady(context.applicationContext, clean) }
+                val result = withContext(Dispatchers.IO) {
+                    when (kind) {
+                        // Direct files/streams: fast probe, no yt-dlp spawn (S2).
+                        LinkKind.DIRECT_FILE, LinkKind.HLS -> DirectProbe.probe(clean)
+                        else -> YtDlpEngine.extractReady(context.applicationContext, clean)
+                    }
+                }
                 media = result
                 screen = Screen.PICKER
             } catch (e: Exception) {
