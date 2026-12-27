@@ -39,13 +39,16 @@ public final class ConnectionLog {
     }
 
     /** Records an outgoing connection and the engine's decision for it. */
-    public static synchronized void connection(boolean blocked, String app, String dest) {
+    public static synchronized void connection(boolean blocked, String app, String dest,
+                                               boolean viaProxy) {
         if (blocked) {
             sBlocked++;
         } else {
             sAllowed++;
         }
-        add((blocked ? "BLOCK  " : "ALLOW  ") + app + " \u2192 " + dest);
+        // "ALLOW→P" makes it visible that this one left through the proxy.
+        String kind = blocked ? "BLOCK  " : (viaProxy ? "ALLOW\u2192P" : "ALLOW  ");
+        add(kind + app + " \u2192 " + dest);
     }
 
     /** Records a DNS query the ad/tracker list stopped. */

@@ -14,12 +14,14 @@ import com.archnemesis007.touchgrass.util.DnsBlocklist;
 import com.archnemesis007.touchgrass.util.EncryptedDns;
 import com.archnemesis007.touchgrass.util.InternetController;
 import com.archnemesis007.touchgrass.util.LocalStorageManager;
+import com.archnemesis007.touchgrass.util.Socks5Proxy;
 import com.archnemesis007.touchgrass.util.Utility;
 
 import com.celzero.firestack.backend.Backend;
 import com.celzero.firestack.backend.DNSOpts;
 import com.celzero.firestack.backend.DNSSummary;
 import com.celzero.firestack.backend.DomainOpts;
+import com.celzero.firestack.backend.Proxies;
 import com.celzero.firestack.backend.ServerSummary;
 import com.celzero.firestack.backend.Tab;
 import com.celzero.firestack.intra.Bridge;
@@ -80,6 +82,8 @@ public class InternetVpnService extends VpnService {
     private Set<String> mEngineBlockedApps = new HashSet<>();
     private final Map<Integer, String[]> mUidPackages = new HashMap<>();
     private volatile DnsBlocklist mBlocklist = null;
+    // The proxy id to route connections through, or null to send them out direct.
+    private volatile String mProxyId = null;
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
@@ -221,6 +225,7 @@ public class InternetVpnService extends VpnService {
             mEngineTunnel = null;
         }
         mUidPackages.clear();
+        mProxyId = null;
         if (mInterface != null) {
             try {
                 mInterface.close();
@@ -305,8 +310,47 @@ public class InternetVpnService extends VpnService {
             stopSelf();
             return;
         }
+        registerSocks5Proxy();
         Log.i(TAG, "Connection engine started with " + mEngineBlockedApps.size()
                 + " blocked app(s)");
+    }
+
+    /**
+     * Registers the user's SOCKS5 proxy with the engine, if one is configured and
+     * usable. A proxy that cannot be registered leaves traffic going out directly
+     * rather than silently cutting it off.
+     */
+    private void registerSocks5Proxy() {
+        mProxyId = null;
+        LocalStorageManager storage = LocalStorageManager.getInstance();
+        if (!storage.getBoolean(LocalStorageManager.PREF_CONN_SOCKS)) return;
+
+        String host = storage.getString(LocalStorageManager.PREF_CONN_SOCKS_HOST);
+        String port = storage.getString(LocalStorageManager.PREF_CONN_SOCKS_PORT);
+        // The URL carries the credentials, so only the endpoint ever goes to logs.
+        String endpoint = Socks5Proxy.describe(host, port);
+        String url = Socks5Proxy.buildUrl(host, port,
+                storage.getString(LocalStorageManager.PREF_CONN_SOCKS_USER),
+                storage.getString(LocalStorageManager.PREF_CONN_SOCKS_PASS));
+        if (url == null) {
+            Log.w(TAG, "SOCKS5 proxy is switched on but not usable; traffic goes out directly");
+            return;
+        }
+        try {
+            Proxies proxies = mEngineTunnel.getProxies();
+            if (proxies == null) {
+                Log.w(TAG, "Engine has no proxy registry; traffic goes out directly");
+                return;
+            }
+            if (proxies.addProxy(Socks5Proxy.PROXY_ID, url) != null) {
+                mProxyId = Socks5Proxy.PROXY_ID;
+                Log.i(TAG, "SOCKS5 proxy registered: " + endpoint);
+            } else {
+                Log.w(TAG, "Engine rejected the SOCKS5 proxy " + endpoint);
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Could not register the SOCKS5 proxy " + endpoint, e);
+        }
     }
 
     /**
@@ -449,8 +493,10 @@ public class InternetVpnService extends VpnService {
             // the user much less about what an app was doing.
             String dest = (domains != null && !domains.isEmpty())
                     ? domains : (dst == null ? "?" : dst);
-            ConnectionLog.connection(blocked, appLabelForUid(uid), dest);
-            return newMark(uid, cid, blocked ? Backend.Block : Backend.Exit);
+            String proxyId = mProxyId;
+            ConnectionLog.connection(blocked, appLabelForUid(uid), dest, proxyId != null);
+            return newMark(uid, cid,
+                    blocked ? Backend.Block : (proxyId != null ? proxyId : Backend.Exit));
         }
 
         @Override

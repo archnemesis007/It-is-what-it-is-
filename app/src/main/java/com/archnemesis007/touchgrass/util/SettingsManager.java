@@ -91,6 +91,11 @@ public class SettingsManager {
         intent.putExtra(LocalStorageManager.PREF_CONN_DNS_URL, getConnDnsUrl());
         intent.putExtra(LocalStorageManager.PREF_CONN_DNS_IPS, getConnDnsIps());
         intent.putExtra(LocalStorageManager.PREF_CONN_BLOCKLIST, getConnBlocklistEnabled());
+        intent.putExtra(LocalStorageManager.PREF_CONN_SOCKS, getConnSocksEnabled());
+        intent.putExtra(LocalStorageManager.PREF_CONN_SOCKS_HOST, getConnSocksHost());
+        intent.putExtra(LocalStorageManager.PREF_CONN_SOCKS_PORT, getConnSocksPort());
+        intent.putExtra(LocalStorageManager.PREF_CONN_SOCKS_USER, getConnSocksUser());
+        intent.putExtra(LocalStorageManager.PREF_CONN_SOCKS_PASS, getConnSocksPass());
         if (hasAutoFreezeScope()) {
             intent.putExtra(LocalStorageManager.PREF_AUTO_FREEZE_SCOPE, getAutoFreezeScope());
         }
@@ -263,6 +268,57 @@ public class SettingsManager {
 
     public void setConnBlocklistEnabled(boolean enabled) {
         mStorage.setBoolean(LocalStorageManager.PREF_CONN_BLOCKLIST, enabled);
+        applyOrSync();
+    }
+
+    /** True when sandbox traffic goes out through the user's SOCKS5 proxy. */
+    public boolean getConnSocksEnabled() {
+        return mStorage.getBoolean(LocalStorageManager.PREF_CONN_SOCKS);
+    }
+
+    public void setConnSocksEnabled(boolean enabled) {
+        mStorage.setBoolean(LocalStorageManager.PREF_CONN_SOCKS, enabled);
+        applyOrSync();
+    }
+
+    public String getConnSocksHost() {
+        String host = mStorage.getString(LocalStorageManager.PREF_CONN_SOCKS_HOST);
+        return host == null ? "" : host;
+    }
+
+    public void setConnSocksHost(String host) {
+        mStorage.setString(LocalStorageManager.PREF_CONN_SOCKS_HOST, host == null ? "" : host.trim());
+        applyOrSync();
+    }
+
+    public String getConnSocksPort() {
+        String port = mStorage.getString(LocalStorageManager.PREF_CONN_SOCKS_PORT);
+        return port == null ? "" : port;
+    }
+
+    public void setConnSocksPort(String port) {
+        mStorage.setString(LocalStorageManager.PREF_CONN_SOCKS_PORT, port == null ? "" : port.trim());
+        applyOrSync();
+    }
+
+    public String getConnSocksUser() {
+        String user = mStorage.getString(LocalStorageManager.PREF_CONN_SOCKS_USER);
+        return user == null ? "" : user;
+    }
+
+    public void setConnSocksUser(String user) {
+        mStorage.setString(LocalStorageManager.PREF_CONN_SOCKS_USER, user == null ? "" : user);
+        applyOrSync();
+    }
+
+    /** The proxy password, as entered. Stored in this app's private preferences. */
+    public String getConnSocksPass() {
+        String pass = mStorage.getString(LocalStorageManager.PREF_CONN_SOCKS_PASS);
+        return pass == null ? "" : pass;
+    }
+
+    public void setConnSocksPass(String pass) {
+        mStorage.setString(LocalStorageManager.PREF_CONN_SOCKS_PASS, pass == null ? "" : pass);
         applyOrSync();
     }
 

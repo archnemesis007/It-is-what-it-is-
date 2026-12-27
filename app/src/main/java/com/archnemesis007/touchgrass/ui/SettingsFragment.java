@@ -26,6 +26,7 @@ import com.archnemesis007.touchgrass.R;
 import com.archnemesis007.touchgrass.services.ISandboxService;
 import com.archnemesis007.touchgrass.util.EncryptedDns;
 import com.archnemesis007.touchgrass.util.PrivacyController;
+import com.archnemesis007.touchgrass.util.Socks5Proxy;
 import com.archnemesis007.touchgrass.util.SettingsManager;
 import com.archnemesis007.touchgrass.util.Utility;
 
@@ -50,6 +51,11 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
     private static final String SETTINGS_CONN_DNS_IPS = "settings_conn_dns_ips";
     private static final String SETTINGS_CONN_BLOCKLIST = "settings_conn_blocklist";
     private static final String SETTINGS_CONN_LOG = "settings_conn_log";
+    private static final String SETTINGS_CONN_SOCKS = "settings_conn_socks";
+    private static final String SETTINGS_CONN_SOCKS_HOST = "settings_conn_socks_host";
+    private static final String SETTINGS_CONN_SOCKS_PORT = "settings_conn_socks_port";
+    private static final String SETTINGS_CONN_SOCKS_USER = "settings_conn_socks_user";
+    private static final String SETTINGS_CONN_SOCKS_PASS = "settings_conn_socks_pass";
     private static final String SETTINGS_EMPTY_ROOM = "settings_empty_room";
     private static final String SETTINGS_SKIP_FOREGROUND = "settings_dont_freeze_foreground";
     private static final String SETTINGS_PAYMENT_STUB = "settings_payment_stub";
@@ -75,6 +81,11 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
     private EditTextPreference mPrefConnDnsUrl = null;
     private EditTextPreference mPrefConnDnsIps = null;
     private CheckBoxPreference mPrefConnBlocklist = null;
+    private CheckBoxPreference mPrefConnSocks = null;
+    private EditTextPreference mPrefConnSocksHost = null;
+    private EditTextPreference mPrefConnSocksPort = null;
+    private EditTextPreference mPrefConnSocksUser = null;
+    private EditTextPreference mPrefConnSocksPass = null;
 
     private DropDownPreference mPrefAutoFreezeDelay = null;
     private DropDownPreference mPrefAutoFreezeScope = null;
@@ -177,7 +188,23 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
         mPrefConnBlocklist = (CheckBoxPreference) findPreference(SETTINGS_CONN_BLOCKLIST);
         mPrefConnBlocklist.setChecked(mManager.getConnBlocklistEnabled());
         mPrefConnBlocklist.setOnPreferenceChangeListener(this);
+        mPrefConnSocks = (CheckBoxPreference) findPreference(SETTINGS_CONN_SOCKS);
+        mPrefConnSocks.setChecked(mManager.getConnSocksEnabled());
+        mPrefConnSocks.setOnPreferenceChangeListener(this);
+        mPrefConnSocksHost = (EditTextPreference) findPreference(SETTINGS_CONN_SOCKS_HOST);
+        mPrefConnSocksHost.setText(mManager.getConnSocksHost());
+        mPrefConnSocksHost.setOnPreferenceChangeListener(this);
+        mPrefConnSocksPort = (EditTextPreference) findPreference(SETTINGS_CONN_SOCKS_PORT);
+        mPrefConnSocksPort.setText(mManager.getConnSocksPort());
+        mPrefConnSocksPort.setOnPreferenceChangeListener(this);
+        mPrefConnSocksUser = (EditTextPreference) findPreference(SETTINGS_CONN_SOCKS_USER);
+        mPrefConnSocksUser.setText(mManager.getConnSocksUser());
+        mPrefConnSocksUser.setOnPreferenceChangeListener(this);
+        mPrefConnSocksPass = (EditTextPreference) findPreference(SETTINGS_CONN_SOCKS_PASS);
+        mPrefConnSocksPass.setText(mManager.getConnSocksPass());
+        mPrefConnSocksPass.setOnPreferenceChangeListener(this);
         updateConnDnsSummary();
+        updateConnSocksSummary();
         findPreference(SETTINGS_CONN_LOG).setOnPreferenceClickListener(pref -> {
             showConnectionLog();
             return true;
@@ -290,6 +317,7 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
         } else if (preference == mPrefConnEngine) {
             mManager.setConnEngineEnabled((boolean) newState);
             updateConnDnsSummary();
+            updateConnSocksSummary();
             return true;
         } else if (preference == mPrefConnDns) {
             mManager.setConnDns((String) newState);
@@ -306,6 +334,28 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
             return true;
         } else if (preference == mPrefConnBlocklist) {
             mManager.setConnBlocklistEnabled((boolean) newState);
+            return true;
+        } else if (preference == mPrefConnSocks) {
+            mManager.setConnSocksEnabled((boolean) newState);
+            updateConnSocksSummary();
+            return true;
+        } else if (preference == mPrefConnSocksHost) {
+            mManager.setConnSocksHost((String) newState);
+            mPrefConnSocksHost.setText(mManager.getConnSocksHost());
+            updateConnSocksSummary();
+            return true;
+        } else if (preference == mPrefConnSocksPort) {
+            mManager.setConnSocksPort((String) newState);
+            mPrefConnSocksPort.setText(mManager.getConnSocksPort());
+            updateConnSocksSummary();
+            return true;
+        } else if (preference == mPrefConnSocksUser) {
+            mManager.setConnSocksUser((String) newState);
+            mPrefConnSocksUser.setText(mManager.getConnSocksUser());
+            return true;
+        } else if (preference == mPrefConnSocksPass) {
+            mManager.setConnSocksPass((String) newState);
+            mPrefConnSocksPass.setText(mManager.getConnSocksPass());
             return true;
         } else if (preference == mPrefSkipForeground) {
             boolean enabled = (boolean) newState;
@@ -434,5 +484,32 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
             });
         }
         builder.show();
+    }
+
+    // The proxy rows only matter once the proxy is switched on, and nothing in
+    // this section is used without the engine, so mirror both in the UI.
+    private void updateConnSocksSummary() {
+        if (mPrefConnSocks == null) return;
+        boolean engineOn = mPrefConnEngine != null && mPrefConnEngine.isChecked();
+        boolean socksOn = mPrefConnSocks.isChecked();
+        boolean rowsEnabled = engineOn && socksOn;
+
+        if (mPrefConnSocks.isEnabled() != engineOn) mPrefConnSocks.setEnabled(engineOn);
+        if (mPrefConnSocksHost.isEnabled() != rowsEnabled) mPrefConnSocksHost.setEnabled(rowsEnabled);
+        if (mPrefConnSocksPort.isEnabled() != rowsEnabled) mPrefConnSocksPort.setEnabled(rowsEnabled);
+        if (mPrefConnSocksUser.isEnabled() != rowsEnabled) mPrefConnSocksUser.setEnabled(rowsEnabled);
+        if (mPrefConnSocksPass.isEnabled() != rowsEnabled) mPrefConnSocksPass.setEnabled(rowsEnabled);
+
+        // Say plainly whether a usable proxy is in force, rather than leaving the
+        // user to guess why their traffic is or is not proxied.
+        String endpoint = Socks5Proxy.describe(
+                mManager.getConnSocksHost(), mManager.getConnSocksPort());
+        if (!socksOn) {
+            mPrefConnSocks.setSummary(R.string.settings_conn_socks_desc);
+        } else if (endpoint == null) {
+            mPrefConnSocks.setSummary(R.string.settings_conn_socks_incomplete);
+        } else {
+            mPrefConnSocks.setSummary(getString(R.string.settings_conn_socks_active, endpoint));
+        }
     }
 }

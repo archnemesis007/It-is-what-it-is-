@@ -102,6 +102,39 @@
             android:title="@string/settings_conn_blocklist"
             android:summary="@string/settings_conn_blocklist_desc" />
 
+        <androidx.preference.CheckBoxPreference
+            android:key="settings_conn_socks"
+            android:title="@string/settings_conn_socks"
+            android:summary="@string/settings_conn_socks_desc" />
+
+        <EditTextPreference
+            android:key="settings_conn_socks_host"
+            android:title="@string/settings_conn_socks_host"
+            android:summary="@string/settings_conn_socks_host_desc"
+            android:dialogTitle="@string/settings_conn_socks_host"
+            android:inputType="text" />
+
+        <EditTextPreference
+            android:key="settings_conn_socks_port"
+            android:title="@string/settings_conn_socks_port"
+            android:summary="@string/settings_conn_socks_port_desc"
+            android:dialogTitle="@string/settings_conn_socks_port"
+            android:inputType="number" />
+
+        <EditTextPreference
+            android:key="settings_conn_socks_user"
+            android:title="@string/settings_conn_socks_user"
+            android:summary="@string/settings_conn_socks_user_desc"
+            android:dialogTitle="@string/settings_conn_socks_user"
+            android:inputType="text" />
+
+        <EditTextPreference
+            android:key="settings_conn_socks_pass"
+            android:title="@string/settings_conn_socks_pass"
+            android:summary="@string/settings_conn_socks_pass_desc"
+            android:dialogTitle="@string/settings_conn_socks_pass"
+            android:inputType="textPassword" />
+
         <androidx.preference.Preference
             android:key="settings_conn_log"
             android:title="@string/settings_conn_log"

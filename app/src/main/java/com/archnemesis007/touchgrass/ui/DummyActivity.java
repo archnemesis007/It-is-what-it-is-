@@ -858,6 +858,14 @@ public class DummyActivity extends Activity {
                 storage.setBoolean(LocalStorageManager.PREF_CONN_BLOCKLIST,
                         intent.getBooleanExtra(LocalStorageManager.PREF_CONN_BLOCKLIST, false));
             }
+            if (intent.hasExtra(LocalStorageManager.PREF_CONN_SOCKS)) {
+                storage.setBoolean(LocalStorageManager.PREF_CONN_SOCKS,
+                        intent.getBooleanExtra(LocalStorageManager.PREF_CONN_SOCKS, false));
+            }
+            copyIfPresent(intent, storage, LocalStorageManager.PREF_CONN_SOCKS_HOST);
+            copyIfPresent(intent, storage, LocalStorageManager.PREF_CONN_SOCKS_PORT);
+            copyIfPresent(intent, storage, LocalStorageManager.PREF_CONN_SOCKS_USER);
+            copyIfPresent(intent, storage, LocalStorageManager.PREF_CONN_SOCKS_PASS);
             if (!connectionProxySignature(storage).equals(engineBefore)) {
                 InternetController.refresh(this);
             }
@@ -896,7 +904,12 @@ public class DummyActivity extends Activity {
                 + storage.getString(LocalStorageManager.PREF_CONN_DNS) + "|"
                 + storage.getString(LocalStorageManager.PREF_CONN_DNS_URL) + "|"
                 + storage.getString(LocalStorageManager.PREF_CONN_DNS_IPS) + "|"
-                + storage.getBoolean(LocalStorageManager.PREF_CONN_BLOCKLIST);
+                + storage.getBoolean(LocalStorageManager.PREF_CONN_BLOCKLIST) + "|"
+                + storage.getBoolean(LocalStorageManager.PREF_CONN_SOCKS) + "|"
+                + storage.getString(LocalStorageManager.PREF_CONN_SOCKS_HOST) + "|"
+                + storage.getString(LocalStorageManager.PREF_CONN_SOCKS_PORT) + "|"
+                + storage.getString(LocalStorageManager.PREF_CONN_SOCKS_USER) + "|"
+                + storage.getString(LocalStorageManager.PREF_CONN_SOCKS_PASS);
     }
 
     // Copies a string setting from the settings snapshot, if this snapshot has it.

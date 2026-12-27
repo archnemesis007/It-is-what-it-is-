@@ -31,6 +31,11 @@ public class LocalStorageManager {
     public static final String PREF_CONN_DNS_URL = "connection_dns_url";
     public static final String PREF_CONN_DNS_IPS = "connection_dns_ips";
     public static final String PREF_CONN_BLOCKLIST = "connection_blocklist";
+    public static final String PREF_CONN_SOCKS = "connection_socks5";
+    public static final String PREF_CONN_SOCKS_HOST = "connection_socks5_host";
+    public static final String PREF_CONN_SOCKS_PORT = "connection_socks5_port";
+    public static final String PREF_CONN_SOCKS_USER = "connection_socks5_user";
+    public static final String PREF_CONN_SOCKS_PASS = "connection_socks5_pass";
 
     private static final String LIST_DIVIDER = ",";
 

@@ -39,6 +39,20 @@ Settings → Connection proxy → **Connection log** shows what the engine decid
 - **Deliberately small and private.** 300 entries, in memory only, never written to disk, cleared when the VPN service stops or the user clears it. Identical repeats within 3 seconds collapse into one line with `×n` instead of flooding the buffer. The header carries the counters (`blocked · allowed · DNS blocked`) and the active DNS choice, so a user can confirm what is actually in force.
 - **Cost.** One log line per connection is the only work added to the hot path; the buffer operations are synchronized on a short critical section, and the dialog reads a copy.
 
+## Step 4 in source: SOCKS5 proxy
+
+Settings → Connection proxy → **Use a SOCKS5 proxy**, with host, port and optional username/password. Every sandbox app that is not switched off leaves through the proxy.
+
+- **Registration.** After the tunnel is up, `util/Socks5Proxy` builds `socks5://user:pass@host:port` (credentials percent-encoded, IPv6 literals bracketed, a pasted `socks5://` prefix tolerated) and the service registers it with `Tunnel.getProxies().addProxy("tg-socks5", url)` — the same call shape RethinkDNS uses for its Orbot integration. `flow()` then answers with that proxy id as the connection's destination instead of `Backend.Exit`, which is exactly how the engine is told to route a connection.
+- **Fails open, visibly.** A proxy that is switched on but not usable (missing host, bad port, engine rejects it) leaves traffic going out **directly** and says so in the settings summary (`Not used yet: enter a host and a valid port`) and in the log, rather than silently cutting the sandbox off. When it is in force the summary names the endpoint.
+- **No credential leaks into logs.** Only `host:port` is ever logged or shown; the URL that carries the password exists only in memory for the `addProxy` call.
+- **Visible in the connection log.** A connection that left through the proxy is logged as `ALLOW→P` instead of `ALLOW`, so the log still tells the truth about what happened.
+- **Restart semantics.** The proxy is registered when the tunnel starts, so changing any proxy field restarts the sandbox VPN through the same settings-signature check added in step 2.
+
+## Privacy item worth knowing about the proxy password
+
+The proxy password is stored in TouchGrass's **app-private** preferences in both profiles — not encrypted at rest. That is the same place every other setting lives, and it is not readable by other apps, but a device backup or a rooted device could expose it. Encrypted storage for this one field is a sensible follow-up (an `EncryptedSharedPreferences` dependency or a keystore-wrapped value), not something step 4 silently pretends to have solved.
+
 ## Bundled data
 
 `app/src/main/res/raw/blocklist.gz` is generated data, not hand-written: rebuild it with `python3 scripts/build-blocklist.py <hosts-file> app/src/main/res/raw/blocklist.gz`. Source is StevenBlack/hosts, MIT licensed; the generated file keeps the source and count in its header lines.
@@ -73,3 +87,10 @@ Settings → Connection proxy → **Connection log** shows what the engine decid
 13. Clear works, and the log is empty again; after the sandbox VPN restarts the log is empty by itself.
 14. A chatty app does not fill the log with duplicates — repeats collapse into `×n`.
 15. With the sandbox unreachable, the dialog explains that instead of showing an empty log.
+
+## Device checks for step 4
+
+16. With a working SOCKS5 proxy (for example one on the same Wi-Fi) and the engine on, a sandbox browser loads sites, and the connection log shows `ALLOW→P` lines. Turning the proxy off returns to `ALLOW` and the tunnel restarts.
+17. Point the proxy at a host/port that is unreachable: pages fail while the proxy is on (that is the honest result of an unreachable proxy, not a TouchGrass failure), and switching it off restores connectivity.
+18. Switch the proxy on with an empty host or a bad port: the summary says it is not used yet, and the sandbox keeps working directly.
+19. Username/password proxies: authentication works, and no password appears in the connection log or in `logcat`.)
