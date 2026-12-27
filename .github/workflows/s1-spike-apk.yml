@@ -35,7 +35,9 @@ jobs:
 
       - name: Generate wrapper
         working-directory: android
-        run: gradle wrapper --gradle-version 8.9 --distribution-type bin
+        run: |
+          set -o pipefail
+          gradle wrapper --gradle-version 8.9 --distribution-type bin 2>&1 | tee "$RUNNER_TEMP/build.log"
 
       - name: Build debug APK + run unit tests
         working-directory: android
