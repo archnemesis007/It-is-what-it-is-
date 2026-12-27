@@ -12,7 +12,7 @@ android {
         applicationId = "com.archnemesis007.lucifer"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
+        versionCode = 8 // bump every spike build (stable signing key arrives at S8/S9)
         versionName = "0.2.0-s2"
     }
 

@@ -28,3 +28,5 @@ Details: `android/README_BUILD.md`.
 **Optimizations (builds 3–4 compiled ✅):** arm64-only APK splits, release R8 shrink, lazy format list, cached engine version, background engine init, leaner Gradle build. APK dropped 130.6 MB → 43.0 MB. Engine-init fix in build 4 (extracted native libs). Next build only on owner request.
 
 Owner test device: Motorola Edge 60 Fusion · Android 16 (W1VC36H.14-20-19).
+
+Update installs: builds 1–7 each carry a different per-run debug signature (fresh GitHub VM keystore) → Android refuses update-over-install; uninstall + fresh install works (owner-confirmed). Sandbox token cannot write GitHub Actions secrets (403), so no stable spike key in CI yet: spike workflow = uninstall first (no data loss pre-S4). versionCode bumps every build from build 8; stable signing key at S8/S9.

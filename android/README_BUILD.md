@@ -40,6 +40,10 @@ gradle wrapper --gradle-version 8.9   # once, generates gradlew (or open in Andr
 
 Your phone must be arm64 (almost every Android phone since ~2018). If install says "not compatible", tell the agent your phone model.
 
+## Installing a new spike build (read this)
+
+GitHub build machines create a **new random debug signature for every build**. Android blocks update-over-install when the signature differs (vague "something went wrong"), so for spike builds: **uninstall the old Lucifer first, then install the new APK**. No data loss at this stage (no downloads/history yet; the engine re-sets itself on first launch, a few seconds). Smooth in-place updates come with one stable release signing key at S8/S9. versionCode now bumps every build (rule from build 8).
+
 ## Pass / fail criteria (spike gate)
 
 - [ ] APK installs and launches on a real Android 15/16 phone (16 KB page-size devices included)
