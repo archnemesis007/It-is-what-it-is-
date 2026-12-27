@@ -5,7 +5,7 @@ Package: `com.archnemesis007.lucifer` · Design: Premium Dark (`POLISHED_DESIGN.
 | Phase | What | Status |
 |-------|------|--------|
 | S0 | Scope: standalone Android, polished design, features reviewed | ✅ Done |
-| **S1** | **Spike + scaffold:** Android project created in `android/` (Kotlin/Compose, engine pinned `youtubedl-android 0.17.2`), CI builds debug APK | 🔨 Engine VERIFIED on device (build 5, run 52107101540, Motorola Edge 60 Fusion/Android 16): init ✅, Update engine ✅ DONE, yt-dlp subprocess + network ✅ — YouTube sample blocked by YouTube bot check (`Please sign in` / precondition failed; needs cookies or PO token → S3/S6). Build 6 pushed (not compiled): non-YouTube sample link + friendly short errors — **owner build permission pending** |
+| **S1** | **Spike + scaffold:** Android project created in `android/` (Kotlin/Compose, engine pinned `youtubedl-android 0.17.2`), CI builds debug APK | 🔨 Engine VERIFIED on device (build 5, run 52107101540): init ✅, Update engine ✅ DONE, yt-dlp subprocess + network ✅ — YouTube sample blocked by bot check (cookies/PO → S3/S6). Build 6 ✅ compiled (run 52135781181; v0.1.2-s1: non-YouTube sample link + friendly short errors) — **owner phone test pending (sample Analyze = spike pass)** |
 | S2 | Direct-file engine + detector hardening | ⬜ Not started (blocked by S1 pass) |
 | S3 | yt-dlp extractor (formats, playlists, subtitles, missing states) | ⬜ |
 | S4 | Download manager (foreground service, queue, MediaStore save) | ⬜ |
@@ -17,7 +17,7 @@ Package: `com.archnemesis007.lucifer` · Design: Premium Dark (`POLISHED_DESIGN.
 
 ## S1 spike — how to run it (owner, ~5 minutes)
 
-1. Open the successful run: https://github.com/archnemesis007/It-is-what-it-is-/actions/runs/52107101540 → scroll to **Artifacts** → download `lucifer-s1-spike-debug-apk` (zip).
+1. Open the successful run: https://github.com/archnemesis007/It-is-what-it-is-/actions/runs/52135781181 → scroll to **Artifacts** → download `lucifer-s1-spike-debug-apk` (zip).
 2. Unzip, install `app-arm64-v8a-debug.apk` on your Android phone (package `com.archnemesis007.lucifer`, shows as **Lucifer**).
 3. Open **Lucifer** → **Analyze** → Picker must show real title + formats.
 4. Settings → confirm engine version shown → try **Update engine**.
