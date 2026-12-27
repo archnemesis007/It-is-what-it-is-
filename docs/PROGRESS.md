@@ -26,3 +26,5 @@ Package: `com.archnemesis007.lucifer` · Design: Premium Dark (`POLISHED_DESIGN.
 Details: `android/README_BUILD.md`.
 
 **Optimizations (builds 3–4 compiled ✅):** arm64-only APK splits, release R8 shrink, lazy format list, cached engine version, background engine init, leaner Gradle build. APK dropped 130.6 MB → 43.0 MB. Engine-init fix in build 4 (extracted native libs). Next build only on owner request.
+
+Owner test device: Motorola Edge 60 Fusion · Android 16 (W1VC36H.14-20-19).
