@@ -50,7 +50,7 @@ object YtDlpEngine {
             // Throwable, not just Exception: native-load failures are Errors.
             initialized = false
             cachedVersion = null
-            initError = "${t.javaClass.simpleName}: ${t.message ?: "no message"}"
+            initError = rootError(t)
             Log.e(TAG, "engine init failed", t)
             false
         }
@@ -63,6 +63,17 @@ object YtDlpEngine {
         } catch (t: Throwable) {
             "not initialized"
         }
+    }
+
+    /** Full cause chain, e.g. "YoutubeDLException: failed to initialize <- FileNotFoundException: ...". */
+    private fun rootError(t: Throwable): String {
+        val parts = ArrayList<String>()
+        var cur: Throwable? = t
+        while (cur != null && parts.size < 5) {
+            parts.add("${cur.javaClass.simpleName}: ${cur.message ?: "no message"}")
+            cur = cur.cause?.takeIf { it !== cur }
+        }
+        return parts.joinToString(" <- ").take(400)
     }
 
     fun statusText(context: Context): String {

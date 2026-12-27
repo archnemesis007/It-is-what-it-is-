@@ -61,8 +61,11 @@ android {
             )
         }
         jniLibs {
-            // Page-aligned uncompressed native libs: faster load, 16 KB page-size ready.
-            useLegacyPackaging = false
+            // MUST stay true: youtubedl-android needs real files in nativeLibraryDir —
+            // it unzips libpython.zip.so from disk and runs libpython.so as a subprocess.
+            // With legacy packaging off, Android keeps .so files inside the APK and
+            // init fails with "failed to initialize" (verified on device, builds 1-3).
+            useLegacyPackaging = true
         }
     }
 }
