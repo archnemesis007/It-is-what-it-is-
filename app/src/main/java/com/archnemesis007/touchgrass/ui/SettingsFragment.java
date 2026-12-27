@@ -30,6 +30,7 @@ import com.archnemesis007.touchgrass.util.ProxyRules;
 import com.archnemesis007.touchgrass.util.Socks5Proxy;
 import com.archnemesis007.touchgrass.util.SettingsManager;
 import com.archnemesis007.touchgrass.util.Utility;
+import com.archnemesis007.touchgrass.util.WireGuardConfig;
 
 import java.util.Arrays;
 
@@ -52,6 +53,8 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
     private static final String SETTINGS_CONN_DNS_IPS = "settings_conn_dns_ips";
     private static final String SETTINGS_CONN_BLOCKLIST = "settings_conn_blocklist";
     private static final String SETTINGS_CONN_LOG = "settings_conn_log";
+    private static final String SETTINGS_CONN_WG = "settings_conn_wg";
+    private static final String SETTINGS_CONN_WG_CONFIG = "settings_conn_wg_config";
     private static final String SETTINGS_CONN_SOCKS = "settings_conn_socks";
     private static final String SETTINGS_CONN_SOCKS_HOST = "settings_conn_socks_host";
     private static final String SETTINGS_CONN_SOCKS_PORT = "settings_conn_socks_port";
@@ -82,6 +85,8 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
     private EditTextPreference mPrefConnDnsUrl = null;
     private EditTextPreference mPrefConnDnsIps = null;
     private CheckBoxPreference mPrefConnBlocklist = null;
+    private CheckBoxPreference mPrefConnWg = null;
+    private EditTextPreference mPrefConnWgConfig = null;
     private CheckBoxPreference mPrefConnSocks = null;
     private EditTextPreference mPrefConnSocksHost = null;
     private EditTextPreference mPrefConnSocksPort = null;
@@ -189,6 +194,12 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
         mPrefConnBlocklist = (CheckBoxPreference) findPreference(SETTINGS_CONN_BLOCKLIST);
         mPrefConnBlocklist.setChecked(mManager.getConnBlocklistEnabled());
         mPrefConnBlocklist.setOnPreferenceChangeListener(this);
+        mPrefConnWg = (CheckBoxPreference) findPreference(SETTINGS_CONN_WG);
+        mPrefConnWg.setChecked(mManager.getConnWireGuardEnabled());
+        mPrefConnWg.setOnPreferenceChangeListener(this);
+        mPrefConnWgConfig = (EditTextPreference) findPreference(SETTINGS_CONN_WG_CONFIG);
+        mPrefConnWgConfig.setText(mManager.getConnWireGuardConfig());
+        mPrefConnWgConfig.setOnPreferenceChangeListener(this);
         mPrefConnSocks = (CheckBoxPreference) findPreference(SETTINGS_CONN_SOCKS);
         mPrefConnSocks.setChecked(mManager.getConnSocksEnabled());
         mPrefConnSocks.setOnPreferenceChangeListener(this);
@@ -206,6 +217,7 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
         mPrefConnSocksPass.setOnPreferenceChangeListener(this);
         updateConnDnsSummary();
         updateConnSocksSummary();
+        updateConnWgSummary();
         findPreference(SETTINGS_CONN_LOG).setOnPreferenceClickListener(pref -> {
             showConnectionLog();
             return true;
@@ -319,6 +331,7 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
             mManager.setConnEngineEnabled((boolean) newState);
             updateConnDnsSummary();
             updateConnSocksSummary();
+            updateConnWgSummary();
             return true;
         } else if (preference == mPrefConnDns) {
             mManager.setConnDns((String) newState);
@@ -335,6 +348,15 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
             return true;
         } else if (preference == mPrefConnBlocklist) {
             mManager.setConnBlocklistEnabled((boolean) newState);
+            return true;
+        } else if (preference == mPrefConnWg) {
+            mManager.setConnWireGuardEnabled((boolean) newState);
+            updateConnWgSummary();
+            return true;
+        } else if (preference == mPrefConnWgConfig) {
+            mManager.setConnWireGuardConfig((String) newState);
+            mPrefConnWgConfig.setText(mManager.getConnWireGuardConfig());
+            updateConnWgSummary();
             return true;
         } else if (preference == mPrefConnSocks) {
             mManager.setConnSocksEnabled((boolean) newState);
@@ -518,6 +540,29 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
                 summary = summary + " " + getString(R.string.settings_conn_socks_overrides, overrides);
             }
             mPrefConnSocks.setSummary(summary);
+        }
+    }
+
+    // WireGuard needs a complete configuration to be worth switching on, so the
+    // row says which state it is in rather than leaving the user guessing.
+    private void updateConnWgSummary() {
+        if (mPrefConnWg == null) return;
+        boolean engineOn = mPrefConnEngine != null && mPrefConnEngine.isChecked();
+        boolean wgOn = mPrefConnWg.isChecked();
+
+        if (mPrefConnWg.isEnabled() != engineOn) mPrefConnWg.setEnabled(engineOn);
+        if (mPrefConnWgConfig.isEnabled() != (engineOn && wgOn)) {
+            mPrefConnWgConfig.setEnabled(engineOn && wgOn);
+        }
+        if (!wgOn) {
+            mPrefConnWg.setSummary(R.string.settings_conn_wg_desc);
+            return;
+        }
+        String endpoint = WireGuardConfig.describe(mManager.getConnWireGuardConfig());
+        if (endpoint == null) {
+            mPrefConnWg.setSummary(R.string.settings_conn_wg_incomplete);
+        } else {
+            mPrefConnWg.setSummary(getString(R.string.settings_conn_wg_ready, endpoint));
         }
     }
 }

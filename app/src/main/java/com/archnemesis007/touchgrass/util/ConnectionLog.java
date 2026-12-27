@@ -40,14 +40,15 @@ public final class ConnectionLog {
 
     /** Records an outgoing connection and the engine's decision for it. */
     public static synchronized void connection(boolean blocked, String app, String dest,
-                                               boolean viaProxy) {
+                                               String route) {
         if (blocked) {
             sBlocked++;
         } else {
             sAllowed++;
         }
-        // "ALLOW→P" makes it visible that this one left through the proxy.
-        String kind = blocked ? "BLOCK  " : (viaProxy ? "ALLOW\u2192P" : "ALLOW  ");
+        // "ALLOW→P" / "ALLOW→WG" make it visible which way a connection left.
+        String kind = blocked ? "BLOCK  "
+                : (route == null ? "ALLOW  " : "ALLOW\u2192" + route);
         add(kind + app + " \u2192 " + dest);
     }
 

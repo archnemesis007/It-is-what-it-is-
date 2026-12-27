@@ -16,6 +16,7 @@ import com.archnemesis007.touchgrass.util.InternetController;
 import com.archnemesis007.touchgrass.util.LocalStorageManager;
 import com.archnemesis007.touchgrass.util.ProxyRules;
 import com.archnemesis007.touchgrass.util.Socks5Proxy;
+import com.archnemesis007.touchgrass.util.WireGuardConfig;
 import com.archnemesis007.touchgrass.util.Utility;
 
 import com.celzero.firestack.backend.Backend;
@@ -87,6 +88,8 @@ public class InternetVpnService extends VpnService {
     private volatile String mProxyId = null;
     // Per-app overrides of that decision: package -> "direct" | "proxy".
     private volatile Map<String, String> mProxyRules = new HashMap<>();
+    // The WireGuard proxy id when a tunnel is configured; it wins over SOCKS5.
+    private volatile String mWireGuardId = null;
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
@@ -229,6 +232,7 @@ public class InternetVpnService extends VpnService {
         }
         mUidPackages.clear();
         mProxyId = null;
+        mWireGuardId = null;
         mProxyRules = new HashMap<>();
         if (mInterface != null) {
             try {
@@ -316,9 +320,45 @@ public class InternetVpnService extends VpnService {
         }
         mProxyRules = ProxyRules.parse(LocalStorageManager.getInstance()
                 .getStringList(LocalStorageManager.PREF_CONN_PROXY_RULES));
+        registerWireGuardProxy();
         registerSocks5Proxy();
         Log.i(TAG, "Connection engine started with " + mEngineBlockedApps.size()
                 + " blocked app(s)");
+    }
+
+    /**
+     * Registers a WireGuard tunnel, if the user pasted a complete configuration.
+     * A configuration that cannot be used leaves traffic going out as it would
+     * have without WireGuard rather than cutting it off.
+     */
+    private void registerWireGuardProxy() {
+        mWireGuardId = null;
+        LocalStorageManager storage = LocalStorageManager.getInstance();
+        if (!storage.getBoolean(LocalStorageManager.PREF_CONN_WG)) return;
+
+        String config = storage.getString(LocalStorageManager.PREF_CONN_WG_CONFIG);
+        String uapi = WireGuardConfig.toUapi(config);
+        if (uapi == null) {
+            Log.w(TAG, "WireGuard is switched on but the configuration is incomplete; "
+                    + "traffic goes out as it would without it");
+            return;
+        }
+        String endpoint = WireGuardConfig.describe(config);
+        try {
+            Proxies proxies = mEngineTunnel.getProxies();
+            if (proxies == null) {
+                Log.w(TAG, "Engine has no proxy registry; WireGuard is not used");
+                return;
+            }
+            if (proxies.addProxy(WireGuardConfig.PROXY_ID, uapi) != null) {
+                mWireGuardId = WireGuardConfig.PROXY_ID;
+                Log.i(TAG, "WireGuard proxy registered: " + endpoint);
+            } else {
+                Log.w(TAG, "Engine rejected the WireGuard configuration: " + endpoint);
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Could not register the WireGuard tunnel " + endpoint, e);
+        }
     }
 
     /**
@@ -431,7 +471,9 @@ public class InternetVpnService extends VpnService {
      * global switch otherwise, and always directly when no proxy is registered.
      */
     private String routingForUid(int uid) {
-        String proxyId = mProxyId;
+        // WireGuard takes precedence over the SOCKS5 proxy while it is configured.
+        String wgId = mWireGuardId;
+        String proxyId = wgId != null ? wgId : mProxyId;
         // Without a usable proxy every app goes out directly, rules or not.
         if (proxyId == null) return null;
         Map<String, String> rules = mProxyRules;
@@ -517,7 +559,9 @@ public class InternetVpnService extends VpnService {
             String dest = (domains != null && !domains.isEmpty())
                     ? domains : (dst == null ? "?" : dst);
             String routeProxy = blocked ? null : routingForUid(uid);
-            ConnectionLog.connection(blocked, appLabelForUid(uid), dest, routeProxy != null);
+            String routeName = routeProxy == null ? null
+                    : (routeProxy.equals(mWireGuardId) ? "WG" : "P");
+            ConnectionLog.connection(blocked, appLabelForUid(uid), dest, routeName);
             return newMark(uid, cid,
                     blocked ? Backend.Block : (routeProxy != null ? routeProxy : Backend.Exit));
         }

@@ -58,6 +58,16 @@ Long-press a sandbox app → **Proxy routing** → *Follow the global setting* /
 - **Shared uids.** Apps sharing one uid are judged by the first rule found among them, because the engine decides per uid while rules are per package; that limit is inherent to uid-based routing and is worth knowing for cloned/shared-uid apps.
 - **Visible.** The proxy row in settings says how many apps override the global choice, so per-app rules are never invisible, and the connection log's `ALLOW→P` marker still shows what actually left through the proxy.
 
+## Step 6 in source: WireGuard
+
+Settings → Connection proxy → **Use WireGuard**, plus a field to paste a configuration. While it is on it takes precedence over the SOCKS5 proxy.
+
+- **What the engine wants.** A WireGuard proxy id must start with `wg` (`Backend.WG`), and the proxy body is the WireGuard userspace (UAPI) text with two additions of the engine's own — `address` and `dns` — and **hex** keys. Nobody types that, so `util/WireGuardConfig` parses the usual `wg-quick` paste (`[Interface]` / `[Peer]`, base64 keys, `AllowedIPs`, `Endpoint`, optional `PresharedKey`/`PersistentKeepalive`/`MTU`/`ListenPort`) and emits the engine's text, converting base64 keys to hex. A bare UAPI paste is accepted too, and a repeated `public_key` starts a new peer, so multi-peer configs survive.
+- **Sensible defaults instead of invented ones.** Missing `AllowedIPs` becomes `0.0.0.0/0,::/0` (the engine needs to know which destinations belong to the tunnel), missing `DNS` becomes `1.1.1.1` (the engine's own default), and `mtu` is passed as `-1` — the engine's "not set" — rather than a number picked here.
+- **Fails open, visibly.** A configuration missing its private key, `Address`, or a peer with an endpoint produces **no** proxy at all: traffic goes out exactly as it would have without WireGuard, and the settings row says `Not used yet: the configuration is missing its key, address, or a peer with an endpoint.` When it is complete the row names the endpoint (`Configured: tunnel to vpn.example.com:51820`).
+- **Routing.** `routingForUid()` prefers the registered WireGuard id over the SOCKS5 id; per-app rules still apply on top (a `direct` rule still wins). The connection log marks these connections `ALLOW→WG`, so the log distinguishes direct, SOCKS5 and WireGuard traffic.
+- **Keys stay local.** The pasted configuration — including the private key — lives in the app's private preferences in both profiles and is never logged; only the endpoint is ever written to the log.
+
 ## Privacy item worth knowing about the proxy password
 
 The proxy password is stored in TouchGrass's **app-private** preferences in both profiles — not encrypted at rest. That is the same place every other setting lives, and it is not readable by other apps, but a device backup or a rooted device could expose it. Encrypted storage for this one field is a sensible follow-up (an `EncryptedSharedPreferences` dependency or a keystore-wrapped value), not something step 4 silently pretends to have solved.
@@ -109,4 +119,12 @@ The proxy password is stored in TouchGrass's **app-private** preferences in both
 20. Proxy on, one app set to **Connect directly**: that app's traffic loads without the proxy (the log shows `ALLOW` rather than `ALLOW→P` for it) while other apps still show `ALLOW→P`.
 21. Proxy off, one app set to **Through the SOCKS5 proxy**: nothing breaks — traffic goes direct and the log shows `ALLOW`, because a rule cannot invent a proxy that is switched off.
 22. Set an app back to **Follow the global setting**: it returns to the global behaviour, and the settings row's override count drops.
-23. A switched-off app stays offline no matter which proxy rule it has.)
+23. A switched-off app stays offline no matter which proxy rule it has.
+
+## Device checks for step 6
+
+24. Paste a working WireGuard config with WireGuard on and the engine on: a sandbox browser loads sites, and the connection log shows `ALLOW→WG` lines. Turning it off returns to `ALLOW` (or `ALLOW→P` when a SOCKS5 proxy is also on).
+25. Paste a config with the private key removed: the settings row says it is not used yet, and the sandbox keeps working (direct) instead of losing the internet.
+26. WireGuard and SOCKS5 both switched on: WireGuard wins (log shows `ALLOW→WG`); switching WireGuard off falls back to `ALLOW→P`.
+27. One app set to **Connect directly** while WireGuard is on: that app bypasses the tunnel (`ALLOW`), the rest still show `ALLOW→WG`.
+28. An unreachable endpoint: pages fail while WireGuard is on — the honest result — and switching it off restores connectivity.)

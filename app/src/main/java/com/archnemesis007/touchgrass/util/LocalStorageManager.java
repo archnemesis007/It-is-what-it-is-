@@ -37,6 +37,8 @@ public class LocalStorageManager {
     public static final String PREF_CONN_SOCKS_USER = "connection_socks5_user";
     public static final String PREF_CONN_SOCKS_PASS = "connection_socks5_pass";
     public static final String PREF_CONN_PROXY_RULES = "connection_proxy_rules";
+    public static final String PREF_CONN_WG = "connection_wireguard";
+    public static final String PREF_CONN_WG_CONFIG = "connection_wireguard_config";
 
     private static final String LIST_DIVIDER = ",";
 

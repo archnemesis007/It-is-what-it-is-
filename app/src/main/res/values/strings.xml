@@ -223,6 +223,12 @@
     <string name="settings_conn_dns_ips">Custom resolver IP addresses</string>
     <string name="settings_conn_dns_ips_desc">Comma-separated addresses of the Custom resolver, for example 45.90.28.0,2a07:a8c0::1. The engine needs them to reach the resolver before DNS works.</string>
     <string name="settings_conn_blocklist">Block ads and trackers</string>
+    <string name="settings_conn_wg">Use WireGuard</string>
+    <string name="settings_conn_wg_desc">Sends the sandbox apps\' internet through your own WireGuard tunnel. Takes precedence over the SOCKS5 proxy while it is on.</string>
+    <string name="settings_conn_wg_config">WireGuard configuration</string>
+    <string name="settings_conn_wg_config_desc">Paste your WireGuard configuration ([Interface] and [Peer]). Keys may be the usual base64 form.</string>
+    <string name="settings_conn_wg_ready">Configured: tunnel to %s.</string>
+    <string name="settings_conn_wg_incomplete">Not used yet: the configuration is missing its key, address, or a peer with an endpoint.</string>
     <string name="proxy_routing">Proxy routing</string>
     <string name="proxy_routing_note">Only matters while the SOCKS5 proxy is switched on and the connection engine is enabled.</string>
     <string name="proxy_route_default">Follow the global setting</string>

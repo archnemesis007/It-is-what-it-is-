@@ -866,6 +866,11 @@ public class DummyActivity extends Activity {
             copyIfPresent(intent, storage, LocalStorageManager.PREF_CONN_SOCKS_PORT);
             copyIfPresent(intent, storage, LocalStorageManager.PREF_CONN_SOCKS_USER);
             copyIfPresent(intent, storage, LocalStorageManager.PREF_CONN_SOCKS_PASS);
+            if (intent.hasExtra(LocalStorageManager.PREF_CONN_WG)) {
+                storage.setBoolean(LocalStorageManager.PREF_CONN_WG,
+                        intent.getBooleanExtra(LocalStorageManager.PREF_CONN_WG, false));
+            }
+            copyIfPresent(intent, storage, LocalStorageManager.PREF_CONN_WG_CONFIG);
             if (intent.hasExtra(LocalStorageManager.PREF_CONN_PROXY_RULES)) {
                 String[] rules = intent.getStringArrayExtra(LocalStorageManager.PREF_CONN_PROXY_RULES);
                 storage.setStringList(LocalStorageManager.PREF_CONN_PROXY_RULES,
@@ -916,7 +921,9 @@ public class DummyActivity extends Activity {
                 + storage.getString(LocalStorageManager.PREF_CONN_SOCKS_USER) + "|"
                 + storage.getString(LocalStorageManager.PREF_CONN_SOCKS_PASS) + "|"
                 + java.util.Arrays.toString(
-                        storage.getStringList(LocalStorageManager.PREF_CONN_PROXY_RULES));
+                        storage.getStringList(LocalStorageManager.PREF_CONN_PROXY_RULES)) + "|"
+                + storage.getBoolean(LocalStorageManager.PREF_CONN_WG) + "|"
+                + storage.getString(LocalStorageManager.PREF_CONN_WG_CONFIG);
     }
 
     // Copies a string setting from the settings snapshot, if this snapshot has it.

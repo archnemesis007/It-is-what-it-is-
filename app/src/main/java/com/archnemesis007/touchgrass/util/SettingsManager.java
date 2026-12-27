@@ -97,6 +97,8 @@ public class SettingsManager {
         intent.putExtra(LocalStorageManager.PREF_CONN_SOCKS_USER, getConnSocksUser());
         intent.putExtra(LocalStorageManager.PREF_CONN_SOCKS_PASS, getConnSocksPass());
         intent.putExtra(LocalStorageManager.PREF_CONN_PROXY_RULES, getConnProxyRules());
+        intent.putExtra(LocalStorageManager.PREF_CONN_WG, getConnWireGuardEnabled());
+        intent.putExtra(LocalStorageManager.PREF_CONN_WG_CONFIG, getConnWireGuardConfig());
         if (hasAutoFreezeScope()) {
             intent.putExtra(LocalStorageManager.PREF_AUTO_FREEZE_SCOPE, getAutoFreezeScope());
         }
@@ -320,6 +322,27 @@ public class SettingsManager {
 
     public void setConnSocksPass(String pass) {
         mStorage.setString(LocalStorageManager.PREF_CONN_SOCKS_PASS, pass == null ? "" : pass);
+        applyOrSync();
+    }
+
+    /** True when sandbox traffic should go through the pasted WireGuard tunnel. */
+    public boolean getConnWireGuardEnabled() {
+        return mStorage.getBoolean(LocalStorageManager.PREF_CONN_WG);
+    }
+
+    public void setConnWireGuardEnabled(boolean enabled) {
+        mStorage.setBoolean(LocalStorageManager.PREF_CONN_WG, enabled);
+        applyOrSync();
+    }
+
+    /** The pasted WireGuard configuration, exactly as the user typed it. */
+    public String getConnWireGuardConfig() {
+        String config = mStorage.getString(LocalStorageManager.PREF_CONN_WG_CONFIG);
+        return config == null ? "" : config;
+    }
+
+    public void setConnWireGuardConfig(String config) {
+        mStorage.setString(LocalStorageManager.PREF_CONN_WG_CONFIG, config == null ? "" : config);
         applyOrSync();
     }
 
