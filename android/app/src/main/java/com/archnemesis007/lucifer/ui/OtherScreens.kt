@@ -34,6 +34,7 @@ fun PlaceholderScreen(title: String, message: String) {
 
 @Composable
 fun SettingsScreen(
+    appBuild: String,
     engineVersion: String,
     engineStatus: String,
     updating: Boolean,
@@ -79,6 +80,11 @@ fun SettingsScreen(
                 Spacer(Modifier.height(4.dp))
                 Text(
                     "Version: $engineVersion",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                Text(
+                    "App build: $appBuild",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall,
                 )

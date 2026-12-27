@@ -14,6 +14,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import com.archnemesis007.lucifer.BuildConfig
 import com.archnemesis007.lucifer.engine.MediaInfo
 import com.archnemesis007.lucifer.engine.YtDlpEngine
 import kotlinx.coroutines.Dispatchers
@@ -103,6 +104,7 @@ fun LuciferApp(initialUrl: String?) {
                     "No downloads yet.\nHistory arrives in S6.",
                 )
                 Screen.SETTINGS -> SettingsScreen(
+                    appBuild = BuildConfig.VERSION_NAME,
                     engineVersion = YtDlpEngine.version(context),
                     engineStatus = YtDlpEngine.statusText(context),
                     updating = engineUpdating,

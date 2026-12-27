@@ -3,6 +3,8 @@ package com.archnemesis007.lucifer.engine
 import android.content.Context
 import android.util.Log
 import com.yausername.youtubedl_android.YoutubeDL
+import java.io.File
+import java.util.zip.ZipFile
 
 /**
  * On-device yt-dlp wrapper (S1 spike, hardened after first phone test).
@@ -32,9 +34,64 @@ object YtDlpEngine {
     @Volatile
     private var cachedVersion: String? = null
 
+    /**
+     * Checks the exact files the library init needs, in the exact places it
+     * looks (nativeLibraryDir/libpython.zip.so + libpython.so, raw yt-dlp
+     * resource, engine dir under noBackupFilesDir). Returns a short problem
+     * list, or null when everything is present. Diagnostic for the S1 spike:
+     * turns a bare "failed to initialize" into a named missing piece.
+     */
+    private fun preflight(context: Context): String? {
+        val problems = ArrayList<String>()
+        val nativeDir = File(context.applicationInfo.nativeLibraryDir)
+        val pythonZip = File(nativeDir, "libpython.zip.so")
+        val pythonBin = File(nativeDir, "libpython.so")
+        if (!pythonZip.exists()) {
+            problems.add("libpython.zip.so missing")
+        } else if (pythonZip.length() == 0L) {
+            problems.add("libpython.zip.so empty")
+        } else {
+            try {
+                ZipFile(pythonZip).use { z ->
+                    var entries = 0
+                    val e = z.entries()
+                    while (e.hasMoreElements()) {
+                        e.nextElement()
+                        entries++
+                    }
+                    if (entries == 0) problems.add("libpython.zip.so has 0 entries")
+                }
+            } catch (t: Throwable) {
+                problems.add("libpython.zip.so unreadable: ${t.javaClass.simpleName}: ${t.message}")
+            }
+        }
+        if (!pythonBin.exists()) {
+            problems.add("libpython.so missing")
+        } else if (pythonBin.length() == 0L) {
+            problems.add("libpython.so empty")
+        }
+        val resId = context.resources.getIdentifier("ytdlp", "raw", context.packageName)
+        if (resId == 0) {
+            problems.add("yt-dlp raw resource missing")
+        }
+        val engineDir = File(context.noBackupFilesDir, "youtubedl-android")
+        if (!engineDir.exists() && !engineDir.mkdirs()) {
+            problems.add("cannot create engine dir")
+        }
+        return problems.takeIf { it.isNotEmpty() }?.joinToString("; ")
+    }
+
     @Synchronized
     fun init(context: Context): Boolean {
         if (initialized) return true
+        val preflightProblem = preflight(context)
+        if (preflightProblem != null) {
+            initialized = false
+            cachedVersion = null
+            initError = "Preflight: $preflightProblem"
+            Log.e(TAG, "preflight failed: $preflightProblem")
+            return false
+        }
         return try {
             YoutubeDL.getInstance().init(context.applicationContext)
             initialized = true
