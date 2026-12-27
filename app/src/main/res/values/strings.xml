@@ -223,6 +223,19 @@
     <string name="settings_conn_dns_ips">Custom resolver IP addresses</string>
     <string name="settings_conn_dns_ips_desc">Comma-separated addresses of the Custom resolver, for example 45.90.28.0,2a07:a8c0::1. The engine needs them to reach the resolver before DNS works.</string>
     <string name="settings_conn_blocklist">Block ads and trackers</string>
+    <!-- Stage 7 name and icon switcher -->
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_disguise">Name and icon</string>
+    <string name="settings_disguise_desc">Change what the home screen calls TouchGrass. The name inside the app and in Android\'s app info stays TouchGrass.</string>
+    <string name="settings_disguise_current">Now shown as %s.</string>
+    <string name="settings_disguise_title">Name and icon</string>
+    <string name="disguise_area51">Area 51</string>
+    <string name="disguise_bonkjail">BonkJail</string>
+    <string name="disguise_nowifi">NoWiFi4U</string>
+    <string name="disguise_chadbox">ChadBox</string>
+    <string name="disguise_susbox">SusBox</string>
+    <string name="disguise_shrekswamp">ShrekSwamp</string>
+    <string name="disguise_pepevault">PepeVault</string>
     <string name="settings_conn_wg">Use WireGuard</string>
     <string name="settings_conn_wg_desc">Sends the sandbox apps\' internet through your own WireGuard tunnel. Takes precedence over the SOCKS5 proxy while it is on.</string>
     <string name="settings_conn_wg_config">WireGuard configuration</string>

@@ -99,6 +99,7 @@ public class SettingsManager {
         intent.putExtra(LocalStorageManager.PREF_CONN_PROXY_RULES, getConnProxyRules());
         intent.putExtra(LocalStorageManager.PREF_CONN_WG, getConnWireGuardEnabled());
         intent.putExtra(LocalStorageManager.PREF_CONN_WG_CONFIG, getConnWireGuardConfig());
+        intent.putExtra(LocalStorageManager.PREF_APP_DISGUISE, getAppDisguise());
         if (hasAutoFreezeScope()) {
             intent.putExtra(LocalStorageManager.PREF_AUTO_FREEZE_SCOPE, getAutoFreezeScope());
         }
@@ -322,6 +323,18 @@ public class SettingsManager {
 
     public void setConnSocksPass(String pass) {
         mStorage.setString(LocalStorageManager.PREF_CONN_SOCKS_PASS, pass == null ? "" : pass);
+        applyOrSync();
+    }
+
+    /** Which launcher name and icon the user picked; see util.Disguise. */
+    public String getAppDisguise() {
+        return Disguise.current();
+    }
+
+    /** Stores the choice, syncs it to the sandbox and re-labels this app. */
+    public void setAppDisguise(String id) {
+        Disguise.remember(id);
+        Disguise.apply(mContext, id);
         applyOrSync();
     }
 

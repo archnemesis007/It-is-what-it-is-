@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.archnemesis007.touchgrass.services.SandboxService;
+import com.archnemesis007.touchgrass.util.Disguise;
 import com.archnemesis007.touchgrass.util.LocalStorageManager;
 import com.archnemesis007.touchgrass.util.SettingsManager;
 import com.archnemesis007.touchgrass.util.Utility;
@@ -24,6 +25,10 @@ public class TouchGrassApplication extends Application {
         // A killed install leaves a staged APK or a badging copy behind; free it at
         // process start in whichever profile we are running in.
         Utility.sweepStaleInstallArtifacts(this);
+        // Stage 7: an update restores the manifest's default launcher entry, so the
+        // stored name and icon are re-applied on every start. It is a no-op when
+        // the right alias is already the only one enabled.
+        Disguise.applyStored(this);
     }
 
     // The sandbox side (foreground) keeps every connection: each DummyActivity waits for its own

@@ -155,6 +155,16 @@
     </androidx.preference.PreferenceCategory>
 
     <androidx.preference.PreferenceCategory
+        android:title="@string/settings_appearance">
+
+        <androidx.preference.Preference
+            android:key="settings_disguise"
+            android:title="@string/settings_disguise"
+            android:summary="@string/settings_disguise_desc" />
+
+    </androidx.preference.PreferenceCategory>
+
+    <androidx.preference.PreferenceCategory
         android:title="@string/settings_updates">
 
         <androidx.preference.Preference

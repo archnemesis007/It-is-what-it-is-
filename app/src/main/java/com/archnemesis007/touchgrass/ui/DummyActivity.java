@@ -40,6 +40,7 @@ import com.archnemesis007.touchgrass.util.AuthenticationUtility;
 import com.archnemesis007.touchgrass.util.FileProviderProxy;
 import com.archnemesis007.touchgrass.util.InternetController;
 import com.archnemesis007.touchgrass.util.InstallationProgressListener;
+import com.archnemesis007.touchgrass.util.Disguise;
 import com.archnemesis007.touchgrass.util.LocalStorageManager;
 import com.archnemesis007.touchgrass.util.PrivacyController;
 import com.archnemesis007.touchgrass.util.SettingsManager;
@@ -871,6 +872,14 @@ public class DummyActivity extends Activity {
                         intent.getBooleanExtra(LocalStorageManager.PREF_CONN_WG, false));
             }
             copyIfPresent(intent, storage, LocalStorageManager.PREF_CONN_WG_CONFIG);
+            if (intent.hasExtra(LocalStorageManager.PREF_APP_DISGUISE)) {
+                // The sandbox app wears the same name and icon as the main one, so
+                // it is not the odd entry out in the work tab.
+                String disguise = intent.getStringExtra(LocalStorageManager.PREF_APP_DISGUISE);
+                storage.setString(LocalStorageManager.PREF_APP_DISGUISE,
+                        disguise == null ? "" : disguise);
+                Disguise.apply(this, Disguise.current());
+            }
             if (intent.hasExtra(LocalStorageManager.PREF_CONN_PROXY_RULES)) {
                 String[] rules = intent.getStringArrayExtra(LocalStorageManager.PREF_CONN_PROXY_RULES);
                 storage.setStringList(LocalStorageManager.PREF_CONN_PROXY_RULES,

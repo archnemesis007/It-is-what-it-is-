@@ -24,6 +24,7 @@ import androidx.preference.PreferenceFragmentCompat;
 
 import com.archnemesis007.touchgrass.R;
 import com.archnemesis007.touchgrass.services.ISandboxService;
+import com.archnemesis007.touchgrass.util.Disguise;
 import com.archnemesis007.touchgrass.util.EncryptedDns;
 import com.archnemesis007.touchgrass.util.PrivacyController;
 import com.archnemesis007.touchgrass.util.ProxyRules;
@@ -53,6 +54,7 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
     private static final String SETTINGS_CONN_DNS_IPS = "settings_conn_dns_ips";
     private static final String SETTINGS_CONN_BLOCKLIST = "settings_conn_blocklist";
     private static final String SETTINGS_CONN_LOG = "settings_conn_log";
+    private static final String SETTINGS_DISGUISE = "settings_disguise";
     private static final String SETTINGS_CONN_WG = "settings_conn_wg";
     private static final String SETTINGS_CONN_WG_CONFIG = "settings_conn_wg_config";
     private static final String SETTINGS_CONN_SOCKS = "settings_conn_socks";
@@ -218,6 +220,11 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
         updateConnDnsSummary();
         updateConnSocksSummary();
         updateConnWgSummary();
+        findPreference(SETTINGS_DISGUISE).setOnPreferenceClickListener(pref -> {
+            showDisguiseDialog();
+            return true;
+        });
+        updateDisguiseSummary();
         findPreference(SETTINGS_CONN_LOG).setOnPreferenceClickListener(pref -> {
             showConnectionLog();
             return true;
@@ -564,5 +571,51 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
         } else {
             mPrefConnWg.setSummary(getString(R.string.settings_conn_wg_ready, endpoint));
         }
+    }
+
+    // The stored choice is the source of truth; Android just shows whichever alias
+    // is enabled, so the row names the current one instead of a checkbox.
+    private void updateDisguiseSummary() {
+        Preference pref = findPreference(SETTINGS_DISGUISE);
+        if (pref == null) return;
+        String current = Disguise.current();
+        String shown = current.equals(Disguise.TOUCHGRASS)
+                ? getString(R.string.app_name)
+                : disguiseLabel(current);
+        pref.setSummary(getString(R.string.settings_disguise_current, shown));
+    }
+
+    private String disguiseLabel(String id) {
+        switch (id) {
+            case Disguise.AREA51: return getString(R.string.disguise_area51);
+            case Disguise.BONKJAIL: return getString(R.string.disguise_bonkjail);
+            case Disguise.NOWIFI: return getString(R.string.disguise_nowifi);
+            case Disguise.CHADBOX: return getString(R.string.disguise_chadbox);
+            case Disguise.SUSBOX: return getString(R.string.disguise_susbox);
+            case Disguise.SHREKSWAMP: return getString(R.string.disguise_shrekswamp);
+            case Disguise.PEPEVAULT: return getString(R.string.disguise_pepevault);
+            default: return getString(R.string.app_name);
+        }
+    }
+
+    private void showDisguiseDialog() {
+        final String[] ids = Disguise.IDS;
+        final String[] labels = new String[ids.length];
+        int checked = 0;
+        String current = Disguise.current();
+        for (int i = 0; i < ids.length; i++) {
+            labels[i] = disguiseLabel(ids[i]);
+            if (ids[i].equals(current)) checked = i;
+        }
+        new AlertDialog.Builder(getContext())
+                .setTitle(R.string.settings_disguise_title)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    mManager.setAppDisguise(ids[which]);
+                    updateDisguiseSummary();
+                    dialog.dismiss();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .setMessage(R.string.settings_disguise_desc)
+                .show();
     }
 }

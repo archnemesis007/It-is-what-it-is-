@@ -39,6 +39,7 @@ public class LocalStorageManager {
     public static final String PREF_CONN_PROXY_RULES = "connection_proxy_rules";
     public static final String PREF_CONN_WG = "connection_wireguard";
     public static final String PREF_CONN_WG_CONFIG = "connection_wireguard_config";
+    public static final String PREF_APP_DISGUISE = "app_disguise";
 
     private static final String LIST_DIVIDER = ",";
 
