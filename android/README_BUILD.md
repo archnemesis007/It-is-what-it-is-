@@ -1,6 +1,6 @@
-# All Is Well — S1 spike build & test
+# Lucifer — S1 spike build & test
 
-Package: `com.archnemesis007.alliswell` · Fully standalone (engine on-device) · No server.
+Package: `com.archnemesis007.lucifer` · Fully standalone (engine on-device) · No server.
 
 ## What S1 is
 
@@ -12,9 +12,9 @@ Package: `com.archnemesis007.alliswell` · Fully standalone (engine on-device) �
 ## Easiest way: GitHub Actions APK (no Android Studio needed)
 
 1. Push/open this repo branch → **Actions** tab → workflow **S1 spike APK**.
-2. Open the latest successful run → download artifact `alliswell-s1-spike-debug-apk` (a zip).
+2. Open the latest successful run → download artifact `lucifer-s1-spike-debug-apk` (a zip).
 3. Unzip → install `app-debug.apk` on your phone (allow install from browser/files if asked).
-4. Open **All Is Well** → tap **Analyze** (sample YouTube link is pre-filled when empty).
+4. Open **Lucifer** → tap **Analyze** (sample YouTube link is pre-filled when empty).
 5. **Pass:** Picker shows the real video title + a format list. Also try Settings → **Update engine**.
 6. **Fail:** note the exact error text on the Home screen and tell the agent. Do not uninstall yet if asked.
 

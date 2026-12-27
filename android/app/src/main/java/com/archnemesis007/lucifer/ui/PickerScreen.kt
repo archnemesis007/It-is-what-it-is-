@@ -1,4 +1,4 @@
-package com.archnemesis007.alliswell.ui
+package com.archnemesis007.lucifer.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -20,8 +20,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.archnemesis007.alliswell.engine.MediaInfo
-import com.archnemesis007.alliswell.ui.theme.AccentGradient
+import com.archnemesis007.lucifer.engine.MediaInfo
+import com.archnemesis007.lucifer.ui.theme.AccentGradient
 
 @Composable
 fun PickerScreen(media: MediaInfo?, onBack: () -> Unit) {

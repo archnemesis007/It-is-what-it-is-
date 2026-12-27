@@ -1,4 +1,4 @@
-package com.archnemesis007.alliswell.ui
+package com.archnemesis007.lucifer.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer

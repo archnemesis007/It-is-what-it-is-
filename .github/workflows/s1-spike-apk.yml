@@ -52,6 +52,6 @@ jobs:
       - name: Upload spike APK
         uses: actions/upload-artifact@v4
         with:
-          name: alliswell-s1-spike-debug-apk
+          name: lucifer-s1-spike-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error

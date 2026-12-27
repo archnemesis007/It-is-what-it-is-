@@ -12,10 +12,10 @@
 
 ## App identity (locked by owner)
 
-- **Display name:** All Is Well
-- **Package / applicationId:** `com.archnemesis007.alliswell`
-- **Kotlin root package:** `com.archnemesis007.alliswell` (sub-packages: `.ui`, `.engine`, `.data`, `.download`)
-- Gradle `namespace` and `applicationId` must both be exactly `com.archnemesis007.alliswell`.
+- **Display name:** Lucifer
+- **Package / applicationId:** `com.archnemesis007.lucifer`
+- **Kotlin root package:** `com.archnemesis007.lucifer` (sub-packages: `.ui`, `.engine`, `.data`, `.download`)
+- Gradle `namespace` and `applicationId` must both be exactly `com.archnemesis007.lucifer`.
 - **Launcher icon:** `assets/app-icon-dark.png` (dark, default) · `assets/app-icon.png` (light) · `assets/logo.png` (in-app use)
 
 ---
@@ -39,7 +39,7 @@ own polished experience (Seal's UX was explicitly rejected).
 
 ```mermaid
 flowchart TB
-    SHARE[Share → All Is Well / Paste URL] --> UI[Compose UI<br/>Home · Preview · Picker · History]
+    SHARE[Share → Lucifer / Paste URL] --> UI[Compose UI<br/>Home · Preview · Picker · History]
     UI --> DET[Detector<br/>classify URL type]
     DET --> YT[yt-dlp Engine<br/>youtubedl-android]
     DET --> DIR[Direct Engine<br/>OkHttp: file/HLS probe]
@@ -164,10 +164,10 @@ all-type-downloader/
 ├── android/
 │   ├── app/build.gradle.kts        ← deps: compose, youtubedl-android (pinned), media3, coil, room…
 │   └── src/main/
-│       ├── java/com/archnemesis007/alliswell/ui/            ← Home, PreviewPicker, History, Settings, Onboarding
-│       ├── java/com/archnemesis007/alliswell/engine/        ← Extractor interface, yt-dlp wrapper, direct engine, detector
-│       ├── java/com/archnemesis007/alliswell/download/      ← foreground service, notification, MediaStore saver
-│       └── java/com/archnemesis007/alliswell/data/          ← Room DB, DataStore, cookies vault
+│       ├── java/com/archnemesis007/lucifer/ui/            ← Home, PreviewPicker, History, Settings, Onboarding
+│       ├── java/com/archnemesis007/lucifer/engine/        ← Extractor interface, yt-dlp wrapper, direct engine, detector
+│       ├── java/com/archnemesis007/lucifer/download/      ← foreground service, notification, MediaStore saver
+│       └── java/com/archnemesis007/lucifer/data/          ← Room DB, DataStore, cookies vault
 ├── docs/ (this guide set)
 ├── LICENSE                         ← GPL-3.0 (see §6.1) + THIRD_PARTY_NOTICES.md (Phase 1)
 └── README.md
@@ -178,7 +178,7 @@ all-type-downloader/
 ## 11. Updates, storage, security — owner rules (locked)
 
 ### Updates without data loss
-- **Same package** (`com.archnemesis007.alliswell`) + **same signing key** + higher `versionCode`
+- **Same package** (`com.archnemesis007.lucifer`) + **same signing key** + higher `versionCode`
   = Android updates the app in place. Room history, settings/presets, and the encrypted
   cookies vault carry over. Files in the selected folder (MediaStore/public) are **never touched** by updates.
 - Database changes ship with **Room migrations** and an upgrade test (S7: install old version →
@@ -189,7 +189,7 @@ all-type-downloader/
   data would not). Keystore is backed up offline by the owner, never in the repo (already gitignored).
 
 ### Storage rules — selected folder only, no unnecessary growth
-- **Finished files go ONLY to the user-selected folder** (default `Gallery/AllIsWell`-style
+- **Finished files go ONLY to the user-selected folder** (default `Gallery/Lucifer`-style
   MediaStore folders; user can change it anytime via the system folder picker, SAF).
   No second copy in app-private storage, no server copy (standalone).
 - During a download/merge, temporary work files may exist briefly in cache — they are

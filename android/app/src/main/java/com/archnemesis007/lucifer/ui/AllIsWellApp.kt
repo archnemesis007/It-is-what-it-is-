@@ -1,4 +1,4 @@
-package com.archnemesis007.alliswell.ui
+package com.archnemesis007.lucifer.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
@@ -14,8 +14,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import com.archnemesis007.alliswell.engine.MediaInfo
-import com.archnemesis007.alliswell.engine.YtDlpEngine
+import com.archnemesis007.lucifer.engine.MediaInfo
+import com.archnemesis007.lucifer.engine.YtDlpEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -23,7 +23,7 @@ import kotlinx.coroutines.withContext
 private enum class Screen { HOME, DOWNLOAD, HISTORY, SETTINGS, PICKER }
 
 @Composable
-fun AllIsWellApp(initialUrl: String?) {
+fun LuciferApp(initialUrl: String?) {
     var screen by remember { mutableStateOf(Screen.HOME) }
     var media by remember { mutableStateOf<MediaInfo?>(null) }
     var analyzing by remember { mutableStateOf(false) }

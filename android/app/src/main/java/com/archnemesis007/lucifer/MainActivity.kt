@@ -1,12 +1,12 @@
-package com.archnemesis007.alliswell
+package com.archnemesis007.lucifer
 
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import com.archnemesis007.alliswell.engine.YtDlpEngine
-import com.archnemesis007.alliswell.ui.AllIsWellApp
-import com.archnemesis007.alliswell.ui.theme.AllIsWellTheme
+import com.archnemesis007.lucifer.engine.YtDlpEngine
+import com.archnemesis007.lucifer.ui.LuciferApp
+import com.archnemesis007.lucifer.ui.theme.LuciferTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -20,8 +20,8 @@ class MainActivity : ComponentActivity() {
             ?.trim()
 
         setContent {
-            AllIsWellTheme {
-                AllIsWellApp(initialUrl = sharedUrl)
+            LuciferTheme {
+                LuciferApp(initialUrl = sharedUrl)
             }
         }
     }

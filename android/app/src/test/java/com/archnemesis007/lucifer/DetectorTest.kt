@@ -1,7 +1,7 @@
-package com.archnemesis007.alliswell
+package com.archnemesis007.lucifer
 
-import com.archnemesis007.alliswell.engine.Detector
-import com.archnemesis007.alliswell.engine.LinkKind
+import com.archnemesis007.lucifer.engine.Detector
+import com.archnemesis007.lucifer.engine.LinkKind
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

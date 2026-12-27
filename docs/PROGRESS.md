@@ -1,6 +1,6 @@
-# Progress — All Is Well (standalone Android)
+# Progress — Lucifer (standalone Android)
 
-Package: `com.archnemesis007.alliswell` · Design: Premium Dark (`POLISHED_DESIGN.md`) · Plan: `ANDROID_PLAN.md`
+Package: `com.archnemesis007.lucifer` · Design: Premium Dark (`POLISHED_DESIGN.md`) · Plan: `ANDROID_PLAN.md`
 
 | Phase | What | Status |
 |-------|------|--------|
@@ -17,9 +17,9 @@ Package: `com.archnemesis007.alliswell` · Design: Premium Dark (`POLISHED_DESIG
 
 ## S1 spike — how to run it (owner, ~5 minutes)
 
-1. Open the successful run: https://github.com/archnemesis007/It-is-what-it-is-/actions/runs/51964995495 → scroll to **Artifacts** → download `alliswell-s1-spike-debug-apk` (zip).
+1. Open the successful run: https://github.com/archnemesis007/It-is-what-it-is-/actions/runs/51964995495 → scroll to **Artifacts** → download `lucifer-s1-spike-debug-apk` (zip).
 2. Unzip, install the APK on your Android phone.
-3. Open **All Is Well** → **Analyze** → Picker must show real title + formats.
+3. Open **Lucifer** → **Analyze** → Picker must show real title + formats.
 4. Settings → confirm engine version shown → try **Update engine**.
 5. Reply to the agent with pass, or the exact error + phone model.
 

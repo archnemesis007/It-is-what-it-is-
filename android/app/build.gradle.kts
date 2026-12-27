@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.archnemesis007.alliswell"
+    namespace = "com.archnemesis007.lucifer"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.archnemesis007.alliswell"
+        applicationId = "com.archnemesis007.lucifer"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

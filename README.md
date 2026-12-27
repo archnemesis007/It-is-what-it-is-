@@ -4,7 +4,7 @@
 > exactly how to build an *"all-type downloader"* app — paste any link,
 > detect what it is, show available formats, and download it.
 
-**App identity:** All Is Well · package `com.archnemesis007.alliswell` · fully standalone Android app (see `docs/ANDROID_PLAN.md`).
+**App identity:** Lucifer · package `com.archnemesis007.lucifer` · fully standalone Android app (see `docs/ANDROID_PLAN.md`).
 
 **"All-type" means one app that handles many kinds of links:**
 

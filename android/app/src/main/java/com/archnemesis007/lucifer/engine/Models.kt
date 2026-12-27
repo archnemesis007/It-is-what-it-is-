@@ -1,4 +1,4 @@
-package com.archnemesis007.alliswell.engine
+package com.archnemesis007.lucifer.engine
 
 // Core models shared by every extractor (docs/WORKFLOW_GUIDE.md §6, in Kotlin).
 data class FormatInfo(

@@ -1,4 +1,4 @@
-package com.archnemesis007.alliswell.ui
+package com.archnemesis007.lucifer.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -27,7 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.archnemesis007.alliswell.ui.theme.AccentGradient
+import com.archnemesis007.lucifer.ui.theme.AccentGradient
 
 const val SAMPLE_URL = "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
 
@@ -94,7 +94,7 @@ fun HomeScreen(
         Spacer(Modifier.height(14.dp))
         Card(modifier = Modifier.fillMaxWidth()) {
             Text(
-                "Share → All Is Well from any app",
+                "Share → Lucifer from any app",
                 modifier = Modifier.padding(16.dp),
                 style = MaterialTheme.typography.bodyMedium,
             )

@@ -1,4 +1,4 @@
-package com.archnemesis007.alliswell.ui.theme
+package com.archnemesis007.lucifer.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -51,7 +51,7 @@ private val AppShapes = Shapes(
 )
 
 @Composable
-fun AllIsWellTheme(
+fun LuciferTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
