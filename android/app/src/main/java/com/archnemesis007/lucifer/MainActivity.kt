@@ -11,8 +11,9 @@ import com.archnemesis007.lucifer.ui.theme.LuciferTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // S1 spike: initialize the on-device engine early; failure here is the spike result to report.
-        YtDlpEngine.init(applicationContext)
+        // Warm up the engine in the background (never block the main thread).
+        // If the user taps Analyze first, extractReady() retries init on IO.
+        Thread { YtDlpEngine.init(applicationContext) }.start()
 
         val sharedUrl = intent
             ?.takeIf { it.action == Intent.ACTION_SEND }

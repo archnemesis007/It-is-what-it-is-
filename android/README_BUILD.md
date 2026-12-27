@@ -13,7 +13,7 @@ Package: `com.archnemesis007.lucifer` · Fully standalone (engine on-device) · 
 
 1. Push/open this repo branch → **Actions** tab → workflow **S1 spike APK**.
 2. Open the latest successful run → download artifact `lucifer-s1-spike-debug-apk` (a zip).
-3. Unzip → install `app-debug.apk` on your phone (allow install from browser/files if asked).
+3. Unzip → install `app-arm64-v8a-debug.apk` on your phone (allow install from browser/files if asked).
 4. Open **Lucifer** → tap **Analyze** (sample YouTube link is pre-filled when empty).
 5. **Pass:** Picker shows the real video title + a format list. Also try Settings → **Update engine**.
 6. **Fail:** note the exact error text on the Home screen and tell the agent. Do not uninstall yet if asked.
@@ -26,9 +26,19 @@ Prerequisites: JDK 17, Android SDK platform 35 + build-tools 35.
 cd android
 gradle wrapper --gradle-version 8.9   # once, generates gradlew (or open in Android Studio)
 ./gradlew assembleDebug
-# APK: app/build/outputs/apk/debug/app-debug.apk
+# APK: app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
 ./gradlew testDebugUnitTest           # JVM unit tests (Detector)
 ```
+
+## Optimizations (applied; first build only on owner request)
+
+- **ABI split, arm64-v8a only** — one small APK instead of a ~130 MB universal APK (Python/yt-dlp/ffmpeg native libs per ABI were the size).
+- **Release shrink** — R8 minify + resource shrinking on release builds; debug spike builds stay unminified for safe testing.
+- **Lazy format list** — Picker composes only visible format cards (a link can return 30–60 formats).
+- **Cached engine version + background init** — no native/Python call during UI recomposition; engine warms up off the main thread.
+- **Leaner build** — removed unused Compose `ui-tooling-preview`; Gradle parallel/cache/incremental on.
+
+Your phone must be arm64 (almost every Android phone since ~2018). If install says "not compatible", tell the agent your phone model.
 
 ## Pass / fail criteria (spike gate)
 

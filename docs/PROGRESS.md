@@ -24,3 +24,5 @@ Package: `com.archnemesis007.lucifer` · Design: Premium Dark (`POLISHED_DESIGN.
 5. Reply to the agent with pass, or the exact error + phone model.
 
 Details: `android/README_BUILD.md`.
+
+**Optimizations pushed (not compiled — owner rule):** arm64-only APK splits, release R8 shrink, lazy format list, cached engine version, background engine init, leaner Gradle build. Next build only on owner request.

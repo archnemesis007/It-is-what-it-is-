@@ -27,6 +27,11 @@ object YtDlpEngine {
     var initError: String? = null
         private set
 
+    // Cached after init: version() is read during composition (Settings),
+    // so it must never call into native/Python on the main thread per frame.
+    @Volatile
+    private var cachedVersion: String? = null
+
     @Synchronized
     fun init(context: Context): Boolean {
         if (initialized) return true
@@ -34,11 +39,17 @@ object YtDlpEngine {
             YoutubeDL.getInstance().init(context.applicationContext)
             initialized = true
             initError = null
-            Log.i(TAG, "engine init OK, yt-dlp ${version(context)}")
+            cachedVersion = try {
+                YoutubeDL.getInstance().version(context) ?: "unknown"
+            } catch (t: Throwable) {
+                "unknown"
+            }
+            Log.i(TAG, "engine init OK, yt-dlp $cachedVersion")
             true
         } catch (t: Throwable) {
             // Throwable, not just Exception: native-load failures are Errors.
             initialized = false
+            cachedVersion = null
             initError = "${t.javaClass.simpleName}: ${t.message ?: "no message"}"
             Log.e(TAG, "engine init failed", t)
             false
@@ -46,6 +57,7 @@ object YtDlpEngine {
     }
 
     fun version(context: Context): String {
+        cachedVersion?.let { return it }
         return try {
             YoutubeDL.getInstance().version(context) ?: "unknown"
         } catch (t: Throwable) {

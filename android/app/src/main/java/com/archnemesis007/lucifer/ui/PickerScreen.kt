@@ -3,13 +3,15 @@ package com.archnemesis007.lucifer.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -34,36 +36,49 @@ fun PickerScreen(media: MediaInfo?, onBack: () -> Unit) {
         return
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
+    // LazyColumn: YouTube can return 30-60 formats. A scrollable Column would
+    // compose every card at once; LazyColumn composes only the visible ones.
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp),
     ) {
-        TextButton(onClick = onBack) { Text("← Back") }
-        Spacer(Modifier.height(8.dp))
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(180.dp)
-                .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.large),
-        ) {
-            Text(
-                media.extractor,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(16.dp),
-            )
+        item {
+            TextButton(onClick = onBack) { Text("← Back") }
         }
-        Spacer(Modifier.height(16.dp))
-        Text(media.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        media.uploader?.let {
-            Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        item { Spacer(Modifier.height(8.dp)) }
+        item {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(180.dp)
+                    .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.large),
+            ) {
+                Text(
+                    media.extractor,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(16.dp),
+                )
+            }
         }
-        Spacer(Modifier.height(18.dp))
-        Text("Choose format", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(10.dp))
-        media.formats.forEach { f ->
+        item { Spacer(Modifier.height(16.dp)) }
+        item {
+            Text(media.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        }
+        media.uploader?.let { uploader ->
+            item {
+                Text(uploader, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        item { Spacer(Modifier.height(18.dp)) }
+        item {
+            Text("Choose format", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        }
+        item { Spacer(Modifier.height(10.dp)) }
+        items(
+            items = media.formats,
+            key = { f -> "${f.formatId}|${f.label}|${f.ext}|${f.resolution}|${f.kind}|${f.fileSize}" },
+        ) { f ->
             Card(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
                 Column(Modifier.padding(16.dp)) {
                     Text("${f.label} · ${f.ext}", fontWeight = FontWeight.Bold)
@@ -75,24 +90,28 @@ fun PickerScreen(media: MediaInfo?, onBack: () -> Unit) {
                 }
             }
         }
-        Spacer(Modifier.height(8.dp))
-        Button(
-            onClick = { },
-            enabled = false,
-            shape = CircleShape,
-            colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(AccentGradient, CircleShape),
-        ) {
-            Text("Download arrives in S4", fontWeight = FontWeight.Bold)
+        item {
+            Column {
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    onClick = { },
+                    enabled = false,
+                    shape = CircleShape,
+                    colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(AccentGradient, CircleShape),
+                ) {
+                    Text("Download arrives in S4", fontWeight = FontWeight.Bold)
+                }
+                Text(
+                    "Spike result only — if formats are listed above, the on-device engine works.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+            }
         }
-        Text(
-            "Spike result only — if formats are listed above, the on-device engine works.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 12.dp),
-        )
     }
 }
 

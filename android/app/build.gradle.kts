@@ -16,9 +16,23 @@ android {
         versionName = "0.1.0-s1"
     }
 
+    // ABI splits: ship one APK per ABI instead of one universal APK.
+    // arm64-v8a only (design lock: arm64 primary) -> spike APK ~130 MB -> ~35 MB.
+    splits {
+        abi {
+            enable = true
+            reset()
+            include("arm64-v8a")
+            isUniversalApk = false
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8 code shrinking + resource shrinking for release builds.
+            // Debug (spike) builds stay unminified for safe phone testing.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -37,7 +51,18 @@ android {
     }
     packaging {
         resources {
-            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += listOf(
+                "/META-INF/{AL2.0,LGPL2.1}",
+                "/META-INF/DEPENDENCIES",
+                "META-INF/LICENSE",
+                "META-INF/LICENSE.txt",
+                "META-INF/NOTICE",
+                "META-INF/NOTICE.txt",
+            )
+        }
+        jniLibs {
+            // Page-aligned uncompressed native libs: faster load, 16 KB page-size ready.
+            useLegacyPackaging = false
         }
     }
 }
@@ -52,7 +77,6 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
-    implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
 
     // On-device yt-dlp engine (S1 spike pin — JunkFood02 fork, Maven Central).
