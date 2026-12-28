@@ -31,7 +31,10 @@ object DirectProbe {
 
         var conn = open(url, head = true)
         var code = conn.responseCode
-        if (code == HttpURLConnection.HTTP_NOT_IMPLEMENTED || code == HttpURLConnection.HTTP_BAD_METHOD) {
+        if (code == HttpURLConnection.HTTP_NOT_IMPLEMENTED ||
+            code == HttpURLConnection.HTTP_BAD_METHOD ||
+            code == HttpURLConnection.HTTP_FORBIDDEN
+        ) {
             conn.disconnect()
             conn = open(url, head = false, range = true)
             code = conn.responseCode
