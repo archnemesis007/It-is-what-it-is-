@@ -4,6 +4,9 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import com.archnemesis007.lucifer.engine.YtDlpEngine
 import com.archnemesis007.lucifer.ui.LuciferApp
 import com.archnemesis007.lucifer.ui.theme.LuciferTheme
@@ -21,8 +24,14 @@ class MainActivity : ComponentActivity() {
             ?.trim()
 
         setContent {
-            LuciferTheme {
-                LuciferApp(initialUrl = sharedUrl)
+            // Owner preference (2026-12-27): UI slightly zoomed out (85%) so more fits per screen.
+            val baseDensity = LocalDensity.current
+            CompositionLocalProvider(
+                LocalDensity provides Density(baseDensity.density * 0.85f, baseDensity.fontScale)
+            ) {
+                LuciferTheme {
+                    LuciferApp(initialUrl = sharedUrl)
+                }
             }
         }
     }
