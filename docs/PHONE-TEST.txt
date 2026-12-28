@@ -1,5 +1,5 @@
 SEAMLESS: PHONE TEST
-For version 0.1.18. One complete test of the app as it is now.
+For version 0.1.19. One complete test of the app as it is now.
 Takes about 30 minutes. This replaces all the older test files.
 New in 0.1.14: dark mode follows your phone's light/dark setting, a
 Settings screen (gear on the home screen) with app size and photo
@@ -13,6 +13,8 @@ New in 0.1.17: four templates from your screenshots (50 now):
 Torn pages, Torn story, Big moment and Pinned print.
 New in 0.1.18: tidier home screen. The big canvas-library plan
 is written up in ROADMAP.md steps 30 to 36.
+New in 0.1.19: the sticky home header now parks below the phone's
+status bar when you scroll; it used to slide under the clock.
 
 HOW TO USE THIS
 - Put Y (works), N (broken) or S (works but slow) in each [ ].
@@ -32,7 +34,7 @@ Phone and Android version (optional):
     Studio once seamless works, as you made nothing in it.)
 [y] The icon is the purple-pink-orange logo, named "seamless"
 [y] The home screen heading says "seamless" (lowercase, on purpose)
-[y] Scroll to the bottom of the home screen: it says Version 0.1.18
+[y] Scroll to the bottom of the home screen: it says Version 0.1.19
 [y] Nothing is hidden behind the clock, camera hole or bottom bar
 
 2. MAKE A CAROUSEL
@@ -99,6 +101,7 @@ Phone and Android version (optional):
     before you reach them, and scrolling does not stutter.
     Any you would remove?
 [ ] Home screen: the header stays at the top when you scroll,
+    below the clock and battery (not under them),
     Drafts and Templates show counts, draft cards sit in boxes,
     and with no drafts the box offers "Start your first carousel"
     and "Browse templates". Does it look tidier?
