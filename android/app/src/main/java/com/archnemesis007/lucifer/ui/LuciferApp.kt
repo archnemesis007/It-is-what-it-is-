@@ -19,6 +19,7 @@ import com.archnemesis007.lucifer.BuildConfig
 import com.archnemesis007.lucifer.engine.DirectProbe
 import com.archnemesis007.lucifer.engine.Detector
 import com.archnemesis007.lucifer.engine.LinkKind
+import com.archnemesis007.lucifer.download.DownloadQueue
 import com.archnemesis007.lucifer.engine.MediaInfo
 import com.archnemesis007.lucifer.engine.YtDlpEngine
 import kotlinx.coroutines.Dispatchers
@@ -137,10 +138,10 @@ fun LuciferApp(initialUrl: String?) {
                 Screen.PICKER -> PickerScreen(
                     media = media,
                     onBack = { screen = Screen.HOME },
+                    onDownloadStarted = { screen = Screen.DOWNLOAD },
                 )
-                Screen.DOWNLOAD -> PlaceholderScreen(
-                    "Download",
-                    "No active download.\nQueue manager arrives in S4.",
+                Screen.DOWNLOAD -> DownloadScreen(
+                    onCancel = { id -> DownloadQueue.cancel(id) },
                 )
                 Screen.HISTORY -> PlaceholderScreen(
                     "History",

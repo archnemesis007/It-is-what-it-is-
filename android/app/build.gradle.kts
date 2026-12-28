@@ -12,8 +12,8 @@ android {
         applicationId = "com.archnemesis007.lucifer"
         minSdk = 26
         targetSdk = 35
-        versionCode = 11 // bump every spike build (stable signing key arrives at S8/S9)
-        versionName = "0.3.1-s3"
+        versionCode = 12 // bump every spike build (stable signing key arrives at S8/S9)
+        versionName = "0.4.0-s4"
     }
 
     // ABI splits: ship one APK per ABI instead of one universal APK.

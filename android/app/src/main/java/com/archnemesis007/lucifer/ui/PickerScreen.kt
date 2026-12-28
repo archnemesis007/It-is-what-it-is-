@@ -1,6 +1,14 @@
 package com.archnemesis007.lucifer.ui
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,14 +27,29 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import com.archnemesis007.lucifer.download.DownloadItem
+import com.archnemesis007.lucifer.download.DownloadQueue
+import com.archnemesis007.lucifer.download.DownloadService
 import com.archnemesis007.lucifer.engine.MediaInfo
+import java.util.UUID
 import com.archnemesis007.lucifer.ui.theme.AccentGradient
 
 @Composable
-fun PickerScreen(media: MediaInfo?, onBack: () -> Unit) {
+fun PickerScreen(media: MediaInfo?, onBack: () -> Unit, onDownloadStarted: () -> Unit = {}) {
+    var selectedFormatId by remember(media?.sourceUrl) {
+        mutableStateOf(media?.recommendedFormatId ?: media?.formats?.firstOrNull()?.formatId ?: "")
+    }
+    val context = LocalContext.current
+    val notifyPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     if (media == null) {
         Column(Modifier.padding(20.dp)) {
             TextButton(onClick = onBack) { Text("← Back") }
@@ -108,10 +131,19 @@ fun PickerScreen(media: MediaInfo?, onBack: () -> Unit) {
             items = media.formats,
             key = { f -> "${f.formatId}|${f.label}|${f.ext}|${f.resolution}|${f.kind}|${f.fileSize}" },
         ) { f ->
-            Card(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
+            val selected = f.formatId == selectedFormatId
+            Card(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp).clickable { selectedFormatId = f.formatId },
+                border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+            ) {
                 Column(Modifier.padding(16.dp)) {
                     Text(
-                        listOf(f.label, f.ext, if (f.formatId == media.recommendedFormatId) "Recommended" else "")
+                        listOf(
+                            f.label,
+                            f.ext,
+                            if (f.formatId == media.recommendedFormatId) "Recommended" else "",
+                            if (selected) "Selected" else "",
+                        )
                             .filter { it.isNotBlank() }
                             .joinToString(" · "),
                         fontWeight = FontWeight.Bold,
@@ -128,18 +160,45 @@ fun PickerScreen(media: MediaInfo?, onBack: () -> Unit) {
             Column {
                 Spacer(Modifier.height(8.dp))
                 Button(
-                    onClick = { },
-                    enabled = false,
+                    onClick = {
+                        val format = media.formats.firstOrNull { it.formatId == selectedFormatId }
+                            ?: media.formats.firstOrNull()
+                        if (format != null) {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                            ) {
+                                notifyPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            }
+                            val isDirectFile = media.extractor == "Direct file" && !media.isPlaylist
+                            DownloadQueue.enqueue(
+                                DownloadItem(
+                                    id = UUID.randomUUID().toString(),
+                                    title = media.title,
+                                    url = media.sourceUrl,
+                                    formatId = if (isDirectFile) "" else format.formatId,
+                                    ext = format.ext,
+                                    kind = format.kind,
+                                    direct = isDirectFile,
+                                )
+                            )
+                            context.startForegroundService(Intent(context, DownloadService::class.java))
+                            onDownloadStarted()
+                        }
+                    },
+                    enabled = selectedFormatId.isNotBlank() && !media.isPlaylist,
                     shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(AccentGradient, CircleShape),
                 ) {
-                    Text("Download arrives in S4", fontWeight = FontWeight.Bold)
+                    Text(
+                        if (media.isPlaylist) "Download arrives in S4" else "Download",
+                        fontWeight = FontWeight.Bold,
+                    )
                 }
                 Text(
-                    "Spike result only — if formats are listed above, the on-device engine works.",
+                    "Saves to the Lucifer folder in Movies, Music, Pictures, or Downloads.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 12.dp),
