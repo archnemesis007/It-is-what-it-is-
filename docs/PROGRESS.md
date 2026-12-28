@@ -5,7 +5,7 @@ Package: `com.archnemesis007.lucifer` · Design: Premium Dark (`POLISHED_DESIGN.
 | Phase | What | Status |
 |-------|------|--------|
 | S0 | Scope: standalone Android, polished design, features reviewed | ✅ Done |
-| **S1** | **Spike + scaffold:** Android project created in `android/` (Kotlin/Compose, engine pinned `youtubedl-android 0.17.2`), CI builds debug APK | 🔨 Engine VERIFIED on device (build 5, run 52107101540): init ✅, Update engine ✅ DONE, yt-dlp subprocess + network ✅ — YouTube sample blocked by bot check (cookies/PO → S3/S6). Build 6 ✅ compiled (run 52135781181; v0.1.2-s1: non-YouTube sample link + friendly short errors) — build 10 phone test pending (covers builds 9–10; sample Analyze = spike pass) |
+| **S1** | **Spike + scaffold:** Android project created in `android/` (Kotlin/Compose, engine pinned `youtubedl-android 0.17.2`), CI builds debug APK | 🔨 Engine VERIFIED on device (build 5, run 52107101540): init ✅, Update engine ✅ DONE, yt-dlp subprocess + network ✅ — YouTube sample blocked by bot check (cookies/PO → S3/S6). Build 6 ✅ compiled (run 52135781181; v0.1.2-s1: non-YouTube sample link + friendly short errors) — build 11 phone test pending (probe chain + yt-dlp fallback; sample Analyze = spike pass) |
 | S2 | Direct-file engine + detector hardening | 🔨 Build 10 ✅ compiled (run 52232944978; v0.3.0-s3, ffmpeg deferred −17.4 MB ×2): detector hardening + direct probe + unit tests pass in CI; file download execution stays in S4 — **owner phone test pending (build 10)** |
 | S3 | yt-dlp extractor (formats, playlists, subtitles, missing states) | 🔨 Build 10 ✅ compiled (run 52232944978): --dump-single-json path (org.json) with legacy fallback, storyboard filter + sort + Recommended, subtitles list, playlist entries in Picker, richer error mapping — **owner phone test pending** |
 | S4 | Download manager (foreground service, queue, MediaStore save) | ⬜ |
@@ -17,7 +17,7 @@ Package: `com.archnemesis007.lucifer` · Design: Premium Dark (`POLISHED_DESIGN.
 
 ## S1 spike — how to run it (owner, ~5 minutes)
 
-1. Open the successful run: https://github.com/archnemesis007/It-is-what-it-is-/actions/runs/52232944978 → scroll to **Artifacts** → download `lucifer-s1-spike-debug-apk` (zip).
+1. Open the successful run: https://github.com/archnemesis007/It-is-what-it-is-/actions/runs/52234322028 → scroll to **Artifacts** → download `lucifer-s1-spike-debug-apk` (zip).
 2. Unzip, install `app-arm64-v8a-debug.apk` on your Android phone (package `com.archnemesis007.lucifer`, shows as **Lucifer**).
 3. Open **Lucifer** → **Analyze** → Picker must show real title + formats.
 4. Settings → confirm engine version shown → try **Update engine**.
@@ -31,4 +31,4 @@ Owner test device: Motorola Edge 60 Fusion · Android 16 (W1VC36H.14-20-19).
 
 Update installs: builds 1–7 each carry a different per-run debug signature (fresh GitHub VM keystore) → Android refuses update-over-install; uninstall + fresh install works (owner-confirmed). Sandbox token cannot write GitHub Actions secrets (403), so no stable spike key in CI yet: spike workflow = uninstall first (no data loss pre-S4). versionCode bumps every build from build 8; stable signing key at S8/S9.
 
-Storage on first launch (~40 MB user data, owner-observed): one-time engine unpack into noBackupFilesDir — Python stdlib tree extracted from libpython.zip.so (11.7 MB compressed in APK) + yt-dlp program file (3.0 MB). Fixed size, not growth-per-use; rebuilt only on engine/app update; self-heals after Clear storage (source files remain in APK). FFmpeg stays packed until S4 merging needs it. Installed app-size reads ~70 MB for the 43 MB APK because legacy packaging stores native libs twice (inside APK + extracted copies, ~29 MB: libpython.zip.so 11.7 MB + ffmpeg 17.4 MB). ffmpeg dep removed until S4 (−17.4 MB in both counts; extraction doesn't need it).
+Storage on first launch (~40 MB user data, owner-observed): one-time engine unpack into noBackupFilesDir — Python stdlib tree extracted from libpython.zip.so (11.7 MB compressed in APK) + yt-dlp program file (3.0 MB). Fixed size, not growth-per-use; rebuilt only on engine/app update; self-heals after Clear storage (source files remain in APK). FFmpeg stays packed until S4 merging needs it. Installed app-size reads ~70 MB for the 43 MB APK because legacy packaging stores native libs twice (inside APK + extracted copies, ~29 MB: libpython.zip.so 11.7 MB + ffmpeg 17.4 MB). ffmpeg dep removed until S4 (−17.4 MB in both counts; extraction doesn't need it). Device note: direct probes (HEAD/range GET) got HTTP 403 from both Google sample + W3C hosts on the Motorola/Android 16 network path (builds 9–10); build 11 adds plain-GET third try + yt-dlp fallback to decide probe-vs-network.
