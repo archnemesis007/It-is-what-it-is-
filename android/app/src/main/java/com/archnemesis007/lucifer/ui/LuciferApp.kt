@@ -14,6 +14,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import android.util.Log
 import com.archnemesis007.lucifer.BuildConfig
 import com.archnemesis007.lucifer.engine.DirectProbe
 import com.archnemesis007.lucifer.engine.Detector
@@ -74,8 +75,14 @@ fun LuciferApp(initialUrl: String?) {
             try {
                 val result = withContext(Dispatchers.IO) {
                     when (kind) {
-                        // Direct files/streams: fast probe, no yt-dlp spawn (S2).
-                        LinkKind.DIRECT_FILE, LinkKind.HLS -> DirectProbe.probe(clean)
+                        // Direct files/streams: fast probe first (S2); if the
+                        // server refuses every probe method, yt-dlp decides.
+                        LinkKind.DIRECT_FILE, LinkKind.HLS -> try {
+                            DirectProbe.probe(clean)
+                        } catch (e: Exception) {
+                            Log.w("LuciferApp", "direct probe failed, yt-dlp fallback", e)
+                            YtDlpEngine.extractReady(context.applicationContext, clean)
+                        }
                         else -> YtDlpEngine.extractReady(context.applicationContext, clean)
                     }
                 }

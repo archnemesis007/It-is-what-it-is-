@@ -39,6 +39,12 @@ object DirectProbe {
             conn = open(url, head = false, range = true)
             code = conn.responseCode
         }
+        if (code == HttpURLConnection.HTTP_FORBIDDEN) {
+            // Last try: plain GET, headers only (body never read).
+            conn.disconnect()
+            conn = open(url, head = false, range = false)
+            code = conn.responseCode
+        }
         try {
             if (code !in 200..299) throw IOException("HTTP $code")
             val contentType = conn.contentType
