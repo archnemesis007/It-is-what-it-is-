@@ -5,9 +5,9 @@ Package: `com.archnemesis007.lucifer` · Design: Premium Dark (`POLISHED_DESIGN.
 | Phase | What | Status |
 |-------|------|--------|
 | S0 | Scope: standalone Android, polished design, features reviewed | ✅ Done |
-| **S1** | **Spike + scaffold:** Android project created in `android/` (Kotlin/Compose, engine pinned `youtubedl-android 0.17.2`), CI builds debug APK | 🔨 Engine VERIFIED on device (build 5, run 52107101540): init ✅, Update engine ✅ DONE, yt-dlp subprocess + network ✅ — YouTube sample blocked by bot check (cookies/PO → S3/S6). Build 6 ✅ compiled (run 52135781181; v0.1.2-s1: non-YouTube sample link + friendly short errors) — build 9 phone test pending (probe GET-retry; sample Analyze = spike pass) |
-| S2 | Direct-file engine + detector hardening | 🔨 Build 8 ✅ compiled (run 52137864651; v0.2.0-s2, ffmpeg deferred −17.4 MB ×2): detector hardening + direct probe + unit tests pass in CI; file download execution stays in S4 — **owner phone test pending**. Owner phone currently on build 6 (0.1.2-s1) |
-| S3 | yt-dlp extractor (formats, playlists, subtitles, missing states) | 🔨 Code pushed (not compiled): --dump-single-json path (org.json) with legacy fallback, storyboard filter + sort + Recommended, subtitles list, playlist entries in Picker, richer error mapping — **build 10 only on owner request** |
+| **S1** | **Spike + scaffold:** Android project created in `android/` (Kotlin/Compose, engine pinned `youtubedl-android 0.17.2`), CI builds debug APK | 🔨 Engine VERIFIED on device (build 5, run 52107101540): init ✅, Update engine ✅ DONE, yt-dlp subprocess + network ✅ — YouTube sample blocked by bot check (cookies/PO → S3/S6). Build 6 ✅ compiled (run 52135781181; v0.1.2-s1: non-YouTube sample link + friendly short errors) — build 10 phone test pending (covers builds 9–10; sample Analyze = spike pass) |
+| S2 | Direct-file engine + detector hardening | 🔨 Build 10 ✅ compiled (run 52232944978; v0.3.0-s3, ffmpeg deferred −17.4 MB ×2): detector hardening + direct probe + unit tests pass in CI; file download execution stays in S4 — **owner phone test pending (build 10)** |
+| S3 | yt-dlp extractor (formats, playlists, subtitles, missing states) | 🔨 Build 10 ✅ compiled (run 52232944978): --dump-single-json path (org.json) with legacy fallback, storyboard filter + sort + Recommended, subtitles list, playlist entries in Picker, richer error mapping — **owner phone test pending** |
 | S4 | Download manager (foreground service, queue, MediaStore save) | ⬜ |
 | S5 | Polish pass (preview player, picker sheet, themes, onboarding) | ⬜ |
 | S6 | History (Room), batch, cookies vault, presets | ⬜ |
@@ -17,7 +17,7 @@ Package: `com.archnemesis007.lucifer` · Design: Premium Dark (`POLISHED_DESIGN.
 
 ## S1 spike — how to run it (owner, ~5 minutes)
 
-1. Open the successful run: https://github.com/archnemesis007/It-is-what-it-is-/actions/runs/52231677725 → scroll to **Artifacts** → download `lucifer-s1-spike-debug-apk` (zip).
+1. Open the successful run: https://github.com/archnemesis007/It-is-what-it-is-/actions/runs/52232944978 → scroll to **Artifacts** → download `lucifer-s1-spike-debug-apk` (zip).
 2. Unzip, install `app-arm64-v8a-debug.apk` on your Android phone (package `com.archnemesis007.lucifer`, shows as **Lucifer**).
 3. Open **Lucifer** → **Analyze** → Picker must show real title + formats.
 4. Settings → confirm engine version shown → try **Update engine**.
