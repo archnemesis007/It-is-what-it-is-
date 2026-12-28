@@ -3,6 +3,9 @@ package com.archnemesis007.lucifer.engine
 import android.content.Context
 import android.util.Log
 import com.yausername.youtubedl_android.YoutubeDL
+import com.yausername.youtubedl_android.YoutubeDLException
+import com.yausername.youtubedl_android.YoutubeDLRequest
+import org.json.JSONObject
 import java.io.File
 import java.util.zip.ZipFile
 
@@ -156,7 +159,20 @@ object YtDlpEngine {
     }
 
     fun extract(url: String): MediaInfo {
-        val info = YoutubeDL.getInstance().getInfo(url)
+        try {
+            return extractViaSingleJson(url)
+        } catch (e: YoutubeDLException) {
+            throw e // network/bot errors match on both paths — never run yt-dlp twice
+        } catch (t: Throwable) {
+            Log.w(TAG, "single-json extract failed, falling back to library mapping", t)
+        }
+        return extractLegacy(url)
+    }
+
+    private fun extractLegacy(url: String): MediaInfo {
+        val request = YoutubeDLRequest(url)
+        request.addOption("--no-playlist")
+        val info = YoutubeDL.getInstance().getInfo(request)
         val formats = info.formats.orEmpty().mapNotNull { f ->
             val id = f.formatId ?: return@mapNotNull null
             val label = when {
@@ -181,8 +197,10 @@ object YtDlpEngine {
                 resolution = if (f.width > 0 && f.height > 0) "${f.width}x${f.height}" else null,
                 fileSize = size,
                 kind = kind,
+                isMuxed = f.vcodec != null && f.vcodec != "none" && f.acodec != null && f.acodec != "none",
             )
         }
+        val sortedFormats = FormatSort.cleanAndSort(formats)
         return MediaInfo(
             sourceUrl = url,
             extractor = info.extractor ?: "yt-dlp",
@@ -190,9 +208,120 @@ object YtDlpEngine {
             thumbnail = info.thumbnail,
             durationSec = info.duration.takeIf { it > 0 },
             uploader = info.uploader,
-            isPlaylist = false, // playlist handling arrives in S3
+            isPlaylist = false,
             entryCount = null,
-            formats = formats,
+            formats = sortedFormats,
+            recommendedFormatId = FormatSort.recommendedId(sortedFormats),
+        )
+    }
+
+    /**
+     * Structured path: one --dump-single-json run parsed with org.json.
+     * Gives playlists + subtitles + requested formats, which the library's
+     * Jackson VideoInfo mapper drops (no entries/subtitles fields).
+     */
+    private fun extractViaSingleJson(url: String): MediaInfo {
+        val request = YoutubeDLRequest(url)
+        request.addOption("--dump-single-json")
+        request.addOption("--flat-playlist")
+        val response = YoutubeDL.getInstance().execute(request)
+        val root = JSONObject(response.out)
+
+        val entriesArray = root.optJSONArray("entries")
+        if (entriesArray != null) {
+            val entries = ArrayList<PlaylistEntryInfo>()
+            for (i in 0 until entriesArray.length()) {
+                val e = entriesArray.optJSONObject(i) ?: continue
+                val entryUrl = e.optString("webpage_url").ifBlank { e.optString("url") }
+                if (entryUrl.isBlank()) continue
+                entries.add(
+                    PlaylistEntryInfo(
+                        title = e.optString("title").ifBlank { entryUrl },
+                        url = entryUrl,
+                        durationSec = e.optInt("duration").takeIf { it > 0 },
+                    )
+                )
+            }
+            return MediaInfo(
+                sourceUrl = url,
+                extractor = root.optString("extractor").ifBlank { "yt-dlp" },
+                title = root.optString("title").ifBlank { "Playlist" },
+                thumbnail = root.optString("thumbnail").takeIf { it.isNotBlank() },
+                durationSec = null,
+                uploader = root.optString("uploader").takeIf { it.isNotBlank() },
+                isPlaylist = true,
+                entryCount = entries.size,
+                formats = emptyList(),
+                entries = entries,
+            )
+        }
+
+        val formats = ArrayList<FormatInfo>()
+        val formatsArray = root.optJSONArray("formats") ?: root.optJSONArray("requested_formats")
+        if (formatsArray != null) {
+            for (i in 0 until formatsArray.length()) {
+                val fo = formatsArray.optJSONObject(i) ?: continue
+                val id = fo.optString("format_id")
+                if (id.isBlank()) continue
+                val vcodec = fo.optString("vcodec")
+                val acodec = fo.optString("acodec")
+                val ext = fo.optString("ext")
+                val note = fo.optString("format_note")
+                if (ext.equals("mhtml", ignoreCase = true) || note.contains("storyboard", ignoreCase = true)) continue
+                val width = fo.optInt("width")
+                val height = fo.optInt("height")
+                val size = fo.optLong("filesize").takeIf { it > 0 }
+                    ?: fo.optLong("filesize_approx").takeIf { it > 0 }
+                val label = when {
+                    height > 0 -> "${height}p"
+                    note.isNotBlank() -> note
+                    fo.optString("format").isNotBlank() -> fo.optString("format")
+                    else -> id
+                }
+                formats.add(
+                    FormatInfo(
+                        formatId = id,
+                        label = label,
+                        ext = ext,
+                        resolution = if (width > 0 && height > 0) "${width}x${height}" else null,
+                        fileSize = size,
+                        kind = if (vcodec == "none") "audio" else "video",
+                        isMuxed = vcodec.isNotBlank() && vcodec != "none" && acodec.isNotBlank() && acodec != "none",
+                    )
+                )
+            }
+        }
+
+        val subtitles = ArrayList<SubtitleInfo>()
+        val subsObject = root.optJSONObject("subtitles")
+        if (subsObject != null) {
+            val langs = subsObject.keys()
+            while (langs.hasNext()) {
+                val lang = langs.next()
+                val first = subsObject.optJSONArray(lang)?.optJSONObject(0)
+                subtitles.add(
+                    SubtitleInfo(
+                        lang = lang,
+                        name = first?.optString("name")?.takeIf { it.isNotBlank() } ?: lang,
+                        ext = first?.optString("ext") ?: "",
+                    )
+                )
+            }
+        }
+
+        val sorted = FormatSort.cleanAndSort(formats)
+        return MediaInfo(
+            sourceUrl = url,
+            extractor = root.optString("extractor").ifBlank { "yt-dlp" },
+            title = root.optString("title").ifBlank { "Unknown title" },
+            thumbnail = root.optString("thumbnail").takeIf { it.isNotBlank() },
+            durationSec = root.optInt("duration").takeIf { it > 0 },
+            uploader = root.optString("uploader").takeIf { it.isNotBlank() },
+            isPlaylist = false,
+            entryCount = null,
+            formats = sorted,
+            subtitles = subtitles,
+            recommendedFormatId = FormatSort.recommendedId(sorted),
         )
     }
 

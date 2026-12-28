@@ -70,18 +70,52 @@ fun PickerScreen(media: MediaInfo?, onBack: () -> Unit) {
                 Text(uploader, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+        if (media.subtitles.isNotEmpty()) {
+            item {
+                Text(
+                    "Subtitles: " + media.subtitles.take(8).joinToString(", ") { it.lang },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         item { Spacer(Modifier.height(18.dp)) }
         item {
-            Text("Choose format", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(
+                if (media.isPlaylist) "Videos in playlist" else "Choose format",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
         }
         item { Spacer(Modifier.height(10.dp)) }
+        if (media.isPlaylist) {
+            items(items = media.entries, key = { e -> e.url + "|" + e.title }) { e ->
+                Card(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(e.title, fontWeight = FontWeight.Bold)
+                        e.durationSec?.let { d ->
+                            Text(
+                                "${d / 60}:${(d % 60).toString().padStart(2, '0')}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+        }
         items(
             items = media.formats,
             key = { f -> "${f.formatId}|${f.label}|${f.ext}|${f.resolution}|${f.kind}|${f.fileSize}" },
         ) { f ->
             Card(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
                 Column(Modifier.padding(16.dp)) {
-                    Text("${f.label} · ${f.ext}", fontWeight = FontWeight.Bold)
+                    Text(
+                        listOf(f.label, f.ext, if (f.formatId == media.recommendedFormatId) "Recommended" else "")
+                            .filter { it.isNotBlank() }
+                            .joinToString(" · "),
+                        fontWeight = FontWeight.Bold,
+                    )
                     Text(
                         listOfNotNull(f.resolution, formatSize(f.fileSize), f.kind).joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,

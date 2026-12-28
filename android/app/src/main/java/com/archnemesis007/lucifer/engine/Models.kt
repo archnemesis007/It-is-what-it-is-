@@ -8,6 +8,7 @@ data class FormatInfo(
     val resolution: String?,
     val fileSize: Long?,
     val kind: String, // "video" | "audio" | "image" | "file"
+    val isMuxed: Boolean = false, // audio+video in one file (preferred single download)
 )
 
 data class MediaInfo(
@@ -20,6 +21,21 @@ data class MediaInfo(
     val isPlaylist: Boolean,
     val entryCount: Int?,
     val formats: List<FormatInfo>,
+    val subtitles: List<SubtitleInfo> = emptyList(),
+    val recommendedFormatId: String? = null,
+    val entries: List<PlaylistEntryInfo> = emptyList(),
+)
+
+data class SubtitleInfo(
+    val lang: String,
+    val name: String,
+    val ext: String,
+)
+
+data class PlaylistEntryInfo(
+    val title: String,
+    val url: String,
+    val durationSec: Int?,
 )
 
 interface Extractor {

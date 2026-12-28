@@ -30,6 +30,12 @@ private enum class Screen { HOME, DOWNLOAD, HISTORY, SETTINGS, PICKER }
 private fun friendlyError(raw: String): String = when {
     raw.contains("Please sign in") || raw.contains("Precondition check failed") ->
         "YouTube asks for sign-in (bot check). Sign-in cookies arrive in S6. Try a non-YouTube link."
+    raw.contains("confirm your age") ->
+        "Age-restricted video. Sign-in cookies arrive in S6."
+    raw.contains("Private video") || raw.contains("This video is private") ->
+        "This video is private."
+    raw.contains("Video unavailable") || raw.contains("not available in your country") ->
+        "Video unavailable (deleted or region-locked)."
     raw.contains("Unsupported URL") ->
         "This link type is not supported yet."
     raw.contains("Unable to resolve host") || raw.contains("Failed to connect") || raw.contains("timed out") ->
