@@ -12,6 +12,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -48,6 +51,9 @@ fun PickerScreen(media: MediaInfo?, onBack: () -> Unit, onDownloadStarted: () ->
     var selectedFormatId by remember(media?.sourceUrl) {
         mutableStateOf(media?.recommendedFormatId ?: media?.formats?.firstOrNull()?.formatId ?: "")
     }
+    val chosenSubtitleLang = media?.subtitles?.firstOrNull { it.lang.startsWith("en") }?.lang
+        ?: media?.subtitles?.firstOrNull()?.lang ?: ""
+    var embedSubtitles by remember(media?.sourceUrl) { mutableStateOf(false) }
     val context = LocalContext.current
     val notifyPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     if (media == null) {
@@ -156,11 +162,48 @@ fun PickerScreen(media: MediaInfo?, onBack: () -> Unit, onDownloadStarted: () ->
                 }
             }
         }
+        if (!media.isPlaylist && media.subtitles.isNotEmpty()) {
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = embedSubtitles, onCheckedChange = { embedSubtitles = it })
+                    Text(
+                        "Embed subtitles ($chosenSubtitleLang)",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+        }
         item {
             Column {
                 Spacer(Modifier.height(8.dp))
                 Button(
                     onClick = {
+                        if (media.isPlaylist) {
+                            media.entries.forEach { entry ->
+                                DownloadQueue.enqueue(
+                                    DownloadItem(
+                                        id = UUID.randomUUID().toString(),
+                                        title = entry.title,
+                                        url = entry.url,
+                                        formatId = "",
+                                        ext = "",
+                                        kind = "video",
+                                        direct = false,
+                                        embedSubtitles = embedSubtitles,
+                                        subtitleLang = chosenSubtitleLang,
+                                    )
+                                )
+                            }
+                            if (media.entries.isNotEmpty()) {
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                                ) {
+                                    notifyPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                }
+                                context.startForegroundService(Intent(context, DownloadService::class.java))
+                                onDownloadStarted()
+                            }
+                        } else {
                         val format = media.formats.firstOrNull { it.formatId == selectedFormatId }
                             ?: media.formats.firstOrNull()
                         if (format != null) {
@@ -179,13 +222,17 @@ fun PickerScreen(media: MediaInfo?, onBack: () -> Unit, onDownloadStarted: () ->
                                     ext = format.ext,
                                     kind = format.kind,
                                     direct = isDirectFile,
+                                    muxed = format.isMuxed,
+                                    embedSubtitles = embedSubtitles,
+                                    subtitleLang = chosenSubtitleLang,
                                 )
                             )
                             context.startForegroundService(Intent(context, DownloadService::class.java))
                             onDownloadStarted()
                         }
+                        }
                     },
-                    enabled = selectedFormatId.isNotBlank() && !media.isPlaylist,
+                    enabled = (media.isPlaylist && media.entries.isNotEmpty()) || selectedFormatId.isNotBlank(),
                     shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                     modifier = Modifier
@@ -193,7 +240,7 @@ fun PickerScreen(media: MediaInfo?, onBack: () -> Unit, onDownloadStarted: () ->
                         .background(AccentGradient, CircleShape),
                 ) {
                     Text(
-                        if (media.isPlaylist) "Download arrives in S4" else "Download",
+                        if (media.isPlaylist) "Download all" else "Download",
                         fontWeight = FontWeight.Bold,
                     )
                 }

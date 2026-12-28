@@ -58,6 +58,10 @@ class DownloadService : Service() {
                         applicationContext,
                         item,
                         isCancelled = { DownloadQueue.isCancelled(item.id) },
+                        isPaused = { DownloadQueue.isPaused(item.id) },
+                        onTargetUri = { uri ->
+                            DownloadQueue.update(item.id) { it.copy(targetUri = uri) }
+                        },
                         onProgress = { percent, downloaded, total ->
                             DownloadQueue.update(item.id) {
                                 it.copy(progress = percent, downloadedBytes = downloaded, totalBytes = total)
@@ -72,6 +76,8 @@ class DownloadService : Service() {
                 } else {
                     DownloadQueue.markDone(item.id, uri)
                 }
+            } catch (e: DownloadPausedException) {
+                DownloadQueue.markPaused(item.id)
             } catch (e: DownloadCancelledException) {
                 DownloadQueue.markCancelled(item.id)
             } catch (e: Exception) {

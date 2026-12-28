@@ -11,6 +11,7 @@ import java.util.Collections
 object DownloadQueue {
     val items = mutableStateListOf<DownloadItem>()
     private val cancelledIds = Collections.synchronizedSet(HashSet<String>())
+    private val pausedIds = Collections.synchronizedSet(HashSet<String>())
 
     fun enqueue(item: DownloadItem) {
         cancelledIds.remove(item.id)
@@ -19,6 +20,7 @@ object DownloadQueue {
 
     fun cancel(id: String) {
         cancelledIds.add(id)
+        pausedIds.remove(id)
         update(id) { it.copy(status = DownloadStatus.CANCELLED) }
         // If this item is the running yt-dlp task, stop its process now;
         // the runner checks the flag and cleans up partial files.
@@ -26,6 +28,49 @@ object DownloadQueue {
     }
 
     fun isCancelled(id: String): Boolean = cancelledIds.contains(id)
+
+    fun pause(id: String) {
+        pausedIds.add(id)
+        val current = items.firstOrNull { it.id == id } ?: return
+        if (current.status == DownloadStatus.QUEUED) {
+            update(id) { it.copy(status = DownloadStatus.PAUSED) }
+        }
+        // Running extractor: kill the process (partial temp file is kept for -c resume).
+        // Running direct: the copy loop sees the flag between chunks.
+        YoutubeDL.destroyProcessById(DownloadRunner.PROCESS_ID)
+    }
+
+    fun resume(id: String) {
+        pausedIds.remove(id)
+        cancelledIds.remove(id)
+        update(id) { it.copy(status = DownloadStatus.QUEUED) }
+    }
+
+    fun isPaused(id: String): Boolean = pausedIds.contains(id)
+
+    fun markPaused(id: String) = update(id) { it.copy(status = DownloadStatus.PAUSED) }
+
+    /** Moves a QUEUED item up/down past other QUEUED items (runner takes the first QUEUED). */
+    fun move(id: String, direction: Int) {
+        val index = items.indexOfFirst { it.id == id }
+        if (index < 0) return
+        var target = index + direction
+        while (target in items.indices && items[target].status != DownloadStatus.QUEUED) {
+            target += direction
+        }
+        if (target !in items.indices) return
+        val tmp = items[index]
+        items[index] = items[target]
+        items[target] = tmp
+    }
+
+    fun clearFinished() {
+        items.removeAll {
+            it.status == DownloadStatus.DONE ||
+                it.status == DownloadStatus.FAILED ||
+                it.status == DownloadStatus.CANCELLED
+        }
+    }
 
     fun nextQueued(): DownloadItem? = items.firstOrNull { it.status == DownloadStatus.QUEUED }
 

@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.archnemesis007.lucifer.download.DownloadItem
 import com.archnemesis007.lucifer.download.DownloadQueue
 import com.archnemesis007.lucifer.download.DownloadStatus
+import com.archnemesis007.lucifer.download.DownloadService
 import com.archnemesis007.lucifer.download.MediaStoreSaver
 
 @Composable
@@ -34,7 +35,22 @@ fun DownloadScreen(onCancel: (String) -> Unit) {
             .fillMaxSize()
             .padding(20.dp),
     ) {
-        Text("Download", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Row(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                "Download",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f),
+            )
+            if (items.any {
+                    it.status == DownloadStatus.DONE ||
+                        it.status == DownloadStatus.FAILED ||
+                        it.status == DownloadStatus.CANCELLED
+                }
+            ) {
+                TextButton(onClick = { DownloadQueue.clearFinished() }) { Text("Clear finished") }
+            }
+        }
         Spacer(Modifier.height(16.dp))
         if (items.isEmpty()) {
             Text(
@@ -65,11 +81,16 @@ private fun DownloadRow(item: DownloadItem, onCancel: (String) -> Unit) {
             )
             Spacer(Modifier.height(8.dp))
             when (item.status) {
-                DownloadStatus.QUEUED -> Text(
-                    "Queued",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                DownloadStatus.QUEUED -> Row {
+                    Text(
+                        "Queued",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f).padding(top = 8.dp),
+                    )
+                    TextButton(onClick = { DownloadQueue.move(item.id, -1) }) { Text("↑") }
+                    TextButton(onClick = { DownloadQueue.move(item.id, 1) }) { Text("↓") }
+                }
                 DownloadStatus.RUNNING -> {
                     if (item.progress >= 0f) {
                         LinearProgressIndicator(
@@ -93,7 +114,10 @@ private fun DownloadRow(item: DownloadItem, onCancel: (String) -> Unit) {
                             )
                         }
                     }
-                    TextButton(onClick = { onCancel(item.id) }) { Text("Cancel") }
+                    Row {
+                        TextButton(onClick = { DownloadQueue.pause(item.id) }) { Text("Pause") }
+                        TextButton(onClick = { onCancel(item.id) }) { Text("Cancel") }
+                    }
                 }
                 DownloadStatus.DONE -> Row {
                     Text(
@@ -114,6 +138,20 @@ private fun DownloadRow(item: DownloadItem, onCancel: (String) -> Unit) {
                                 // No viewer app for this type — file stays in its folder.
                             }
                         }) { Text("Open") }
+                    }
+                }
+                DownloadStatus.PAUSED -> {
+                    Text(
+                        "Paused",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Row {
+                        TextButton(onClick = {
+                            DownloadQueue.resume(item.id)
+                            DownloadService.start(context)
+                        }) { Text("Resume") }
+                        TextButton(onClick = { onCancel(item.id) }) { Text("Cancel") }
                     }
                 }
                 DownloadStatus.FAILED -> Text(

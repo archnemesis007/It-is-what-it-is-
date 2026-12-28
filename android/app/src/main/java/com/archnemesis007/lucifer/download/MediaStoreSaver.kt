@@ -9,6 +9,7 @@ import android.provider.MediaStore
 import com.archnemesis007.lucifer.engine.DirectProbe
 import java.io.File
 import java.io.FileInputStream
+import java.io.FileOutputStream
 import java.io.IOException
 import java.io.OutputStream
 
@@ -103,6 +104,32 @@ object MediaStoreSaver {
         }
         val file = File(legacyDir(context, kind), name)
         return SaveTarget(uri = Uri.fromFile(file), stream = file.outputStream(), legacyFile = file)
+    }
+
+    /** Reopens a pending MediaStore entry (or legacy file) positioned for resume-append. */
+    fun reopenForAppend(context: Context, uriString: String): SaveTarget {
+        val uri = Uri.parse(uriString)
+        return if (uri.scheme == "content") {
+            val stream = context.contentResolver.openOutputStream(uri, "wa")
+                ?: throw IOException("MediaStore append stream unavailable")
+            SaveTarget(uri, stream, null)
+        } else {
+            val file = File(uri.path ?: throw IOException("bad saved uri"))
+            SaveTarget(uri, FileOutputStream(file, true), file)
+        }
+    }
+
+    /** Reopens a pending entry truncated to zero (server ignored Range on resume). */
+    fun reopenForRewrite(context: Context, uriString: String): SaveTarget {
+        val uri = Uri.parse(uriString)
+        return if (uri.scheme == "content") {
+            val stream = context.contentResolver.openOutputStream(uri, "wt")
+                ?: throw IOException("MediaStore rewrite stream unavailable")
+            SaveTarget(uri, stream, null)
+        } else {
+            val file = File(uri.path ?: throw IOException("bad saved uri"))
+            SaveTarget(uri, FileOutputStream(file), file)
+        }
     }
 
     fun publish(context: Context, target: SaveTarget) {

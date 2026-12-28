@@ -12,8 +12,8 @@ android {
         applicationId = "com.archnemesis007.lucifer"
         minSdk = 26
         targetSdk = 35
-        versionCode = 12 // bump every spike build (stable signing key arrives at S8/S9)
-        versionName = "0.4.0-s4"
+        versionCode = 13 // bump every spike build (stable signing key arrives at S8/S9)
+        versionName = "0.4.1-s4"
     }
 
     // ABI splits: ship one APK per ABI instead of one universal APK.
@@ -86,9 +86,8 @@ dependencies {
     // On-device yt-dlp engine (S1 spike pin — JunkFood02 fork, Maven Central).
     // GPL-3.0 upstream: app is published as open source (see docs/ANDROID_PLAN.md §11).
     implementation("io.github.junkfood02.youtubedl-android:library:0.17.2")
-    // ffmpeg AAR intentionally excluded for now: +17.4 MB in APK plus a second
-    // extracted copy on disk (~35 MB installed-size) — only needed for merging (S4).
-    // yt-dlp extraction works without it (stderr warning only, no postprocessing).
+    // ffmpeg for merging audio+video and audio extraction (S4 step 2).
+    implementation("io.github.junkfood02.youtubedl-android:ffmpeg:0.17.2")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
