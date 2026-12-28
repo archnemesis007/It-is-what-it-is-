@@ -42,6 +42,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 // A local, drop-only VPN. Blocked apps are put on this tunnel and their packets are
 // read and discarded; no traffic is sent to a VPN server. During a pass with no
@@ -81,8 +82,10 @@ public class InternetVpnService extends VpnService {
 
     // === Connection engine state (only used when the engine is enabled) ===
     private Tunnel mEngineTunnel = null;
-    private Set<String> mEngineBlockedApps = new HashSet<>();
-    private final Map<Integer, String[]> mUidPackages = new HashMap<>();
+    // Written by setup, read from the engine's callback threads.
+    private volatile Set<String> mEngineBlockedApps = new HashSet<>();
+    // Filled lazily from those same threads, so it has to be safe to touch there.
+    private final Map<Integer, String[]> mUidPackages = new ConcurrentHashMap<>();
     private volatile DnsBlocklist mBlocklist = null;
     // The proxy id to route connections through, or null to send them out direct.
     private volatile String mProxyId = null;

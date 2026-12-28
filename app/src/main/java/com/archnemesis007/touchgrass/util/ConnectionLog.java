@@ -20,11 +20,15 @@ public final class ConnectionLog {
             new SimpleDateFormat("HH:mm:ss", Locale.ROOT);
 
     private static final class Entry {
+        // The line without its time, kept so a repeat can be spotted without
+        // formatting a clock string for every connection.
+        final String body;
         final String text;
         final long at;
         int repeats = 1;
 
-        Entry(String text, long at) {
+        Entry(String body, String text, long at) {
+            this.body = body;
             this.text = text;
             this.at = at;
         }
@@ -60,17 +64,17 @@ public final class ConnectionLog {
 
     private static void add(String body) {
         long now = System.currentTimeMillis();
-        String text = TIME.format(new Date(now)) + "  " + body;
         Entry last = sEntries.peekLast();
-        if (last != null && last.text.regionMatches(9, text, 9, text.length() - 9)
-                && now - last.at < REPEAT_WINDOW_MS) {
+        // Same decision again, soon after: bump its count instead of logging it.
+        if (last != null && now - last.at < REPEAT_WINDOW_MS && last.body.equals(body)) {
             last.repeats++;
             return;
         }
         if (sEntries.size() >= CAPACITY) {
             sEntries.pollFirst();
         }
-        sEntries.addLast(new Entry(text, now));
+        String text = TIME.format(new Date(now)) + "  " + body;
+        sEntries.addLast(new Entry(body, text, now));
     }
 
     /** The whole log, newest first, with a short header of counters and settings. */
