@@ -114,9 +114,11 @@ match on size, dimensions and hash). Copies stored full-size by older versions a
 when the home screen opens, and the same moment drops photos nothing uses that are over a day old. The
 record's width and height always stay the upload's, which crop maths depends on.
 
-**Appearance follows the system, and Settings tidies storage.** Interface colours are tokens in
-`index.css`; under `prefers-color-scheme: dark` the same tokens take dark values (and the Android
-system bars follow the device too), while the canvas keeps the user's own colours. The Settings screen
+**Appearance is System, Light or Dark, and Settings tidies storage.** Interface colours are tokens in
+`index.css`. The choice lives in `state/theme.ts` (default System): a boot script in `index.html`
+sets `data-theme` before first paint, dark tokens apply under `prefers-color-scheme: dark` unless
+Light was picked, or whenever Dark was picked, and the Android system bars follow the resolved
+colours. The canvas keeps the user's own colours. The Settings screen
 reports space used, draft/template/photo/font counts, and can remove unused photos at once; deleting a
 draft or saved template does the same straight away, rather than waiting a day. Android's size number
 still lags, because the database reclaims its pages gradually.

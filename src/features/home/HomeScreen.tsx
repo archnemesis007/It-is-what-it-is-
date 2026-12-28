@@ -1,10 +1,11 @@
-import { BookmarkPlus, Copy, Plus, Settings, Trash2 } from 'lucide-react'
+import { BookmarkPlus, Copy, LayoutGrid, Plus, Settings, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { fitDocText } from '@/canvas/text'
 import { APP_NAME, APP_VERSION } from '@/config/app'
 import { createProject } from '@/core/factory'
 import type { Doc, Project } from '@/core/types'
+import { templates } from '@/data/templates'
 import { renderThumbnail } from '@/export/exportSlides'
 import { useTemplates } from '@/state/templates'
 import {
@@ -72,9 +73,14 @@ export function HomeScreen() {
 
   return (
     <div className="mx-auto min-h-full max-w-6xl px-4 pb-16 sm:px-6">
-      <header className="flex items-center justify-between gap-2 py-4">
-        <h1 className="text-lg leading-tight font-semibold">{APP_NAME}</h1>
-        <div className="flex gap-2">
+      <header className="sticky top-0 z-20 -mx-4 mb-2 flex items-center justify-between gap-2 border-b border-line bg-panel/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+        <div className="min-w-0">
+          <h1 className="text-lg leading-tight font-semibold">{APP_NAME}</h1>
+          <p className="hidden text-xs text-muted sm:block">
+            {templates.length} templates to start from
+          </p>
+        </div>
+        <div className="flex shrink-0 gap-2">
           <IconButton icon={Settings} label="Settings" onClick={() => void navigate('/settings')} />
           <InstallButton />
           <Button variant="primary" onClick={() => setCreating(true)}>
@@ -94,9 +100,13 @@ export function HomeScreen() {
       {/* Before the templates, as someone on a new phone looks for their work first. */}
       <section aria-labelledby="drafts" className="mb-12">
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <h2 id="drafts" className="mr-auto text-2xl font-semibold">
+          <h2 id="drafts" className="text-2xl font-semibold">
             Drafts
           </h2>
+          <span className="rounded-full bg-wash px-2 py-0.5 text-xs font-semibold text-muted">
+            {drafts.length}
+          </span>
+          <div className="mr-auto" />
           {(drafts.length > 0 || hasTemplates) && (
             <Button onClick={() => setBackingUp(true)}>Back up</Button>
           )}
@@ -108,22 +118,40 @@ export function HomeScreen() {
           />
         </div>
         {drafts.length === 0 ? (
-          <p className="text-sm text-muted">
-            None yet. Start with New blank or a template, or restore a backup.
-          </p>
+          <div className="rounded-2xl border border-dashed border-line bg-wash/60 px-4 py-6 text-sm">
+            <p className="font-medium">No drafts yet</p>
+            <p className="mt-1 text-muted">
+              Start blank, pick a template below, or restore a backup.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Button variant="primary" onClick={() => setCreating(true)}>
+                <Plus size={18} aria-hidden /> Start your first carousel
+              </Button>
+              <Button
+                onClick={() =>
+                  document.getElementById('templates')?.scrollIntoView({ behavior: 'smooth' })
+                }
+              >
+                <LayoutGrid size={18} aria-hidden /> Browse templates
+              </Button>
+            </div>
+          </div>
         ) : (
-          <ul className="flex gap-5 overflow-x-auto pb-3">
+          <ul className="flex gap-4 overflow-x-auto pb-3">
             {drafts.map(({ project, thumbnail }) => (
-              <li key={project.id} className="w-max max-w-[85vw] shrink-0 sm:max-w-md">
+              <li
+                key={project.id}
+                className="w-max max-w-[85vw] shrink-0 rounded-2xl border border-line bg-wash/50 p-3 shadow-sm sm:max-w-md"
+              >
                 <button
                   type="button"
                   onClick={() => void navigate(`/edit/${project.id}`)}
                   aria-label={`Open ${project.name}`}
-                  className="block max-w-full overflow-hidden"
+                  className="block max-w-full overflow-hidden rounded-xl"
                 >
-                  <Strip doc={project.doc} image={thumbnail} className="h-32" />
+                  <Strip doc={project.doc} image={thumbnail} className="h-36" />
                 </button>
-                <div className="mt-1 flex min-w-56 items-center">
+                <div className="mt-2 flex min-w-56 items-center">
                   <div className="min-w-0 flex-1">
                     <input
                       aria-label="Draft name"
@@ -166,10 +194,16 @@ export function HomeScreen() {
         )}
       </section>
 
-      <section aria-labelledby="templates">
-        <h2 id="templates" className="mb-3 text-2xl font-semibold">
-          Templates
-        </h2>
+      <section aria-labelledby="templates" className="scroll-mt-24">
+        <div className="mb-1 flex flex-wrap items-center gap-2">
+          <h2 id="templates" className="text-2xl font-semibold">
+            Templates
+          </h2>
+          <span className="rounded-full bg-wash px-2 py-0.5 text-xs font-semibold text-muted">
+            {templates.length}
+          </span>
+        </div>
+        <p className="mb-4 text-sm text-muted">Tap Use to start with a copy you can edit.</p>
         <TemplateBrowser
           action="Use"
           size="h-52 sm:h-64"

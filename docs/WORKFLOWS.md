@@ -134,6 +134,16 @@ instead. A panorama photo keeps its crop when a slide is added after its end.
 **Undo.** Each drag, slider movement, photo batch or crop button is one step. Moving and zooming in
 crop mode count as one step together.
 
+**Add things to the canvas.** With nothing selected, **Stickers** and **Overlays** open their
+libraries; with something selected, its panel holds its frame, text style, background and shadow.
+Every preview is drawn by the same code as the canvas, so what you tap is what you get.
+
+Planned (step 32): one **Add** panel with tabs for Stickers, Shapes and frames, Backgrounds,
+Overlays and Text styles; search by word (try `tape`, `sea` or `birthday`), category chips, and
+Recent and Favourites kept on this device. Tapping adds the item in the middle of the canvas, ready
+to move, resize and recolour as today. Like everything else, the library is bundled: it works in
+aeroplane mode and downloads nothing.
+
 ## 4. Preview
 
 Tap the eye. These are real slices from the export code, so a seam that looks clean here is clean in
@@ -168,3 +178,14 @@ matters before launch.
 
 One step at a time: ask, try, fix, save, update your phone, move on. The steps and the loop are in
 [ROADMAP.md](ROADMAP.md).
+
+**How new library items are made.** From scratch, so the app stays offline and legal:
+
+1. Pick a pack or theme, such as travel, paper and desk, or celebration. A screenshot you send is a
+   layout reference only; the drawing itself is new.
+2. Draw it in code: sticker paths in `core/stickerArt.ts`, overlays in `canvas/overlayArt.ts`,
+   shapes and frames in `canvas/masks.ts`. Give it a stable id, search words and sensible colours.
+3. Look at it as a contact sheet, then in the editor on a phone, in Light and Dark.
+4. Add it to the library and its tests (unique id, finds by search word, stays on the artboard).
+5. Ship it bundled in the app. Never download, copy or trace SCRL or Instagram artwork, and never
+   draw real brand logos. Fonts join the bundle only with their licence.

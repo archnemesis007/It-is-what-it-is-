@@ -43,12 +43,20 @@ Up to date for version 0.1.17. Steps 1 to 19 and step 24 of 29 are done. Details
 ### Templates
 
 - [ ] Build more from your screenshots, three or four per session
-- [ ] Change or remove any of the 34 you do not like
+- [ ] Change or remove any of the 50 you do not like
+
+### Canvas library (steps 31 to 36 in ROADMAP.md)
+
+- [ ] Inventory today's library and agree the first from-scratch packs: travel and holiday, paper
+      and desk, celebration, nature and weather, food and everyday objects
+- [ ] One Add panel with tabs, search, categories, Recent and Favourites (step 32)
+- [ ] Draw each pack in code, check it as a contact sheet on the phone, then ship it bundled
 
 ### Later
 
 - [ ] Steps 20 to 23: video and cut-outs
 - [ ] Steps 25 to 29: finish and release, including stores and payments
+- [x] Step 30: home and appearance polish (0.1.18)
 
 ### Small things
 

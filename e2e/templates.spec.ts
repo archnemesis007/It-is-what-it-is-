@@ -103,7 +103,7 @@ test('a saved template keeps its photos when the draft is gone, and is in the ba
   await page.clock.setSystemTime(Date.now() + 3 * 24 * 60 * 60 * 1000)
   await button(page, 'Delete Untitled carousel').click()
   await button(page, 'Delete draft').click()
-  await expect(page.getByText(/None yet/)).toBeVisible()
+  await expect(page.getByText('No drafts yet')).toBeVisible()
   expect(await stored(page, 'assets')).toHaveLength(1)
 
   await button(page, 'Back up').click()

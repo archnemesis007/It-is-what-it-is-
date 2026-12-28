@@ -3,7 +3,7 @@
 Build in this order, one session at a time. Every step leaves a working app. IDs such as C7 refer to
 [SPEC.md](SPEC.md).
 
-**Next: step 20**, or more templates whenever you want them. Session 12 also brought step 24, backup, forward. The app already installs on a phone from a link and updates itself; see
+**Next: step 20**, the canvas-library steps 31 to 36, or more templates whenever you want them. Session 12 also brought step 24, backup, forward. The app already installs on a phone from a link and updates itself; see
 [RELEASES.md](RELEASES.md).
 
 ## The loop
@@ -49,6 +49,7 @@ Each one is sized for about an hour. The rest are estimates. If one runs long, s
 | 14      | 17       | Pick colours from the canvas, turn shapes into frames             |
 | 15      | 18       | Search templates and save your own                                |
 | 16 on   | 19       | Three or four new templates per session                           |
+| Later   | 30 to 36 | Home polish, then a larger canvas library made from scratch       |
 | Later   | 20 to 29 | Video, store apps and payments                                    |
 
 The later steps cannot be promised in an hour. They wait on real phones, store accounts, reviews and
@@ -65,6 +66,7 @@ decisions, so split them when you get there.
 | **M5 Video & cut-outs** | 20 to 23 | Mixed video carousels, and subjects lifted out of photos    |
 | **M6 Phone app**        | 24 to 27 | On the App Store and Play Store, saving to the gallery      |
 | **M7 Business**         | 28 to 29 | Settings, Pro tier, watermark                               |
+| **M8 Library & home**   | 30 to 36 | A large from-scratch canvas library, and a clearer home     |
 
 Filters (M3) come before stickers and templates (M4) because they change how photos are stored and
 drawn. To get people using the app sooner, do M6 straight after M4 and leave video for later.
@@ -179,7 +181,8 @@ Final name, icon, screenshots, privacy policy and store accounts.
 
 ### Step 28: Settings (A8)
 
-Export defaults, snap and guide preferences, storage used, help and legal.
+Export defaults, snap and guide preferences, storage used, help and legal. The appearance choice
+(System, Light or Dark) and storage counts are built; the rest is still to do.
 
 **Check:** settings survive closing the app.
 
@@ -190,11 +193,82 @@ One `can()` check for every Pro feature, store billing with restore, a watermark
 
 **Check:** buy with a test account, reinstall, and restore the purchase.
 
+## M8 Large canvas library and home
+
+Instagram feels big because one library holds everything you can add: stickers, shapes, frames,
+backgrounds, overlays, text styles and fonts, all searchable. seamless already has these as separate
+pickers (steps 13 to 17). M8 makes that library large, joined up, and entirely ours.
+
+**Rules for every item, whatever the pack:**
+
+- Drawn from scratch in code (paths in `stickerArt.ts`, `overlayArt.ts`, `canvas/masks.ts`), the same
+  way the editor, the library previews and the export draw it. No copied SCRL or Instagram artwork,
+  no brand logos, no downloads: everything ships bundled and works offline.
+- A stable id, search words, default size and colours, added like the items in steps 13 and 14.
+  Once shipped, an id is never renamed and a drawing is never quietly changed, so old drafts and
+  backups keep opening.
+- Checked as a contact sheet in the editor and on a phone, in Light and Dark, before it ships.
+
+### Step 30: Home and appearance polish (A1, A8 part). Done in 0.1.18
+
+Sticky header, clearer draft cards with counts, a friendlier empty state, and the templates count
+on the home screen. Appearance already follows System, Light or Dark from Settings (0.1.16).
+
+**Check:** on a phone, switch Light and Dark: the home screen, cards and header follow at once.
+
+### Step 31: Library inventory and rules (S3 to S5, B6, M1 to M5)
+
+Count what exists today (45 stickers, 19 overlays, 23 shapes and lines, 6 textures, 25 fonts,
+50 templates), note the gaps by theme, and write the rules above into ARCHITECTURE.md. Decide pack
+names and search words before drawing anything.
+
+**Check:** a table of counts and planned packs that a stranger could act on.
+
+### Step 32: One Add library (L1, L2)
+
+One **Add** panel in the editor with tabs for Stickers, Shapes and frames, Backgrounds, Overlays
+and Text styles. Search by word, category chips, Recent and Favourites kept on the device, and
+previews drawn by the same renderer as the canvas. Tapping an item adds it in the middle, ready to
+move, as today.
+
+**Check:** find a tape sticker by typing `tape`, add it, and it lands on the canvas.
+
+### Step 33: From-scratch sticker packs (L3)
+
+New packs drawn in code, a few per session like templates: travel and holiday (sun, palm, plane,
+camera, map pin), paper and desk (scissors, ruler, mug, lamp), celebration (balloons, cake,
+confetti), nature and weather, food and everyday objects. Recolourable where it helps, as today.
+
+**Check:** each pack as a contact sheet on a phone; nothing looks broken at export size.
+
+### Step 34: Overlays, backgrounds, shapes and frames (L4)
+
+More overlays and background textures, gradient presets, and new shapes and frames through the same
+`Mask` list, so a shape can become a frame as it does today.
+
+**Check:** a new frame shape crops a photo in the editor and in the export file.
+
+### Step 35: Text and font library (T2, T3)
+
+More bundled text styles, and more licensed fonts added only with their licence files. User-added
+fonts keep working as they do today.
+
+**Check:** a new font still works with the app in aeroplane mode.
+
+### Step 36: Template library growth (M2, M3)
+
+Keep adding templates from your screenshots, three or four at a time, as originals in our own
+style: holiday and tour posts first. Categories stay searchable and every category keeps at least
+three.
+
+**Check:** search `holiday` finds the trip templates, and each opens with empty frames.
+
 ## Decide before you need to
 
-| Question                              | Needed by | Suggestion                                                 |
-| ------------------------------------- | --------- | ---------------------------------------------------------- |
-| Who makes the templates and stickers? | Step 18   | Budget for a designer. Code cannot replace this            |
-| Name and brand                        | Step 25   | Check app stores and trademarks. Do not reference SCRL     |
-| Accounts and sync (R7), or device?    | Step 24   | Device only, with a backup file, until people ask          |
-| What is free?                         | Step 29   | Full photo carousels free; video, cut-outs and 2160 px Pro |
+| Question                              | Needed by | Suggestion                                                                                            |
+| ------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------- |
+| Who makes the templates and stickers? | Step 18   | Budget for a designer. Code cannot replace this                                                       |
+| Where do new library items come from? | Step 31   | Drawn from scratch in code and bundled. Screenshots are layout references only, never artwork to copy |
+| Name and brand                        | Step 25   | Check app stores and trademarks. Do not reference SCRL                                                |
+| Accounts and sync (R7), or device?    | Step 24   | Device only, with a backup file, until people ask                                                     |
+| What is free?                         | Step 29   | Full photo carousels free; video, cut-outs and 2160 px Pro                                            |

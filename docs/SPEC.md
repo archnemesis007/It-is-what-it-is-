@@ -3,22 +3,22 @@
 Everything the app should have. IDs are stable, so refer to them in issues, prompts and commits.
 
 **Status:** _Built_, _Partial_ (the note says what is missing), or the
-[milestone](ROADMAP.md) that will add it (_M2_ to _M7_). **Pro** marks features to consider charging
+[milestone](ROADMAP.md) that will add it (_M2_ to _M8_). **Pro** marks features to consider charging
 for; nothing is gated today.
 
 ## 1. App shell
 
-| ID  | Feature                                                                                                               | Status |
-| --- | --------------------------------------------------------------------------------------------------------------------- | ------ |
-| A1  | Home with templates and drafts                                                                                        | Built  |
-| A2  | Template strips showing the whole panorama, swipeable before choosing                                                 | Built  |
-| A3  | Template categories                                                                                                   | Built  |
-| A4  | Template search, favourites, New, and Picks. Picks are chosen by hand: with no server, nothing knows what is trending | Built  |
-| A5  | Drafts: thumbnail, ratio, slide count, last edited, rename, duplicate, delete                                         | Built  |
-| A6  | Create: blank carousel (ratio, 1 to 20 slides) or profile grid                                                        | Built  |
-| A7  | Create: single post and story shortcuts                                                                               | Built  |
-| A8  | Settings: export defaults, snap and grid preferences, storage used, help, legal                                       | M7     |
-| A9  | Paywall, restore purchases, manage subscription                                                                       | M7     |
+| ID  | Feature                                                                                                               | Status                                             |
+| --- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| A1  | Home with templates and drafts                                                                                        | Built                                              |
+| A2  | Template strips showing the whole panorama, swipeable before choosing                                                 | Built                                              |
+| A3  | Template categories                                                                                                   | Built                                              |
+| A4  | Template search, favourites, New, and Picks. Picks are chosen by hand: with no server, nothing knows what is trending | Built                                              |
+| A5  | Drafts: thumbnail, ratio, slide count, last edited, rename, duplicate, delete                                         | Built                                              |
+| A6  | Create: blank carousel (ratio, 1 to 20 slides) or profile grid                                                        | Built                                              |
+| A7  | Create: single post and story shortcuts                                                                               | Built                                              |
+| A8  | Settings: appearance (System, Light, Dark), storage used; export defaults, snap and grid preferences, help, legal     | Partial: appearance and storage built; the rest M7 |
+| A9  | Paywall, restore purchases, manage subscription                                                                       | M7                                                 |
 
 ## 2. Canvas and slides
 
@@ -103,9 +103,13 @@ for; nothing is gated today.
 | B6  | Textures over any background: paper, linen, concrete, grain, notebook, crumpled                               | Built  |
 | S1  | Shapes: colour, corners, opacity                                                                              | Built  |
 | S2  | 18 shapes and 5 lines, with outlines; turn any shape into a photo frame                                       | Built  |
-| S3  | Stickers: tape, paper, film, dates and numbers, arrows, doodles, camera and interface bits. A first set of 42 | Built  |
+| S3  | Stickers: tape, paper, film, dates and numbers, arrows, doodles, camera and interface bits. A first set of 45 | Built  |
 | S4  | Overlays: light leaks, dust, scratches (Screen); shadows, paper (Multiply). A first set of 19                 | Built  |
 | S5  | Recolour and flip stickers                                                                                    | Built  |
+| L1  | One Add library for canvas items: stickers, shapes and frames, backgrounds, overlays, text styles             | M8     |
+| L2  | Library search, categories, Recent and Favourites for canvas items, kept on the device                        | M8     |
+| L3  | Larger from-scratch sticker packs (travel, paper and desk, celebration, nature, food and objects), bundled    | M8     |
+| L4  | More overlays, background textures, gradient presets, shapes and frames, all drawn from scratch and bundled   | M8     |
 
 ## 7. Templates
 
