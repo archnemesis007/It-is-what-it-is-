@@ -1,6 +1,7 @@
 package com.archnemesis007.lucifer.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -9,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +37,8 @@ fun PlaceholderScreen(title: String, message: String) {
 @Composable
 fun SettingsScreen(
     appBuild: String,
+    themeChoice: String = "system",
+    onThemeChange: (String) -> Unit = {},
     engineVersion: String,
     engineStatus: String,
     updating: Boolean,
@@ -53,11 +57,17 @@ fun SettingsScreen(
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(18.dp)) {
                 Text("Appearance", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                Text(
-                    "Premium Dark · Violet accent",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
+                Spacer(Modifier.height(8.dp))
+                Row {
+                    listOf("system" to "System", "dark" to "Dark", "light" to "Light").forEach { (value, label) ->
+                        FilterChip(
+                            selected = themeChoice == value,
+                            onClick = { onThemeChange(value) },
+                            label = { Text(label) },
+                            modifier = Modifier.padding(end = 8.dp),
+                        )
+                    }
+                }
                 Spacer(Modifier.height(14.dp))
                 Text("Save location", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 Text(

@@ -1,9 +1,15 @@
 package com.archnemesis007.lucifer.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -12,7 +18,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import android.util.Log
 import com.archnemesis007.lucifer.BuildConfig
@@ -20,6 +28,7 @@ import com.archnemesis007.lucifer.engine.DirectProbe
 import com.archnemesis007.lucifer.engine.Detector
 import com.archnemesis007.lucifer.engine.LinkKind
 import com.archnemesis007.lucifer.download.DownloadQueue
+import com.archnemesis007.lucifer.download.DownloadStatus
 import com.archnemesis007.lucifer.engine.MediaInfo
 import com.archnemesis007.lucifer.engine.YtDlpEngine
 import kotlinx.coroutines.Dispatchers
@@ -60,6 +69,8 @@ fun LuciferApp(initialUrl: String?) {
     var engineStatus by remember { mutableStateOf<String?>(null) }
 
     val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("lucifer_ui", android.content.Context.MODE_PRIVATE) }
+    var themeChoice by remember { mutableStateOf(prefs.getString("theme", "system") ?: "system") }
     val scope = rememberCoroutineScope()
 
     fun analyze(url: String) {
@@ -99,6 +110,42 @@ fun LuciferApp(initialUrl: String?) {
 
     Scaffold(
         bottomBar = {
+          Column {
+            val active = DownloadQueue.items.firstOrNull {
+                it.status == DownloadStatus.RUNNING ||
+                    it.status == DownloadStatus.QUEUED ||
+                    it.status == DownloadStatus.PAUSED
+            }
+            if (active != null) {
+                Card(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+                        .clickable { screen = Screen.DOWNLOAD },
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            active.title,
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 1,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            when (active.status) {
+                                DownloadStatus.RUNNING ->
+                                    if (active.progress >= 0f) "${(active.progress * 100).toInt().coerceIn(0, 100)}%" else "Downloading"
+                                DownloadStatus.QUEUED -> "Queued"
+                                DownloadStatus.PAUSED -> "Paused"
+                                else -> ""
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
             NavigationBar {
                 NavigationBarItem(
                     selected = screen == Screen.HOME,
@@ -125,6 +172,7 @@ fun LuciferApp(initialUrl: String?) {
                     label = { Text("Settings") },
                 )
             }
+          }
         },
     ) { padding ->
         Box(Modifier.padding(padding)) {
@@ -149,6 +197,12 @@ fun LuciferApp(initialUrl: String?) {
                 )
                 Screen.SETTINGS -> SettingsScreen(
                     appBuild = BuildConfig.VERSION_NAME,
+                    themeChoice = themeChoice,
+                    onThemeChange = { choice ->
+                        themeChoice = choice
+                        prefs.edit().putString("theme", choice).apply()
+                        (context as? android.app.Activity)?.recreate()
+                    },
                     engineVersion = YtDlpEngine.version(context),
                     engineStatus = YtDlpEngine.statusText(context),
                     updating = engineUpdating,

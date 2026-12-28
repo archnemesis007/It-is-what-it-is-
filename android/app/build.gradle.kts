@@ -12,8 +12,8 @@ android {
         applicationId = "com.archnemesis007.lucifer"
         minSdk = 26
         targetSdk = 35
-        versionCode = 13 // bump every spike build (stable signing key arrives at S8/S9)
-        versionName = "0.4.1-s4"
+        versionCode = 14 // bump every spike build (stable signing key arrives at S8/S9)
+        versionName = "0.5.0-s5"
     }
 
     // ABI splits: ship one APK per ABI instead of one universal APK.
@@ -82,6 +82,7 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.material3:material3")
+    implementation("io.coil-kt:coil-compose:2.7.0")
 
     // On-device yt-dlp engine (S1 spike pin — JunkFood02 fork, Maven Central).
     // GPL-3.0 upstream: app is published as open source (see docs/ANDROID_PLAN.md §11).

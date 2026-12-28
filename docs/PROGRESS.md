@@ -9,7 +9,7 @@ Package: `com.archnemesis007.lucifer` · Design: Premium Dark (`POLISHED_DESIGN.
 | S2 | Direct-file engine + detector hardening | 🔨 Build 10 ✅ compiled (run 52232944978; v0.3.0-s3, ffmpeg deferred −17.4 MB ×2): detector hardening + direct probe + unit tests pass in CI; file download execution stays in S4 — **owner phone test pending (build 10)** |
 | S3 | yt-dlp extractor (formats, playlists, subtitles, missing states) | 🔨 Build 10 ✅ compiled (run 52232944978): --dump-single-json path (org.json) with legacy fallback, storyboard filter + sort + Recommended, subtitles list, playlist entries in Picker, richer error mapping — **owner phone test pending** |
 | S4 | Download manager (foreground service, queue, MediaStore save) | 🔨 Step 1 code pushed (not compiled): foreground service + notification/progress, direct + extractor runners, MediaStore save into Lucifer folders, cancel with partial cleanup, real Download screen; step 2 code pushed (not compiled): pause/resume (direct Range + yt-dlp -c), queue reorder, ffmpeg merge (+bestaudio), MP3 extract, subtitle-embed toggle, playlist download-all — **build only on owner request** |
-| S5 | Polish pass (preview player, picker sheet, themes, onboarding) | ⬜ |
+| S5 | Polish pass (preview player, picker sheet, themes, onboarding) | 🔨 Lite code pushed (not compiled): clipboard link chip, download floating bar, theme setting (System/Dark/Light), thumbnail previews in Picker; video preview player + bottom-sheet picker later — **build only on owner request** |
 | S6 | History (Room), batch, cookies vault, presets | ⬜ |
 | S7 | QA: device matrix, upgrade test, storage-growth test | ⬜ |
 | S8 | Hardening: signing, encryption, scans, checksums | ⬜ |

@@ -42,6 +42,9 @@ import androidx.core.content.ContextCompat
 import com.archnemesis007.lucifer.download.DownloadItem
 import com.archnemesis007.lucifer.download.DownloadQueue
 import com.archnemesis007.lucifer.download.DownloadService
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import com.archnemesis007.lucifer.engine.MediaInfo
 import java.util.UUID
 import com.archnemesis007.lucifer.ui.theme.AccentGradient
@@ -82,12 +85,21 @@ fun PickerScreen(media: MediaInfo?, onBack: () -> Unit, onDownloadStarted: () ->
                     .height(180.dp)
                     .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.large),
             ) {
-                Text(
-                    media.extractor,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(16.dp),
-                )
+                if (media.thumbnail != null) {
+                    AsyncImage(
+                        model = media.thumbnail,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize().clip(MaterialTheme.shapes.large),
+                    )
+                } else {
+                    Text(
+                        media.extractor,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(16.dp),
+                    )
+                }
             }
         }
         item { Spacer(Modifier.height(16.dp)) }
