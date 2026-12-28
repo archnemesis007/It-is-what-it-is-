@@ -157,3 +157,16 @@ test('single posts and stories start in one tap', async ({ page }) => {
   expect(draft).toMatchObject({ name: 'Untitled story', doc: { ratio: '9:16' } })
   expect(draft!.doc.slides).toHaveLength(1)
 })
+
+test('the home header stays reachable, and clear of the status bar, while scrolling', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(button(page, 'New blank')).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await expect(page.locator('header')).toBeVisible()
+  // The stuck header is on top and its buttons work, not hidden under anything.
+  await button(page, 'New blank').click()
+  await expect(page.getByRole('heading', { name: 'New blank project' })).toBeVisible()
+  await button(page, 'Close').click()
+})

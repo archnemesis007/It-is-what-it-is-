@@ -73,7 +73,8 @@ export function HomeScreen() {
 
   return (
     <div className="mx-auto min-h-full max-w-6xl px-4 pb-16 sm:px-6">
-      <header className="sticky top-0 z-20 -mx-4 mb-2 flex items-center justify-between gap-2 border-b border-line bg-panel/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+      {/* Sticks below the phone's status bar (the safe-area inset), never under it. */}
+      <header className="sticky top-[env(safe-area-inset-top)] z-20 -mx-4 mb-2 flex items-center justify-between gap-2 border-b border-line bg-panel/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
         <div className="min-w-0">
           <h1 className="text-lg leading-tight font-semibold">{APP_NAME}</h1>
           <p className="hidden text-xs text-muted sm:block">
