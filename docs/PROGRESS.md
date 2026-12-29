@@ -17,7 +17,7 @@ Package: `com.archnemesis007.lucifer` · Design: Premium Dark (`POLISHED_DESIGN.
 
 ## S1 spike — how to run it (owner, ~5 minutes)
 
-1. Open the successful run: https://github.com/archnemesis007/It-is-what-it-is-/actions/runs/52234322028 → scroll to **Artifacts** → download `lucifer-s1-spike-debug-apk` (zip).
+1. Open the successful run: https://github.com/archnemesis007/It-is-what-it-is-/actions/runs/52565913085 → scroll to **Artifacts** → download `lucifer-s1-spike-debug-apk` (zip).
 2. Unzip, install `app-arm64-v8a-debug.apk` on your Android phone (package `com.archnemesis007.lucifer`, shows as **Lucifer**).
 3. Open **Lucifer** → **Analyze** → Picker must show real title + formats.
 4. Settings → confirm engine version shown → try **Update engine**.
