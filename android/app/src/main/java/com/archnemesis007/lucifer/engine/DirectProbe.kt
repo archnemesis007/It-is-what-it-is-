@@ -26,17 +26,41 @@ object DirectProbe {
     private val VIDEO_EXTS = setOf("mp4", "mkv", "webm", "mov", "m4v", "avi")
 
     fun probe(url: String): MediaInfo {
+        try {
+            return probeOnce(url)
+        } catch (e: Exception) {
+            // Legacy http endpoints often 403 while the same object over
+            // https works (observed on device, build 15) — retry upgraded.
+            val upgraded = httpsVariant(url) ?: throw e
+            return probeOnce(upgraded)
+        }
+    }
+
+    private fun httpsVariant(url: String): String? {
+        val uri = try { URI(url) } catch (e: Exception) { return null }
+        if (!"http".equals(uri.scheme, ignoreCase = true)) return null
+        return try {
+            URI("https", uri.userInfo, uri.host, uri.port, uri.path, uri.query, uri.fragment).toString()
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    private fun probeOnce(url: String): MediaInfo {
         val uri = URI(url)
         val isStream = Detector.classify(url) == LinkKind.HLS
 
-        var conn = open(url, head = true)
+        // Range GET first: one request yields type + total size
+        // (Content-Range) and dodges servers that refuse HEAD.
+        // The body is never read — headers only.
+        var conn = open(url, head = false, range = true)
         var code = conn.responseCode
         if (code == HttpURLConnection.HTTP_NOT_IMPLEMENTED ||
             code == HttpURLConnection.HTTP_BAD_METHOD ||
             code == HttpURLConnection.HTTP_FORBIDDEN
         ) {
             conn.disconnect()
-            conn = open(url, head = false, range = true)
+            conn = open(url, head = true)
             code = conn.responseCode
         }
         if (code == HttpURLConnection.HTTP_FORBIDDEN) {
@@ -92,6 +116,8 @@ object DirectProbe {
         conn.instanceFollowRedirects = true
         conn.requestMethod = if (head) "HEAD" else "GET"
         conn.setRequestProperty("User-Agent", USER_AGENT)
+        conn.setRequestProperty("Accept", "*/*")
+        conn.setRequestProperty("Accept-Language", "en-US,en;q=0.9")
         if (range) conn.setRequestProperty("Range", "bytes=0-0")
         return conn
     }

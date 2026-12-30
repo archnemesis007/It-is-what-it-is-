@@ -172,6 +172,7 @@ object YtDlpEngine {
     private fun extractLegacy(url: String): MediaInfo {
         val request = YoutubeDLRequest(url)
         request.addOption("--no-playlist")
+        request.addOption("--add-header", "Accept-Language:en-US,en;q=0.9")
         val info = YoutubeDL.getInstance().getInfo(request)
         val formats = info.formats.orEmpty().mapNotNull { f ->
             val id = f.formatId ?: return@mapNotNull null
@@ -224,6 +225,7 @@ object YtDlpEngine {
         val request = YoutubeDLRequest(url)
         request.addOption("--dump-single-json")
         request.addOption("--flat-playlist")
+        request.addOption("--add-header", "Accept-Language:en-US,en;q=0.9")
         val response = YoutubeDL.getInstance().execute(request)
         val root = JSONObject(response.out)
 

@@ -57,6 +57,8 @@ object DownloadRunner {
             readTimeout = 15_000
             instanceFollowRedirects = true
             setRequestProperty("User-Agent", USER_AGENT)
+            setRequestProperty("Accept", "*/*")
+            setRequestProperty("Accept-Language", "en-US,en;q=0.9")
             if (resumeFrom > 0) setRequestProperty("Range", "bytes=$resumeFrom-")
         }
         val code = conn.responseCode
@@ -140,6 +142,7 @@ object DownloadRunner {
         }
         val request = YoutubeDLRequest(item.url)
         request.addOption("--no-playlist")
+        request.addOption("--add-header", "Accept-Language:en-US,en;q=0.9")
         request.addOption("-f", spec)
         request.addOption("-c") // resume .part files after pause
         if (item.kind == "audio") {

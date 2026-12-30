@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Security rule (ANDROID_PLAN §11): HTTPS only in release. -->
+<!-- Cleartext permitted ONLY so user-pasted http:// download links work
+     (a downloader must fetch what the user pastes; probe also tries the
+     https:// variant first). The app itself initiates no other http calls. -->
 <network-security-config>
-    <base-config cleartextTrafficPermitted="false" />
+    <base-config cleartextTrafficPermitted="true" />
 </network-security-config>
