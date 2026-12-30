@@ -54,8 +54,8 @@ private fun friendlyError(raw: String): String = when {
         "No connection. Check internet and try again."
     raw.contains("HTTP 404") ->
         "Link not found (404)."
-    raw.contains("HTTP 403") ->
-        "Server refused this link (403)."
+    raw.contains("HTTP 403") || raw.contains("HTTP Error 403") || raw.contains("403: Forbidden") ->
+        "Server refused this link (403). Try another link or site."
     raw.length > 220 -> raw.take(220) + "…"
     else -> raw
 }

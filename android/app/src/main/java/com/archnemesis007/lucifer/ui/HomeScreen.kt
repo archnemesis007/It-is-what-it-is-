@@ -34,7 +34,7 @@ import com.archnemesis007.lucifer.engine.LinkKind
 import com.archnemesis007.lucifer.ui.theme.AccentGradient
 import java.net.URI
 
-const val SAMPLE_URL = "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+const val SAMPLE_URL = "https://archive.org/download/BigBuckBunny/BigBuckBunny.mp4"
 
 @Composable
 fun HomeScreen(
