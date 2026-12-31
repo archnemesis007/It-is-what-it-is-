@@ -52,7 +52,7 @@ private fun friendlyError(raw: String): String = when {
         "This link type is not supported yet."
     raw.contains("Unable to resolve host") || raw.contains("Failed to connect") || raw.contains("timed out") ->
         "No connection. Check internet and try again."
-    raw.contains("HTTP 404") ->
+    raw.contains("HTTP 404") || raw.contains("HTTP Error 404") ->
         "Link not found (404)."
     raw.contains("HTTP 403") || raw.contains("HTTP Error 403") || raw.contains("403: Forbidden") ->
         "Server refused this link (403). Try another link or site."
